@@ -1,0 +1,118 @@
+/** Public menu URLs. Slugs are stable and do not overlap between dishes and categories. */
+
+export const DISH_ROUTES = [
+  { id: "hamburger", slug: "burger" },
+  { id: "sabich", slug: "sabich" },
+  { id: "schnitzel", slug: "schnitzel" },
+  { id: "pargiyot", slug: "pargit" },
+  { id: "kebab", slug: "kebab" },
+  { id: "merguez", slug: "merguez" },
+  { id: "asado", slug: "asado" },
+  { id: "entrecote", slug: "entrecote" },
+  { id: "crispy-chicken", slug: "crispy-chicken" },
+  { id: "arayes", slug: "arais" },
+] as const;
+
+export const CATEGORY_ROUTES = [
+  {
+    slug: "burgers",
+    label: "המבורגרים",
+    dishIds: ["hamburger"],
+  },
+  {
+    slug: "sandwiches",
+    label: "כריכים",
+    dishIds: ["sabich", "schnitzel", "pargiyot", "kebab", "merguez", "asado", "entrecote"],
+  },
+  {
+    slug: "grilled-meat",
+    label: "בשר על האש",
+    dishIds: ["kebab", "merguez", "asado", "entrecote", "arayes"],
+  },
+  {
+    slug: "chicken",
+    label: "עוף",
+    dishIds: ["schnitzel", "pargiyot", "crispy-chicken"],
+  },
+  {
+    slug: "side-dishes",
+    label: "תוספות",
+    dishIds: ["crispy-fries", "crispy-wings", "fried-cauliflower", "mashed-balls", "onion-rings"],
+  },
+  {
+    slug: "drinks",
+    label: "שתייה",
+    dishIds: ["water", "soda", "can", "bottle", "large-bottle"],
+  },
+] as const;
+
+/** The category a dish page links back to. A dish can also appear in other categories. */
+export const PRIMARY_CATEGORY: Record<string, string> = {
+  hamburger: "burgers",
+  sabich: "sandwiches",
+  schnitzel: "sandwiches",
+  pargiyot: "chicken",
+  kebab: "grilled-meat",
+  merguez: "grilled-meat",
+  asado: "sandwiches",
+  entrecote: "grilled-meat",
+  "crispy-chicken": "chicken",
+  arayes: "grilled-meat",
+};
+
+const dishBySlug = new Map<string, string>(DISH_ROUTES.map((route) => [route.slug, route.id]));
+const dishById = new Map<string, string>(DISH_ROUTES.map((route) => [route.id, route.slug]));
+const categoryBySlug = new Map<string, (typeof CATEGORY_ROUTES)[number]>(
+  CATEGORY_ROUTES.map((route) => [route.slug, route]),
+);
+
+export function dishPublicPath(dishId: string): string | null {
+  const slug = dishById.get(dishId);
+  return slug ? `/menu/${slug}` : null;
+}
+
+export function categoryPublicPath(slug: string): string {
+  return `/menu/${slug}`;
+}
+
+/** Store category ids that have their own public page. */
+const STORE_CATEGORY_SLUG: Record<string, string> = {
+  sides: "side-dishes",
+  drinks: "drinks",
+};
+
+export function storeCategoryPath(categoryId: string): string | null {
+  const slug = STORE_CATEGORY_SLUG[categoryId];
+  return slug ? categoryPublicPath(slug) : null;
+}
+
+/** Category pages that belong with the dishes currently on screen. */
+export function categoryLinksFor(categoryIds: readonly string[]) {
+  const ids = new Set(categoryIds);
+  return CATEGORY_ROUTES.filter((route) => {
+    if (route.slug === "side-dishes") return ids.has("sides");
+    if (route.slug === "drinks") return ids.has("drinks");
+    return ids.has("mains");
+  });
+}
+
+export type SeoMatch =
+  | { kind: "dish"; dishId: string; slug: string }
+  | { kind: "category"; slug: string; dishIds: readonly string[]; label: string };
+
+export function matchSeoSlug(slug: string): SeoMatch | null {
+  const dishId = dishBySlug.get(slug);
+  if (dishId) return { kind: "dish", dishId, slug };
+  const category = categoryBySlug.get(slug);
+  if (!category) return null;
+  return {
+    kind: "category",
+    slug: category.slug,
+    dishIds: category.dishIds,
+    label: category.label,
+  };
+}
+
+export function allSeoSlugs(): string[] {
+  return [...DISH_ROUTES.map((route) => route.slug), ...CATEGORY_ROUTES.map((route) => route.slug)];
+}

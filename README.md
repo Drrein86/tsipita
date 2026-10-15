@@ -1,36 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ציפיתה — אתר הזמנות
 
-## Getting Started
+אתר למסעדת ציפיתה (דימונה): תפריט מונע-נתונים, בחירת מנה עם לחמים ותוספות, סל
+קניות אמיתי, שליחת הזמנה ומערכת ניהול מוגנת.
 
-First, run the development server:
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Motion for React
+
+---
+
+## הפעלה מקומית
 
 ```bash
+npm install
+cp .env.example .env.local   # ואז למלא את שני המשתנים של הניהול
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+האתר עולה ב-http://localhost:3000, מערכת הניהול ב-/admin.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### משתני סביבה
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| משתנה | חובה | תפקיד |
+| --- | --- | --- |
+| `ADMIN_PASSWORD` | כן, לניהול | סיסמת הכניסה למערכת הניהול. לפחות 8 תווים. |
+| `ADMIN_SESSION_SECRET` | כן, לניהול | מפתח לחתימת עוגיית ההתחברות. לפחות 16 תווים, רנדומלי. |
+| `NEXT_PUBLIC_SITE_URL` | מומלץ | כתובת האתר, לשימוש ב-sitemap, robots ו-Open Graph. |
 
-## Learn More
+**בלי שני המשתנים הראשונים מערכת הניהול נעולה לחלוטין** — אין סיסמת ברירת מחדל
+ואין מסלול עקיפה. זו התנהגות מכוונת.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## מה עובד בפועל
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **תפריט** — נטען מהנתונים, מחולק לקטגוריות, כולל כרטיס לכל מנה, מודאל בחירה עם
+  לחמים/גדלים, תוספות (רק למנות שהוגדרו להן), כמות והערה.
+- **סל** — הוספה, שינוי כמות, הסרה, ניקוי, נשמר ב-`localStorage` וגם בין טאבים.
+- **הזמנה** — טופס עם שם, טלפון, איסוף/משלוח, הערות. המחיר **מחושב מחדש בשרת**
+  מול התפריט החי; מה שנשלח מהדפדפן הוא רק שמות הבחירות, לא מחירים.
+- **ניהול** — הזמנות וסטטוסים, מנות (כולל הוספה, מחיקה, השבתה, תגיות, תמונות),
+  קבוצות תוספות, מבצעים, ביקורות, הגדרות העסק ושעות הפעילות.
+- **SEO ונגישות** — metadata לכל עמוד, Open Graph, sitemap, robots, JSON-LD של
+  Schema.org Restaurant, ניווט מקלדת, `prefers-reduced-motion`.
 
-## Deploy on Vercel
+## מה דורש הגדרה או שירות חיצוני
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| נושא | מצב |
+| --- | --- |
+| פרטי העסק (טלפון, כתובת, Waze, Maps, שעות, Instagram, TikTok) | **ריקים בכוונה.** לא הומצאו פרטים. כל שדה שריק לא מוצג באתר ולא נכנס ל-JSON-LD. יש למלא ב-/admin/settings. |
+| תמונות המנות | התמונות ב-`public/images` הן תמונות זמניות שנוצרו ב-AI. יש להחליף בצילומי אוכל אמיתיים. |
+| ביקורות | אין ביקורות במערכת, ואזור הביקורות מוסתר לגמרי עד שיוזנו ביקורות אמיתיות ב-/admin/reviews. |
+| תשלום | **אין סליקה.** אמצעי התשלום היחיד הוא "תשלום בעת הקבלה", והוא היחיד שמוצג. חיבור לספק סליקה דורש אינטגרציה חדשה עם אימות תשלום בצד השרת. פרטי כרטיס אינם נשמרים ולא נאספים. |
+| משלוחים | כבויים כברירת מחדל. הדלקה ב-/admin/settings מפעילה את האפשרות בטופס **וגם** בשרת. כל עוד הם כבויים, השרת דוחה הזמנת משלוח. |
+| מסד נתונים | ראה "אחסון" למטה. |
+| העלאת תמונות | שדה התמונה מקבל נתיב ב-`public` או כתובת https. אין העלאה מהדפדפן; Cloudinary או Vercel Blob יתחברו דרך השדה הזה. |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## אחסון
+
+הנתונים נשמרים כרגע בקובץ `.data/db.json` דרך `src/lib/store.ts`, עם תור כתיבה
+שמונע דריסה בין בקשות. זה עובד ונבדק, אבל:
+
+- **זה לא מתאים לאירוח ללא דיסק מתמשך** (למשל Vercel). שם מערכת הקבצים לקריאה
+  בלבד, וכל הכתיבות ייכשלו — הזמנות לא יישמרו ועריכות בניהול לא יחזיקו.
+- `prisma/schema.prisma` מכיל סכימת PostgreSQL מלאה שמתאימה למודל הנתונים, אבל
+  **היא לא מחוברת**. המעבר: להקים PostgreSQL, להגדיר `DATABASE_URL`, להריץ
+  `prisma migrate`, ולהחליף את המימוש של הפונקציות ב-`src/lib/store.ts` בלבד —
+  כל שאר הקוד עובד מול הממשק הזה ולא מול הקובץ.
+
+---
+
+## בדיקות
+
+```bash
+npm run typecheck      # tsc --noEmit
+npm run lint           # eslint
+npm run verify:logic   # חישובי מחירים, תוספות, הנחות, ולידציה, שמירה
+npm run build
+
+npx next start -p 3100            # ואז, בטרמינל אחר:
+npm run smoke -- http://localhost:3100        # 15 בדיקות מסלולים
+npm run smoke:admin -- http://localhost:3100  # 12 בדיקות הרשאות
+npm run e2e -- http://localhost:3100          # 34 בדיקות דפדפן + צילומי מסך
+npm run e2e:admin -- http://localhost:3100    # 20 בדיקות ניהול מקצה לקצה
+npm run perf -- http://localhost:3100         # מדידת ביצועים אמיתית
+npm run reset:orders                          # מחיקת הזמנות הבדיקה
+```
+
+`npm run perf` מודד FCP/LCP/CLS אמיתיים בדפדפן, בפרופיל דסקטופ ובפרופיל מובייל
+מרוסן (4x CPU, ~1.6Mbps, 150ms). **זו מדידה, לא ציון Lighthouse** — ציון
+Lighthouse לא נבדק ולא מוצג כאן.
+
+`npm run e2e:admin` משנה נתונים (מחיר, זמינות, הגדרות) ומחזיר אותם לקדמותם, אבל
+הוא כותב לאותו `.data/db.json` — להריץ רק מול סביבת פיתוח.
+
+---
+
+## מבנה
+
+```
+src/app/(site)/        דף הבית, תפריט, סל, השלמת הזמנה, אישור
+src/app/admin/         (auth)/login ו-(panel)/* מאחורי requireAdmin
+src/app/actions/       Server Actions — הזמנות וניהול, כולם מאמתים הרשאה וקלט
+src/components/        layout, hero, menu, cart, checkout, admin, ui
+src/lib/               types, seed, store, pricing, validation, auth, brand
+prisma/                סכימת PostgreSQL (יעד הגירה, לא מחובר)
+scripts/               בדיקות אוטומטיות
+```
+
+### עקרונות שחשוב לשמור
+
+- **מחיר לא נקבע בדפדפן.** `repriceCart` ב-`src/lib/pricing.ts` בונה כל שורה
+  מחדש מהתפריט בשרת, דוחה מנות או תוספות שלא קיימות או לא משויכות, ומונע חיוב
+  כפול על אותה תוספת.
+- **כל Server Action מתחיל ב-`assertAdmin()`.** הסתרת כפתורים בצד הלקוח אינה
+  אמצעי אבטחה ולא נסמכים עליה.
+- **שדה ריק = לא מוצג.** פרטי עסק, ביקורות ואמצעי תשלום שלא הוגדרו לא מופיעים
+  באתר בשום צורה.

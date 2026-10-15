@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+
+import { MealsSection } from "@/components/menu/meals-section";
+import { MenuSection } from "@/components/menu/menu-section";
+import { CategoryNav } from "@/components/seo/category-nav";
+import { JsonLd } from "@/components/seo/json-ld";
+import { PromoStrip } from "@/components/sections/promo-strip";
+import { BrushUnderline } from "@/components/ui/brush";
+import { Smoke } from "@/components/ui/smoke";
+import { SITE_URL } from "@/lib/brand";
+import { dishFromPrice, hasPriceRange } from "@/lib/pricing";
+import { getPublicMenu } from "@/lib/store";
+
+export const metadata: Metadata = {
+  title: { absolute: "התפריט של ציפיתה | המבורגרים, כריכים ובשר על האש" },
+  description:
+    "התפריט המלא של ציפיתה בדימונה: המבורגר, כריכים, בשר על האש, עוף, תוספות ושתייה. מחירים מעודכנים ואפשרות להתאים כל מנה.",
+  alternates: { canonical: "/menu" },
+  openGraph: {
+    title: "התפריט של ציפיתה | המבורגרים, כריכים ובשר על האש",
+    description:
+      "התפריט המלא של ציפיתה בדימונה: המבורגר, כריכים, בשר על האש, עוף, תוספות ושתייה.",
+    url: "/menu",
+    images: [{ url: "/images/hero-burger.jpg", alt: "המבורגר על האש של ציפיתה" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "התפריט של ציפיתה",
+    description: "המבורגר, כריכים, בשר על האש, תוספות ושתייה.",
+    images: ["/images/hero-burger.jpg"],
+  },
+};
+
+export default async function MenuPage() {
+  const menu = await getPublicMenu();
+
+  return (
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Menu",
+          name: "התפריט של ציפיתה",
+          url: `${SITE_URL}/menu`,
+          hasMenuSection: menu.categories.map((category) => ({
+            "@type": "MenuSection",
+            name: category.name,
+            hasMenuItem: menu.dishes
+              .filter((dish) => dish.categoryId === category.id)
+              .map((dish) => ({
+                "@type": "MenuItem",
+                name: dish.name,
+                ...(dish.description ? { description: dish.description } : {}),
+                ...(dish.imageUrl ? { image: `${SITE_URL}${dish.imageUrl}` } : {}),
+                offers: hasPriceRange(dish.variants)
+                  ? {
+                      "@type": "AggregateOffer",
+                      priceCurrency: "ILS",
+                      lowPrice: dishFromPrice(dish.variants),
+                      highPrice: Math.max(...dish.variants.map((variant) => variant.price)),
+                      availability: "https://schema.org/InStock",
+                    }
+                  : {
+                      "@type": "Offer",
+                      priceCurrency: "ILS",
+                      price: dishFromPrice(dish.variants),
+                      availability: "https://schema.org/InStock",
+                    },
+              })),
+          })),
+        }}
+      />
+      <div className="bg-grain surface-stone relative isolate overflow-hidden pt-28 pb-10 sm:pt-32">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 -z-10 h-64 bg-[radial-gradient(70%_100%_at_50%_0%,rgba(245,30,50,0.16),transparent_70%)]"
+        />
+        <Smoke className="-z-10" intensity={0.4} layers={2} />
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <p className="text-brand mb-2 text-[0.72rem] font-black tracking-[0.3em] uppercase">
+            Full Menu
+          </p>
+          <h1 className="font-rough text-bone relative inline-block text-[clamp(2.75rem,10vw,5.5rem)] leading-none">
+            התפריט המלא
+            <BrushUnderline className="text-brand absolute -bottom-3 start-0 h-4 w-full" />
+          </h1>
+          <p className="text-ash text-balance-rtl mt-7 max-w-xl text-lg">
+            בוחרים מנה, בוחרים לחם, מוסיפים תוספות — והסל מתעדכן מיד.
+          </p>
+        </div>
+      </div>
+
+      <PromoStrip promotions={menu.promotions} />
+
+      <MenuSection
+        menu={menu}
+        heading="התפריט המלא"
+        id="menu"
+        showAllCategories
+        showHeading={false}
+      />
+
+      <CategoryNav />
+      <MealsSection />
+    </>
+  );
+}

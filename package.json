@@ -6,12 +6,26 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "verify:logic": "node --import tsx --conditions=react-server scripts/verify-logic.mts",
+    "test:prod": "node scripts/with-server.mjs scripts/smoke.mjs scripts/smoke-admin.mjs scripts/e2e.mjs scripts/e2e-admin.mjs scripts/perf.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "smoke:admin": "node --env-file=.env.local scripts/smoke-admin.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:admin": "node --env-file=.env.local scripts/e2e-admin.mjs",
+    "perf": "node scripts/perf.mjs",
+    "reset:orders": "node scripts/reset-orders.mjs"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
+    "motion": "^14.2.0",
     "next": "16.4.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
@@ -21,7 +35,9 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.0",
+    "playwright": "^1.64.1",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

@@ -1,26 +1,293 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* ---- Brand palette ---- */
+  --color-coal: #0b0a09;
+  --color-ink: #151311;
+  --color-ink-soft: #1d1a17;
+  --color-brand: #f51e32;
+  --color-brand-dark: #a80e1e;
+  --color-bone: #f5f0e7;
+  --color-ash: #b8b2aa;
+  --color-smoke-gold: #a88b5c;
+
+  /* ---- Fonts (wired in layout.tsx) ---- */
+  --font-display: var(--font-suez), ui-serif, Georgia, serif;
+  /* Distressed heavy Hebrew — only for large headlines, never body or forms */
+  --font-rough: var(--font-rubik-dirt), var(--font-suez), ui-serif, serif;
+  --font-sans: var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
+  /* Brush handwriting for red slogans */
+  --font-script: var(--font-gveret), var(--font-amatic), var(--font-heebo), cursive;
+
+  /* ---- Easing ---- */
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ---- Radii ---- */
+  --radius-card: 1.25rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    background-color: var(--color-coal);
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--color-coal);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  /* Keep latin numerals and prices LTR-correct inside RTL text */
+  .num {
+    unicode-bidi: plaintext;
+    direction: ltr;
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-bone);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Dark, restrained scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-coal);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2521;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a332c;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* Fine charcoal grain — keeps large black areas from looking flat */
+  .bg-grain {
+    position: relative;
+  }
+  .bg-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    /* Its own layer, so repainting the grain over a photo that has just decoded
+       isn't attributed to the page as layout shift. */
+    transform: translateZ(0);
+  }
+
+  /* Dark stone / charred-wood surface */
+  .surface-stone {
+    background-color: var(--color-ink);
+    background-image:
+      radial-gradient(
+        120% 80% at 15% 0%,
+        rgba(168, 139, 92, 0.07) 0%,
+        transparent 55%
+      ),
+      radial-gradient(
+        90% 70% at 100% 100%,
+        rgba(245, 30, 50, 0.06) 0%,
+        transparent 60%
+      ),
+      repeating-linear-gradient(
+        92deg,
+        rgba(255, 255, 255, 0.014) 0px,
+        rgba(255, 255, 255, 0.014) 1px,
+        transparent 1px,
+        transparent 7px
+      );
+  }
+
+  /* Red ember light bleeding from an edge */
+  .ember-glow {
+    position: relative;
+    isolation: isolate;
+  }
+  .ember-glow::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline-start: 50%;
+    bottom: -35%;
+    width: 75vw;
+    max-width: 900px;
+    aspect-ratio: 1;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(245, 30, 50, 0.22) 0%,
+      rgba(168, 14, 30, 0.1) 35%,
+      transparent 70%
+    );
+    filter: blur(20px);
+    pointer-events: none;
+  }
+
+  .text-balance-rtl {
+    text-wrap: balance;
+  }
+
+  /* Hairline divider with a warm centre */
+  .rule-ember {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(245, 30, 50, 0.55),
+      rgba(168, 139, 92, 0.3),
+      transparent
+    );
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------- Cinematic ambience ----------
+   Every loop below animates transform and opacity only, so it runs on the
+   compositor and never triggers layout. */
+
+@keyframes smoke-rise {
+  0% { transform: translate3d(0, 6%, 0) scale(1); opacity: 0.35; }
+  45% { opacity: 0.75; }
+  100% { transform: translate3d(-6%, -14%, 0) scale(1.18) rotate(-2deg); opacity: 0.4; }
+}
+@keyframes smoke-drift {
+  0% { transform: translate3d(8%, 0, 0) scale(1.05); opacity: 0.2; }
+  50% { opacity: 0.55; }
+  100% { transform: translate3d(-12%, -6%, 0) scale(1.2); opacity: 0.25; }
+}
+@keyframes smoke-curl {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 0.25; }
+  50% { transform: translate3d(4%, -10%, 0) rotate(3deg) scale(1.1); opacity: 0.6; }
+  100% { transform: translate3d(-3%, -18%, 0) rotate(-2deg) scale(1.22); opacity: 0.2; }
+}
+.smoke-rise { animation: smoke-rise 26s ease-in-out infinite alternate; will-change: transform, opacity; }
+.smoke-drift { animation: smoke-drift 38s ease-in-out infinite alternate; will-change: transform, opacity; }
+.smoke-curl { animation: smoke-curl 31s ease-in-out infinite alternate; animation-delay: -9s; will-change: transform, opacity; }
+
+@keyframes ember-breathe {
+  0%, 100% { opacity: 0.65; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes ember-wander {
+  0% { transform: translate3d(0, 0, 0); opacity: 0.5; }
+  50% { transform: translate3d(-18%, 12%, 0); opacity: 0.9; }
+  100% { transform: translate3d(-6%, 24%, 0); opacity: 0.55; }
+}
+.ember-breathe { animation: ember-breathe 9s ease-in-out infinite; }
+.ember-wander { animation: ember-wander 24s ease-in-out infinite alternate; }
+
+@keyframes ember-spark {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate3d(-30px, -70vh, 0) scale(0.3); opacity: 0; }
+}
+.ember-spark {
+  animation-name: ember-spark;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+  box-shadow: 0 0 6px 1px rgba(245, 30, 50, 0.8);
+}
+
+/* Slow photographic push-in for food stills */
+@keyframes ken-burns {
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  100% { transform: scale(1.1) translate3d(-1.5%, -1%, 0); }
+}
+.ken-burns { animation: ken-burns 18s ease-in-out infinite alternate; }
+
+/* Slow push on the hero still. Origin stays on the left so the bun never slides inward. */
+@keyframes hero-drift {
+  0% { transform: scale(0.975); }
+  100% { transform: scale(1); }
+}
+.hero-drift {
+  animation: hero-drift 28s ease-in-out infinite alternate;
+  transform-origin: left center;
+}
+
+/* Real smoke photographs, travelling in different directions the whole time. */
+@keyframes hero-smoke-up {
+  0% { transform: translate3d(0, 12%, 0) scale(1.05); opacity: 0.35; }
+  100% { transform: translate3d(-7%, -18%, 0) scale(1.22); opacity: 0.8; }
+}
+@keyframes hero-smoke-side {
+  0% { transform: translate3d(10%, 2%, 0) scale(1.08); opacity: 0.28; }
+  100% { transform: translate3d(-14%, -8%, 0) scale(1.28); opacity: 0.62; }
+}
+@keyframes hero-smoke-curl {
+  0% { transform: translate3d(-4%, 8%, 0) rotate(-3deg) scale(1); opacity: 0.22; }
+  100% { transform: translate3d(8%, -14%, 0) rotate(4deg) scale(1.18); opacity: 0.55; }
+}
+.hero-smoke-up { animation: hero-smoke-up 16s ease-in-out infinite alternate; will-change: transform, opacity; }
+.hero-smoke-side { animation: hero-smoke-side 22s ease-in-out infinite alternate; animation-delay: -8s; will-change: transform, opacity; }
+.hero-smoke-curl { animation: hero-smoke-curl 19s ease-in-out infinite alternate; animation-delay: -12s; will-change: transform, opacity; }
+
+@media (max-width: 640px) {
+  /* Lighter ambience on phones: slower, fewer moving layers */
+  .smoke-rise { animation-duration: 40s; }
+  .hero-smoke-up { animation-duration: 24s; }
+  .hero-smoke-side { animation-duration: 30s; }
+  .ken-burns,
+  .hero-drift { animation: none; }
+}
+
+/* Honour the user's motion preference across every animated element */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

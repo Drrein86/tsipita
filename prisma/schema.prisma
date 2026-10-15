@@ -1,0 +1,160 @@
+// PostgreSQL schema that mirrors src/lib/types.ts.
+//
+// NOT WIRED UP YET. The running application persists to .data/db.json through
+// src/lib/store.ts. This file is the migration target: provision a Postgres
+// database, set DATABASE_URL, run `prisma migrate dev`, then replace the
+// read/write functions in src/lib/store.ts with Prisma queries. The public
+// function signatures in that module were kept narrow so only that one file
+// needs to change.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String  @id
+  name      String
+  tagline   String?
+  sortOrder Int
+  dishes    Dish[]
+}
+
+model Dish {
+  id            String      @id @default(uuid())
+  slug          String      @unique
+  name          String
+  description   String      @default("")
+  categoryId    String
+  category      Category    @relation(fields: [categoryId], references: [id])
+  imageUrl      String?
+  badges        String[]
+  isAvailable   Boolean     @default(true)
+  sortOrder     Int         @default(0)
+  variants      Variant[]
+  addonGroups   AddonGroup[] @relation("DishAddonGroups")
+
+  @@index([categoryId])
+}
+
+model Variant {
+  id       String @id @default(uuid())
+  key      String
+  label    String
+  price    Decimal @db.Decimal(10, 2)
+  dishId   String
+  dish     Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@unique([dishId, key])
+}
+
+model AddonGroup {
+  id       String  @id
+  name     String
+  multiple Boolean @default(true)
+  addons   Addon[]
+  dishes   Dish[]  @relation("DishAddonGroups")
+}
+
+model Addon {
+  id      String  @id @default(uuid())
+  key     String
+  label   String
+  price   Decimal @db.Decimal(10, 2)
+  groupId String
+  group   AddonGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, key])
+}
+
+model Promotion {
+  id          String  @id @default(uuid())
+  title       String
+  description String  @default("")
+  percentOff  Int
+  isActive    Boolean @default(false)
+}
+
+model Review {
+  id          String  @id @default(uuid())
+  author      String
+  body        String
+  rating      Int?
+  source      String?
+  isPublished Boolean @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  reference     String      @unique
+  createdAt     DateTime    @default(now())
+  status        OrderStatus @default(NEW)
+  customerName  String
+  phone         String
+  orderType     OrderType
+  address       String?
+  note          String?
+  subtotal      Decimal     @db.Decimal(10, 2)
+  discount      Decimal     @db.Decimal(10, 2) @default(0)
+  deliveryFee   Decimal     @db.Decimal(10, 2) @default(0)
+  total         Decimal     @db.Decimal(10, 2)
+  paymentMethod String      @default("cash_on_site")
+  lines         OrderLine[]
+
+  @@index([createdAt])
+}
+
+model OrderLine {
+  id           String  @id @default(uuid())
+  orderId      String
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dishId       String
+  dishName     String
+  variantLabel String
+  variantPrice Decimal @db.Decimal(10, 2)
+  /// Snapshot of the chosen addons: [{ id, label, price }]
+  addons       Json
+  quantity     Int
+  note         String?
+
+  @@index([orderId])
+}
+
+model SiteSetting {
+  id              Int      @id @default(1)
+  businessName    String
+  phone           String?
+  street          String?
+  city            String?
+  mapsUrl         String?
+  wazeUrl         String?
+  instagramUrl    String?
+  tiktokUrl       String?
+  announcement    String?
+  deliveryEnabled Boolean  @default(false)
+  deliveryFee     Decimal  @db.Decimal(10, 2) @default(0)
+  deliveryNote    String?
+  minOrder        Decimal  @db.Decimal(10, 2) @default(0)
+  acceptingOrders Boolean  @default(true)
+  /// [{ day, opens, closes }]
+  openingHours    Json
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderType {
+  PICKUP
+  DELIVERY
+}
