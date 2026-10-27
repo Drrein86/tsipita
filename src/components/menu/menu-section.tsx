@@ -8,8 +8,19 @@ import { DishCard } from "@/components/menu/dish-card";
 import { BrushUnderline, SectionMark } from "@/components/ui/brush";
 import { EmberLight, Smoke } from "@/components/ui/smoke";
 import { categoryLinksFor, categoryPublicPath, storeCategoryPath } from "@/lib/seo-routes";
-import type { MenuData } from "@/lib/types";
+import type { Dish, MenuData } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+/** Case, niqqud, geresh and spacing don't matter when searching. */
+function normaliseSearch(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0591-\u05C7]/g, "")
+    .replace(/[׳'"״`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 export function MenuSection({
   menu,
@@ -20,6 +31,8 @@ export function MenuSection({
   showAllCategories = false,
   /** Off when the page already carries its own title. */
   showHeading = true,
+  /** Search box and category filter (full menu page). */
+  searchable = false,
 }: {
   menu: Pick<MenuData, "categories" | "dishes">;
   heading?: string;
@@ -27,19 +40,32 @@ export function MenuSection({
   id?: string;
   showAllCategories?: boolean;
   showHeading?: boolean;
+  searchable?: boolean;
 }) {
   const [activeCategory, setActiveCategory] = useState(
     menu.categories[0]?.id ?? "",
   );
+  const [query, setQuery] = useState("");
+  const [filterCategory, setFilterCategory] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
 
-  const visibleCategories = showAllCategories
-    ? menu.categories
-    : menu.categories.filter((category) => category.id === activeCategory);
+  const needle = normaliseSearch(query);
+  const matches = (dish: Dish) =>
+    !needle ||
+    normaliseSearch(
+      [dish.name, dish.description ?? "", ...dish.variants.map((variant) => variant.label)].join(" "),
+    ).includes(needle);
+  const dishesOf = (categoryId: string) =>
+    menu.dishes.filter((dish) => dish.categoryId === categoryId && (!searchable || matches(dish)));
 
-  const categoryLinks = categoryLinksFor(menu.categories.map((category) => category.id));
+  const visibleCategories = showAllCategories
+    ? menu.categories.filter((category) => !searchable || !filterCategory || category.id === filterCategory)
+    : menu.categories.filter((category) => category.id === activeCategory);
+  const resultCount = visibleCategories.reduce((sum, category) => sum + dishesOf(category.id).length, 0);
+
+  const categoryLinks = searchable ? [] : categoryLinksFor(menu.categories.map((category) => category.id));
   const showTabs = !showAllCategories && menu.categories.length > 1 && categoryLinks.length === 0;
-  const hasHeaderBlock = showHeading || showTabs || categoryLinks.length > 0;
+  const hasHeaderBlock = showHeading || showTabs || categoryLinks.length > 0 || searchable;
   // With a single category on show, the section heading already names it.
   const showCategoryHeadings =
     showAllCategories && visibleCategories.length > 1;
@@ -108,6 +134,52 @@ export function MenuSection({
             </nav>
           ) : null}
 
+          {searchable ? (
+            <div className="flex flex-col gap-4" role="search">
+              <label htmlFor={`${id}-search`} className="sr-only">
+                חיפוש בתפריט
+              </label>
+              <input
+                id={`${id}-search`}
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="חיפוש מנה, למשל: שניצל, באגט, צ'יפס"
+                autoComplete="off"
+                enterKeyHint="search"
+                className="border-bone/15 bg-ink/80 text-bone placeholder:text-ash/70 focus-visible:border-brand h-13 w-full max-w-xl rounded-full border px-6 text-base outline-none"
+              />
+              <div
+                role="group"
+                aria-label="סינון לפי קטגוריה"
+                className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0"
+              >
+                {[{ id: null, name: "הכול" }, ...menu.categories].map((category) => {
+                  const active = filterCategory === category.id;
+                  return (
+                    <button
+                      key={category.id ?? "all"}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFilterCategory(category.id)}
+                      className={cn(
+                        "min-h-11 shrink-0 rounded-full border px-5 py-2.5 text-[0.95rem] font-bold transition-colors",
+                        active
+                          ? "border-brand bg-brand text-bone"
+                          : "border-bone/15 text-ash hover:border-bone/35 hover:text-bone",
+                      )}
+                    >
+                      {category.name}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="sr-only" aria-live="polite">
+                {needle || filterCategory ? `נמצאו ${resultCount} מנות` : ""}
+              </p>
+            </div>
+          ) : null}
+
           {showTabs ? (
             <div
               role="tablist"
@@ -145,9 +217,25 @@ export function MenuSection({
           ) : null}
         </div>
 
+        {searchable && resultCount === 0 ? (
+          <div className="border-bone/12 rounded-[var(--radius-card)] border p-8 text-center">
+            <p className="text-bone text-lg font-bold">לא מצאנו מנה שמתאימה לחיפוש.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setFilterCategory(null);
+              }}
+              className="text-brand mt-3 font-bold underline underline-offset-4"
+            >
+              להציג את כל התפריט
+            </button>
+          </div>
+        ) : null}
+
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={showAllCategories ? "all" : activeCategory}
+            key={showAllCategories ? `all-${filterCategory ?? ""}` : activeCategory}
             initial={reduceMotion ? false : { opacity: 0, y: 18, filter: "blur(4px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={reduceMotion ? undefined : { opacity: 0, y: -12 }}
@@ -155,9 +243,7 @@ export function MenuSection({
             className="space-y-16"
           >
             {visibleCategories.map((category) => {
-              const dishes = menu.dishes.filter(
-                (dish) => dish.categoryId === category.id,
-              );
+              const dishes = dishesOf(category.id);
               if (dishes.length === 0) return null;
 
               return (

@@ -1,7 +1,9 @@
 import { PromotionsManager } from "@/components/admin/promotions-manager";
+import { requireAdmin } from "@/lib/auth";
 import { getMenu } from "@/lib/store";
 
 export default async function AdminPromotionsPage() {
+  await requireAdmin("menu.edit");
   const menu = await getMenu();
 
   return (

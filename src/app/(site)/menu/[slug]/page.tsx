@@ -3,51 +3,52 @@ import { notFound } from "next/navigation";
 
 import { CatalogPage } from "@/components/seo/catalog-page";
 import { BRAND } from "@/lib/brand";
-import { categoryCopy, dishCopy } from "@/lib/seo-copy";
-import { categoryPublicPath, matchSeoSlug } from "@/lib/seo-routes";
+import { categoryCopy, dishCopyFor } from "@/lib/seo-copy";
+import { categoryPublicPath, dishPath, matchSeoSlug, type SeoMatch } from "@/lib/seo-routes";
 import { getMenu, getSettings } from "@/lib/store";
 import type { Dish } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 async function loadPage(slug: string) {
-  const match = matchSeoSlug(slug);
-  if (!match) return null;
   const [menu, settings] = await Promise.all([getMenu(), getSettings()]);
 
+  let match: SeoMatch | null = matchSeoSlug(slug);
+  if (!match) {
+    // A main dish added in the admin, under the slug saved for it.
+    const dish = menu.dishes.find((item) => item.slug === slug && dishPath(item) === `/menu/${slug}`);
+    if (dish) match = { kind: "dish", dishId: dish.id, slug };
+  }
+  if (!match) return null;
+
   if (match.kind === "dish") {
-    const dish = menu.dishes.find((item) => item.id === match.dishId);
-    if (!dish || !dishCopy(match.dishId)) return null;
-    return { match, menu, settings, image: dish.imageUrl };
+    const dishId = match.dishId;
+    const dish = menu.dishes.find((item) => item.id === dishId);
+    if (!dish) return null;
+    return { match, menu, settings, image: dish.imageUrl, copy: dishCopyFor(dish), path: `/menu/${match.slug}` };
   }
 
   const dishes = match.dishIds
     .map((id) => menu.dishes.find((item) => item.id === id))
     .filter((dish): dish is Dish => Boolean(dish));
-  if (!categoryCopy(match.slug) || dishes.length === 0) return null;
-  return { match, menu, settings, image: dishes.find((dish) => dish.imageUrl)?.imageUrl ?? null };
+  const copy = categoryCopy(match.slug);
+  if (!copy || dishes.length === 0) return null;
+  return {
+    match,
+    menu,
+    settings,
+    image: dishes.find((dish) => dish.imageUrl)?.imageUrl ?? null,
+    copy,
+    path: categoryPublicPath(match.slug),
+  };
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/menu/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  if (!matchSeoSlug(slug)) return { robots: { index: false, follow: false } };
   const loaded = await loadPage(slug);
   if (!loaded) return { robots: { index: false, follow: false } };
 
-  const copy =
-    loaded.match.kind === "dish"
-      ? dishCopy(loaded.match.dishId)
-      : categoryCopy(loaded.match.slug);
-  if (!copy) return {};
-
-  const path =
-    loaded.match.kind === "dish"
-      ? `/menu/${loaded.match.slug}`
-      : categoryPublicPath(loaded.match.slug);
+  const { copy, path } = loaded;
   const image = loaded.image ?? "/images/hero-burger.jpg";
 
   return {
@@ -73,13 +74,8 @@ export async function generateMetadata({
   };
 }
 
-export default async function SeoMenuPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function SeoMenuPage({ params }: PageProps<"/menu/[slug]">) {
   const { slug } = await params;
-  if (!matchSeoSlug(slug)) notFound();
   const loaded = await loadPage(slug);
   if (!loaded) notFound();
 

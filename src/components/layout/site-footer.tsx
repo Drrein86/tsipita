@@ -3,9 +3,16 @@ import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 import { InstagramIcon, PhoneIcon, TiktokIcon } from "@/components/ui/icons";
 import { BRAND } from "@/lib/brand";
+import { hoursConfigured } from "@/lib/hours";
 import { CATEGORY_ROUTES, categoryPublicPath } from "@/lib/seo-routes";
-import { toInternationalPhone } from "@/lib/utils";
+import { HEBREW_DAYS, toInternationalPhone } from "@/lib/utils";
 import type { SiteSettings } from "@/lib/types";
+
+const LEGAL_LINKS = [
+  { href: "/privacy", label: "מדיניות פרטיות" },
+  { href: "/accessibility", label: "הצהרת נגישות" },
+  { href: "/terms", label: "תנאי הזמנה" },
+] as const;
 
 const FOOTER_LINKS = [
   { href: "/menu", label: "התפריט" },
@@ -66,12 +73,37 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                 </li>
               ) : null}
               {address ? <li className="text-ash">{address}</li> : null}
+              {settings.publicEmail ? (
+                <li>
+                  <a
+                    href={`mailto:${settings.publicEmail}`}
+                    className="text-ash hover:text-bone inline-block py-2 transition-colors"
+                    dir="ltr"
+                  >
+                    {settings.publicEmail}
+                  </a>
+                </li>
+              ) : null}
               {!settings.phone && !address ? (
                 <li className="text-ash/60 text-[0.88rem]">
                   פרטי הקשר יתפרסמו לאחר אימותם.
                 </li>
               ) : null}
             </ul>
+
+            {hoursConfigured(settings) ? (
+              <div className="mt-5">
+                <h2 className="text-bone mb-2 text-sm font-bold tracking-[0.2em] uppercase">שעות פתיחה</h2>
+                <dl className="text-ash space-y-0.5 text-[0.88rem]">
+                  {settings.openingHours.map((hour) => (
+                    <div key={hour.day} className="flex justify-between gap-4">
+                      <dt>{HEBREW_DAYS[hour.day]}</dt>
+                      <dd className="num">{hour.opens && hour.closes ? `${hour.opens}–${hour.closes}` : "סגור"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ) : null}
 
             {settings.instagramUrl || settings.tiktokUrl ? (
               <div className="mt-4 flex gap-2">
@@ -109,12 +141,16 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
             © <span className="num">{new Date().getFullYear()}</span>{" "}
             {settings.businessName}. כל הזכויות שמורות.
           </p>
-          <Link
-            href="/admin"
-            className="hover:text-ash inline-block py-3 transition-colors"
-          >
-            כניסת מנהל
-          </Link>
+          <nav aria-label="מידע משפטי" className="flex flex-wrap gap-x-5">
+            {LEGAL_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className="hover:text-ash inline-block py-3 transition-colors">
+                {link.label}
+              </Link>
+            ))}
+            <Link href="/admin" className="hover:text-ash inline-block py-3 transition-colors">
+              כניסת מנהל
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

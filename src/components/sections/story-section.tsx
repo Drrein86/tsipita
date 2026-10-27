@@ -52,7 +52,7 @@ export function StorySection() {
             </p>
 
             <p className="text-ash mt-7 max-w-lg text-lg leading-relaxed">
-              ציפיתה היא דוכן בשר על האש בדימונה. אש, גריל, לחם טרי וכריך שיוצא
+              ציפיתה היא מסעדת בשר על האש בדימונה. אש, גריל, לחם טרי וכריך שיוצא
               חם — זה כל הסיפור, וזה מספיק.
             </p>
 

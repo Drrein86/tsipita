@@ -31,6 +31,10 @@ export const metadata: Metadata = {
   },
 };
 
+function availability(isAvailable: boolean): string {
+  return isAvailable ? "https://schema.org/InStock" : "https://schema.org/SoldOut";
+}
+
 export default async function MenuPage() {
   const menu = await getPublicMenu();
 
@@ -58,13 +62,13 @@ export default async function MenuPage() {
                       priceCurrency: "ILS",
                       lowPrice: dishFromPrice(dish.variants),
                       highPrice: Math.max(...dish.variants.map((variant) => variant.price)),
-                      availability: "https://schema.org/InStock",
+                      availability: availability(dish.isAvailable),
                     }
                   : {
                       "@type": "Offer",
                       priceCurrency: "ILS",
                       price: dishFromPrice(dish.variants),
-                      availability: "https://schema.org/InStock",
+                      availability: availability(dish.isAvailable),
                     },
               })),
           })),
@@ -98,6 +102,7 @@ export default async function MenuPage() {
         id="menu"
         showAllCategories
         showHeading={false}
+        searchable
       />
 
       <CategoryNav />

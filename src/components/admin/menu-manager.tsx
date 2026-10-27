@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import {
-  deleteDishAction,
+  archiveDishAction,
   saveDishAction,
   toggleDishAction,
   type ActionResult,
@@ -38,6 +38,7 @@ const BADGES: { value: DishBadge; label: string }[] = [
 
 type DraftDish = {
   id?: string;
+  slug: string;
   name: string;
   description: string;
   categoryId: string;
@@ -52,6 +53,7 @@ type DraftDish = {
 function toDraft(dish: Dish): DraftDish {
   return {
     id: dish.id,
+    slug: dish.slug,
     name: dish.name,
     description: dish.description,
     categoryId: dish.categoryId,
@@ -66,6 +68,7 @@ function toDraft(dish: Dish): DraftDish {
 
 function emptyDraft(categoryId: string, sortOrder: number): DraftDish {
   return {
+    slug: "",
     name: "",
     description: "",
     categoryId,
@@ -235,10 +238,10 @@ export function MenuManager({
                             onClick={() => {
                               if (
                                 window.confirm(
-                                  `למחוק את "${dish.name}" מהתפריט?`,
+                                  `להסיר את "${dish.name}" מהתפריט? הזמנות קודמות ישמרו את פרטי המנה.`,
                                 )
                               ) {
-                                run(() => deleteDishAction(dish.id));
+                                run(() => archiveDishAction(dish.id));
                               }
                             }}
                             aria-label={`מחיקת ${dish.name}`}
@@ -274,7 +277,7 @@ function DishEditor({
   categories: Category[];
   optionGroups: OptionGroup[];
   isPending: boolean;
-  fieldErrors: Record<string, string>;
+  fieldErrors: Partial<Record<string, string>>;
   onChange: (draft: DraftDish) => void;
   onCancel: () => void;
   onSave: () => void;
@@ -301,6 +304,16 @@ function DishEditor({
             onChange={(event) => update("name", event.target.value)}
             error={fieldErrors.name}
             maxLength={60}
+          />
+          <AdminField
+            id="dish-slug"
+            label="כתובת בעמוד (באנגלית)"
+            dir="ltr"
+            value={draft.slug}
+            onChange={(event) => update("slug", event.target.value)}
+            error={fieldErrors.slug}
+            maxLength={60}
+            hint={draft.slug ? `/menu/${draft.slug}` : "ריק = כתובת אוטומטית. שינוי כתובת קיימת פוגע בקישורים ובקידום."}
           />
           <AdminSelect
             id="dish-category"

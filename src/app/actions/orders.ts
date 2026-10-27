@@ -1,154 +1,99 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 
-import {
-  activePromotion,
-  computeTotals,
-  effectiveMinimum,
-  findZone,
-  formatPrice,
-  isDeliveryAvailable,
-  repriceCart,
-} from "@/lib/pricing";
-import { createOrder, getPublicMenu, getSettings } from "@/lib/store";
-import type { CartLine, CartTotals, Order } from "@/lib/types";
-import { checkoutSchema } from "@/lib/validation";
+import { clientIp } from "@/lib/auth";
+import { log } from "@/lib/log";
+import { processOutbox } from "@/lib/notifications/worker";
+import { placeOrder, type SubmitOrderResult } from "@/lib/orders/place-order";
+import { findOrderByToken, toPublicOrder } from "@/lib/orders/repo";
+import { getPaymentProvider, getProviderByName } from "@/lib/payments";
+import { reconcilePayment, startOnlinePayment } from "@/lib/payments/service";
+import { getPrisma } from "@/lib/prisma";
+import { publicBaseUrl } from "@/lib/site-url";
+import type { PublicOrder } from "@/lib/types";
 
-export type SubmitOrderResult =
-  | { ok: true; order: Order }
-  | {
-      ok: false;
-      code: "invalid" | "closed" | "line_unavailable" | "minimum" | "server_error";
-      error: string;
-      fieldErrors?: Record<string, string>;
-      /** Index of the cart line the server could not accept. */
-      lineIndex?: number;
-    }
-  | {
-      ok: false;
-      code: "price_changed";
-      error: string;
-      /** The cart as the server priced it, so the guest can review and resend. */
-      lines: CartLine[];
-      totals: CartTotals;
-    };
+export type { SubmitOrderResult };
 
-/**
- * The single entry point for placing an order. Everything that affects the
- * price — menu lookup, options, meals, discounts, delivery fee — is resolved
- * here on the server; the client payload only says *what* was chosen.
- */
-export async function submitOrder(
-  payload: unknown,
-): Promise<SubmitOrderResult> {
-  const parsed = checkoutSchema.safeParse(payload);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const key = issue.path.join(".");
-      if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
-    }
-    return {
-      ok: false,
-      code: "invalid",
-      error: "יש לתקן את הפרטים המסומנים ולנסות שוב",
-      fieldErrors,
-    };
-  }
-
-  const input = parsed.data;
-  const [settings, menu] = await Promise.all([getSettings(), getPublicMenu()]);
-
-  if (!settings.acceptingOrders) {
-    return {
-      ok: false,
-      code: "closed",
-      error: "ההזמנות סגורות כרגע. נשמח לראות אותך בהמשך.",
-    };
-  }
-
-  let deliveryFee = 0;
-  let zone = null;
-  if (input.orderType === "delivery") {
-    if (!isDeliveryAvailable(settings)) {
-      return {
-        ok: false,
-        code: "closed",
-        error: "משלוחים אינם פעילים כרגע. ניתן להזמין לאיסוף עצמי.",
-      };
-    }
-    zone = findZone(settings, input.address?.city ?? "");
-    if (!zone) {
-      return {
-        ok: false,
-        code: "invalid",
-        error: "אין משלוחים לעיר שנבחרה",
-        fieldErrors: { "address.city": "אין משלוחים לעיר הזו" },
-      };
-    }
-    deliveryFee = zone.fee;
-  }
-
-  const repriced = repriceCart(menu, input.lines);
-  if (!repriced.ok) {
-    return {
-      ok: false,
-      code: "line_unavailable",
-      error: `${repriced.error}. יש לעדכן את הסל ולנסות שוב.`,
-      lineIndex: repriced.index,
-    };
-  }
-
-  const totals = computeTotals(repriced.lines, {
-    promotion: activePromotion(menu.promotions),
-    deliveryFee,
-  });
-
-  const minimum = effectiveMinimum(settings, zone);
-  if (minimum > 0 && totals.subtotal < minimum) {
-    return {
-      ok: false,
-      code: "minimum",
-      error: `המינימום להזמנה ${zone ? `למשלוח ל${zone.city} ` : ""}הוא ${formatPrice(minimum)}`,
-    };
-  }
-
-  // A price moved between adding to the cart and sending — show the new
-  // numbers and let the guest confirm instead of charging a surprise.
-  if (Math.abs(totals.total - input.expectedTotal) > 0.009) {
-    return {
-      ok: false,
-      code: "price_changed",
-      error: `המחירים בתפריט עודכנו. הסכום החדש הוא ${formatPrice(totals.total)}. יש לבדוק ולאשר שוב.`,
-      lines: repriced.lines,
-      totals,
-    };
-  }
-
-  let order: Order;
+/** Places an order. The order is saved before this returns `ok: true` — never sooner. */
+export async function submitOrder(payload: unknown): Promise<SubmitOrderResult> {
+  let result: SubmitOrderResult;
   try {
-    order = await createOrder({
-      customerName: input.customerName,
-      phone: input.phone,
-      orderType: input.orderType,
-      address: input.address,
-      note: input.note,
-      lines: repriced.lines,
-      totals,
-      paymentMethod: "cash_on_site",
+    result = await placeOrder(payload, {
+      db: getPrisma(),
+      now: new Date(),
+      ip: await clientIp(),
+      provider: getPaymentProvider(),
+      baseUrl: publicBaseUrl(),
     });
-  } catch {
+  } catch (error) {
+    log.error("order.submit_failed", { error: error instanceof Error ? error : String(error) });
     return {
       ok: false,
       code: "server_error",
-      error:
-        "לא הצלחנו לשמור את ההזמנה, והיא לא נשלחה. הסל נשמר — אפשר לנסות שוב בעוד רגע.",
+      error: "לא הצלחנו לשמור את ההזמנה, והיא לא נקלטה. הסל נשמר — אפשר לנסות שוב בעוד רגע.",
     };
   }
 
-  revalidatePath("/admin/orders");
-  revalidatePath("/admin");
+  if (result.ok) {
+    // Best effort right away; the cron job picks up anything this misses.
+    after(async () => {
+      try {
+        await processOutbox(getPrisma(), { limit: 10 });
+      } catch (error) {
+        log.error("outbox.after_failed", { error: error instanceof Error ? error : String(error) });
+      }
+    });
+    revalidatePath("/admin", "layout");
+  }
+  return result;
+}
 
-  return { ok: true, order };
+export type OrderStatusResult = { ok: true; order: PublicOrder } | { ok: false };
+
+/** Guest polling on their status page. Pulls payment state from the provider if it's still open. */
+export async function refreshOrderStatus(token: string): Promise<OrderStatusResult> {
+  const db = getPrisma();
+  const found = await findOrderByToken(db, String(token));
+  if (!found) return { ok: false };
+
+  if (found.order.status === "PENDING_PAYMENT") {
+    const latest = await db.payment.findFirst({
+      where: { orderId: found.id },
+      orderBy: { createdAt: "desc" },
+      select: { provider: true },
+    });
+    const provider = latest ? getProviderByName(latest.provider) : null;
+    if (provider) await reconcilePayment(db, provider, found.id);
+    const again = await findOrderByToken(db, String(token));
+    if (again) return { ok: true, order: toPublicOrder(again.order) };
+  }
+  return { ok: true, order: toPublicOrder(found.order) };
+}
+
+export type RetryPaymentResult = { ok: true; paymentUrl: string } | { ok: false; error: string };
+
+/** A guest whose card was declined may try again on the same order. */
+export async function retryOrderPayment(token: string): Promise<RetryPaymentResult> {
+  const db = getPrisma();
+  const provider = getPaymentProvider();
+  if (!provider) return { ok: false, error: "תשלום מקוון אינו זמין כרגע" };
+
+  const row = await db.order.findUnique({ where: { publicToken: String(token) } });
+  if (!row || row.status !== "PENDING_PAYMENT") {
+    return { ok: false, error: "לא ניתן לשלם על ההזמנה הזו" };
+  }
+  const open = await db.payment.findFirst({
+    where: { orderId: row.id, status: "PENDING", paymentUrl: { not: null } },
+    orderBy: { createdAt: "desc" },
+  });
+  if (open?.paymentUrl) return { ok: true, paymentUrl: open.paymentUrl };
+
+  await db.order.updateMany({
+    where: { id: row.id, paymentStatus: { in: ["FAILED", "CANCELLED"] } },
+    data: { paymentStatus: "PENDING" },
+  });
+  const started = await startOnlinePayment(db, provider, row, publicBaseUrl());
+  return started.ok ? { ok: true, paymentUrl: started.paymentUrl } : started;
 }

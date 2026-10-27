@@ -13,7 +13,7 @@ const categories: Record<string, SeoCopy> = {
     h1: "המבורגר בדימונה — ההמבורגר של ציפיתה",
     title: "המבורגר בדימונה — ההמבורגר של ציפיתה",
     description:
-      "המבורגר עם קציצת בשר טרייה בציפיתה, במרכז המסחרי בדימונה. בוחרים תוספות ומזמינים ישירות מהתפריט.",
+      "המבורגר בדימונה בציפיתה: קציצת בשר טרייה במרכז המסחרי. בוחרים תוספות ומזמינים מהתפריט.",
     intro:
       "מי שמחפש המבורגר בדימונה מוצא בציפיתה מנה אחת, ברורה: קציצת בשר טרייה שאפשר להתאים לפני ההזמנה.",
     detail:
@@ -170,4 +170,20 @@ export function categoryCopy(slug: string): SeoCopy | null {
 
 export function dishCopy(dishId: string): SeoCopy | null {
   return dishes[dishId] ?? null;
+}
+
+/** Copy for a dish the owner added later: built only from what is saved for it. */
+export function dishCopyFor(dish: { id: string; name: string; description: string | null }): SeoCopy {
+  const written = dishCopy(dish.id);
+  if (written) return written;
+  const description = dish.description?.trim();
+  return {
+    h1: dish.name,
+    title: `${dish.name} בדימונה | ציפיתה`,
+    description: description
+      ? `${dish.name} בציפיתה: ${description}`.slice(0, 160)
+      : `${dish.name} בציפיתה, במרכז המסחרי בדימונה. מחיר עדכני והזמנה מהאתר.`,
+    intro: description || `${dish.name} מהתפריט של ציפיתה.`,
+    detail: "המחיר והאפשרויות בעמוד הם אלה ששמורים בתפריט, ואפשר להתאים את המנה לפני ההזמנה.",
+  };
 }

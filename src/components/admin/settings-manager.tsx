@@ -32,8 +32,18 @@ type Draft = {
   deliveryNote: string;
   minOrder: number;
   acceptingOrders: boolean;
+  closedMessage: string;
+  publicEmail: string;
+  pickupEnabled: boolean;
+  prepTimeMinutes: string;
+  cashEnabled: boolean;
+  onlinePaymentEnabled: boolean;
   openingHours: { day: number; opens: string; closes: string }[];
 };
+
+export type ProviderStatus =
+  | { configured: true; name: string; label: string; mode: "sandbox" | "production" }
+  | { configured: false };
 
 function toDraft(settings: SiteSettings): Draft {
   return {
@@ -52,6 +62,12 @@ function toDraft(settings: SiteSettings): Draft {
     deliveryNote: settings.deliveryNote ?? "",
     minOrder: settings.minOrder,
     acceptingOrders: settings.acceptingOrders,
+    closedMessage: settings.closedMessage ?? "",
+    publicEmail: settings.publicEmail ?? "",
+    pickupEnabled: settings.pickupEnabled,
+    prepTimeMinutes: settings.prepTimeMinutes ? String(settings.prepTimeMinutes) : "",
+    cashEnabled: settings.cashEnabled,
+    onlinePaymentEnabled: settings.onlinePaymentEnabled,
     openingHours: settings.openingHours.map((hour) => ({
       day: hour.day,
       opens: hour.opens ?? "",
@@ -60,7 +76,7 @@ function toDraft(settings: SiteSettings): Draft {
   };
 }
 
-export function SettingsManager({ settings }: { settings: SiteSettings }) {
+export function SettingsManager({ settings, provider }: { settings: SiteSettings; provider: ProviderStatus }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(() => toDraft(settings));
   const [state, setState] = useState<ActionResult | null>(null);
@@ -77,6 +93,7 @@ export function SettingsManager({ settings }: { settings: SiteSettings }) {
       const result = await saveSettingsAction({
         ...draft,
         minOrder: Number(draft.minOrder) || 0,
+        prepTimeMinutes: draft.prepTimeMinutes.trim() === "" ? null : Number(draft.prepTimeMinutes),
         deliveryZones: draft.deliveryZones.map((zone) => ({
           ...zone,
           fee: Number(zone.fee) || 0,
@@ -166,6 +183,36 @@ export function SettingsManager({ settings }: { settings: SiteSettings }) {
             onChange={(event) => update("tiktokUrl", event.target.value)}
             error={errors.tiktokUrl}
           />
+          <AdminField
+            id="publicEmail"
+            label="מייל ליצירת קשר (מוצג באתר)"
+            type="email"
+            dir="ltr"
+            value={draft.publicEmail}
+            onChange={(event) => update("publicEmail", event.target.value)}
+            error={errors.publicEmail}
+          />
+        </div>
+      </Card>
+
+      <Card title="תשלום" description="אמצעי התשלום שהלקוח יכול לבחור בקופה.">
+        <div className="space-y-4">
+          <Toggle
+            label="תשלום במזומן / באשראי בעת האיסוף או המסירה"
+            checked={draft.cashEnabled}
+            onChange={(checked) => update("cashEnabled", checked)}
+          />
+          <Toggle
+            label="תשלום מקוון באשראי"
+            description={
+              provider.configured
+                ? `ספק: ${provider.label} · מצב ${provider.mode === "production" ? "ייצור (חיובים אמיתיים)" : "בדיקות (ללא חיוב)"}`
+                : "ספק סליקה לא הוגדר בשרת — האפשרות לא תוצג ללקוחות גם אם המתג דולק."
+            }
+            checked={draft.onlinePaymentEnabled}
+            onChange={(checked) => update("onlinePaymentEnabled", checked)}
+          />
+          {errors.cashEnabled ? <p className="text-brand text-[0.85rem]">{errors.cashEnabled}</p> : null}
         </div>
       </Card>
 
@@ -234,6 +281,31 @@ export function SettingsManager({ settings }: { settings: SiteSettings }) {
             checked={draft.acceptingOrders}
             onChange={(checked) => update("acceptingOrders", checked)}
           />
+          <AdminTextarea
+            id="closedMessage"
+            label="הודעה ללקוחות כשההזמנות מושהות"
+            rows={2}
+            maxLength={160}
+            value={draft.closedMessage}
+            onChange={(value) => update("closedMessage", value)}
+          />
+          <AdminField
+            id="prepTimeMinutes"
+            label="זמן הכנה משוער (דקות)"
+            type="number"
+            min={5}
+            max={240}
+            value={draft.prepTimeMinutes}
+            onChange={(event) => update("prepTimeMinutes", event.target.value)}
+            hint="ריק = לא מוצג ללקוח. עדיף ריק מאשר מספר לא מציאותי."
+            error={errors.prepTimeMinutes}
+          />
+          <Toggle
+            label="איסוף עצמי"
+            checked={draft.pickupEnabled}
+            onChange={(checked) => update("pickupEnabled", checked)}
+          />
+          {errors.pickupEnabled ? <p className="text-brand text-[0.85rem]">{errors.pickupEnabled}</p> : null}
           <Toggle
             label="משלוחים פעילים"
             description="משלוח מוצג רק כשהמתג דולק ויש לפחות אזור פעיל. השרת בודק את שניהם."

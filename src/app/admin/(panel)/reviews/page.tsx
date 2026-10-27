@@ -1,7 +1,9 @@
 import { ReviewsManager } from "@/components/admin/reviews-manager";
+import { requireAdmin } from "@/lib/auth";
 import { listReviews } from "@/lib/store";
 
 export default async function AdminReviewsPage() {
+  await requireAdmin("menu.edit");
   const reviews = await listReviews();
 
   return (

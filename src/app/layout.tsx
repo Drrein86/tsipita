@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Amatic_SC, Gveret_Levin, Heebo, Rubik_Dirt, Suez_One } from "next/font/google";
+import { connection } from "next/server";
+import { Amatic_SC, Gveret_Levin, Heebo, Rubik_Dirt, Rubik_Wet_Paint, Suez_One } from "next/font/google";
 
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { SiteAnalytics } from "@/components/layout/site-analytics";
 
 import "./globals.css";
 
@@ -34,6 +36,13 @@ const rubikDirt = Rubik_Dirt({
   display: "swap",
 });
 
+const rubikWetPaint = Rubik_Wet_Paint({
+  subsets: ["hebrew", "latin"],
+  weight: "400",
+  variable: "--font-graffiti",
+  display: "swap",
+});
+
 const gveret = Gveret_Levin({
   subsets: ["hebrew", "latin"],
   weight: "400",
@@ -48,7 +57,7 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND.name}`,
   },
   description:
-    "ציפיתה — כריכי בשר על האש, שניצל, פרגית, אסאדו ואנטריקוט. הזמנה אונליין לאיסוף עצמי.",
+    "ציפיתה — מסעדת בשרים בדימונה. המבורגר, כריכים ובשר על האש. הזמנה אונליין לאיסוף עצמי.",
   applicationName: BRAND.name,
   keywords: [
     "ציפיתה",
@@ -93,12 +102,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Every page carries this request's CSP nonce, so none can be prerendered.
+  await connection();
   return (
     <html
       lang="he"
       dir="rtl"
-      className={`${heebo.variable} ${suez.variable} ${amatic.variable} ${rubikDirt.variable} ${gveret.variable} h-full antialiased`}
+      className={`${heebo.variable} ${suez.variable} ${amatic.variable} ${rubikDirt.variable} ${rubikWetPaint.variable} ${gveret.variable} h-full antialiased`}
     >
       <body className="bg-coal text-bone flex min-h-full flex-col">
         <CartProvider>
@@ -110,6 +121,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </a>
           {children}
         </CartProvider>
+        {/* The collector only exists on Vercel; elsewhere the script would 404. */}
+        {process.env.VERCEL ? <SiteAnalytics /> : null}
       </body>
     </html>
   );

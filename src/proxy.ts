@@ -1,22 +1,38 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { allSeoSlugs } from "@/lib/seo-routes";
+import { getPrisma, isDatabaseConfigured } from "@/lib/prisma";
+import { contentSecurityPolicy, newNonce } from "@/lib/security/csp";
+import { allSeoSlugs, isPageCategory } from "@/lib/seo-routes";
 
 const slugs = new Set(allSeoSlugs());
+const DEV = process.env.NODE_ENV === "development";
 
-/**
- * Unknown menu URLs are rejected before the layout streams, so the response
- * status stays 404. Valid dish and category slugs continue into the page.
- */
-export function proxy(request: NextRequest) {
-  const match = request.nextUrl.pathname.match(/^\/menu\/([^/]+)\/?$/);
-  if (!match) return NextResponse.next();
+/** A main dish added in the admin under this slug. */
+async function isDishSlug(slug: string): Promise<boolean> {
+  if (!/^[a-z0-9-]{1,80}$/.test(slug) || !isDatabaseConfigured()) return false;
+  const dish = await getPrisma().dish.findFirst({
+    where: { slug, archivedAt: null },
+    select: { categoryId: true },
+  });
+  return dish !== null && isPageCategory(dish.categoryId);
+}
 
+/** Unknown menu URLs are answered here, so the status is a real 404 and not a streamed 200. */
+async function isUnknownMenuUrl(pathname: string): Promise<boolean> {
+  const match = pathname.match(/^\/menu\/([^/]+)\/?$/);
+  if (!match) return false;
   const slug = decodeURIComponent(match[1] ?? "");
-  if (slugs.has(slug)) return NextResponse.next();
+  if (slugs.has(slug)) return false;
+  try {
+    return !(await isDishSlug(slug));
+  } catch {
+    // Database trouble: let the page decide (it shows its own error state).
+    return false;
+  }
+}
 
-  const html = `<!doctype html>
+const NOT_FOUND_HTML = `<!doctype html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8" />
@@ -33,15 +49,40 @@ export function proxy(request: NextRequest) {
 </body>
 </html>`;
 
-  return new NextResponse(html, {
-    status: 404,
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      "x-robots-tag": "noindex, nofollow",
-    },
-  });
+export async function proxy(request: NextRequest) {
+  const nonce = newNonce();
+  const https = request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
+  const csp = contentSecurityPolicy(nonce, { dev: DEV, https });
+
+  if (await isUnknownMenuUrl(request.nextUrl.pathname)) {
+    return new NextResponse(NOT_FOUND_HTML, {
+      status: 404,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "x-robots-tag": "noindex, nofollow",
+        "content-security-policy": csp,
+      },
+    });
+  }
+
+  // Next.js reads the nonce from the request's CSP header and puts it on its scripts.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("content-security-policy", csp);
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("content-security-policy", csp);
+  return response;
 }
 
 export const config = {
-  matcher: "/menu/:slug",
+  matcher: [
+    {
+      // Pages only: not API routes, build assets, images or files with an extension.
+      source: "/((?!api/|_next/static|_next/image|_vercel|images/|.*\\.[a-zA-Z0-9]+$).*)",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+  ],
 };

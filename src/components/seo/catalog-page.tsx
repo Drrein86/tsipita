@@ -7,12 +7,13 @@ import { BrushUnderline } from "@/components/ui/brush";
 import { ButtonLink } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { BRAND, SITE_URL } from "@/lib/brand";
-import { categoryCopy, dishCopy } from "@/lib/seo-copy";
+import { categoryCopy, dishCopyFor } from "@/lib/seo-copy";
 import {
   CATEGORY_ROUTES,
   DISH_ROUTES,
   PRIMARY_CATEGORY,
   categoryPublicPath,
+  dishPath,
   dishPublicPath,
   type SeoMatch,
 } from "@/lib/seo-routes";
@@ -254,7 +255,7 @@ function CategoryView({
           "@type": "Menu",
           name: copy.h1,
           url: `${SITE_URL}${categoryPublicPath(match.slug)}`,
-          hasMenuItem: dishes.map((dish) => menuItem(dish, dishPublicPath(dish.id))),
+          hasMenuItem: dishes.map((dish) => menuItem(dish, dishPath(dish))),
         }}
       />
       <JsonLd
@@ -289,7 +290,7 @@ function CategoryView({
         <h2 className="font-rough text-bone text-3xl">מה יש בקטגוריה</h2>
         <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {dishes.map((dish) => {
-            const href = dishPublicPath(dish.id);
+            const href = dishPath(dish);
             const ranged = hasPriceRange(dish.variants);
             return (
               <li
@@ -374,8 +375,8 @@ function DishView({
   settings: SiteSettings;
 }) {
   const dish = menu.dishes.find((item) => item.id === match.dishId);
-  const copy = dishCopy(match.dishId);
-  if (!dish || !copy) return null;
+  if (!dish) return null;
+  const copy = dishCopyFor(dish);
 
   const primarySlug = PRIMARY_CATEGORY[dish.id];
   const primary = CATEGORY_ROUTES.find((route) => route.slug === primarySlug);
@@ -459,7 +460,7 @@ function DishView({
           <h2 className="font-rough text-bone text-3xl">מנות קרובות</h2>
           <ul className="mt-4 flex flex-wrap gap-3">
             {similar.map((item) => {
-              const href = dishPublicPath(item.id);
+              const href = dishPath(item);
               if (!href) return null;
               return (
                 <li key={item.id}>

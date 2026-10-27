@@ -9,8 +9,9 @@ import { BrushStroke } from "@/components/ui/brush";
 import { PlusIcon } from "@/components/ui/icons";
 import { Price } from "@/components/ui/price";
 import { dishFromPrice, hasPriceRange, mealsForDish } from "@/lib/pricing";
-import { dishPublicPath } from "@/lib/seo-routes";
+import { dishPath } from "@/lib/seo-routes";
 import type { Dish, DishBadge } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const BADGE_LABELS: Record<DishBadge, string> = {
   bestseller: "הכי נמכר",
@@ -33,8 +34,11 @@ export function DishCard({
   const fromPrice = dishFromPrice(dish.variants);
   const ranged = hasPriceRange(dish.variants);
   const hasMeal = mealsForDish(menu, dish.id).length > 0;
-  const href = dishPublicPath(dish.id);
-  const open = () => openDish({ dishId: dish.id });
+  const href = dishPath(dish);
+  const soldOut = !dish.isAvailable;
+  const open = () => {
+    if (!soldOut) openDish({ dishId: dish.id });
+  };
 
   return (
     <motion.article
@@ -47,8 +51,9 @@ export function DishCard({
       <button
         type="button"
         onClick={open}
-        aria-label={`פרטים והתאמה — ${dish.name}`}
-        className="relative block aspect-[4/3] w-full overflow-hidden"
+        disabled={soldOut}
+        aria-label={soldOut ? `${dish.name} — אזל כרגע` : `פרטים והתאמה — ${dish.name}`}
+        className={cn("relative block aspect-[4/3] w-full overflow-hidden", soldOut && "cursor-not-allowed grayscale-[0.7]")}
       >
         <div className="absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07] motion-reduce:transform-none">
           <DishImage
@@ -67,6 +72,12 @@ export function DishCard({
           aria-hidden="true"
           className="from-ink via-ink/25 absolute inset-0 bg-gradient-to-t to-transparent"
         />
+
+        {soldOut ? (
+          <span className="bg-coal/90 text-bone border-bone/20 absolute top-3 end-3 rounded-sm border px-2.5 py-1 text-[0.75rem] font-black">
+            אזל כרגע
+          </span>
+        ) : null}
 
         {dish.badges.length > 0 ? (
           <div className="absolute top-3 start-3 flex flex-wrap gap-1.5">
@@ -121,14 +132,20 @@ export function DishCard({
           </p>
         ) : null}
 
-        <button
-          type="button"
-          onClick={open}
-          className="bg-brand text-bone hover:bg-brand-dark mt-auto flex h-12 w-full items-center justify-center gap-2 rounded-full text-[0.98rem] font-bold shadow-[0_10px_24px_-12px_rgba(245,30,50,0.8)] transition-[background-color,transform] active:scale-[0.97]"
-        >
-          <PlusIcon className="h-4 w-4" />
-          הוספה להזמנה
-        </button>
+        {soldOut ? (
+          <p className="border-bone/15 text-ash mt-auto flex h-12 w-full items-center justify-center rounded-full border text-[0.95rem] font-bold">
+            אזל זמנית — נחזור בקרוב
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={open}
+            className="bg-brand text-bone hover:bg-brand-dark mt-auto flex h-12 w-full items-center justify-center gap-2 rounded-full text-[0.98rem] font-bold shadow-[0_10px_24px_-12px_rgba(245,30,50,0.8)] transition-[background-color,transform] active:scale-[0.97]"
+          >
+            <PlusIcon className="h-4 w-4" />
+            הוספה להזמנה
+          </button>
+        )}
       </div>
     </motion.article>
   );

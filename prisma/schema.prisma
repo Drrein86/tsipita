@@ -1,11 +1,6 @@
-// PostgreSQL schema that mirrors src/lib/types.ts.
-//
-// NOT WIRED UP YET. The running application persists to .data/db.json through
-// src/lib/store.ts. This file is the migration target: provision a Postgres
-// database, set DATABASE_URL, run `prisma migrate dev`, then replace the
-// read/write functions in src/lib/store.ts with Prisma queries. The public
-// function signatures in that module were kept narrow so only that one file
-// needs to change.
+// PostgreSQL is the only source of truth: menu, settings, orders, payments,
+// notifications and admin access all live here. Money is stored as whole
+// agorot (Int) — never as floating point.
 
 generator client {
   provider = "prisma-client-js"
@@ -16,145 +11,524 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/* ---------------------------------------------------------------- Menu --- */
+
 model Category {
-  id        String  @id
+  id        String   @id
   name      String
   tagline   String?
-  sortOrder Int
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   dishes    Dish[]
 }
 
 model Dish {
-  id            String      @id @default(uuid())
-  slug          String      @unique
-  name          String
-  description   String      @default("")
-  categoryId    String
-  category      Category    @relation(fields: [categoryId], references: [id])
-  imageUrl      String?
-  badges        String[]
-  isAvailable   Boolean     @default(true)
-  sortOrder     Int         @default(0)
-  variants      Variant[]
-  addonGroups   AddonGroup[] @relation("DishAddonGroups")
+  id           String            @id
+  /// Public URL segment under /menu. Unique across dishes; categories use a separate namespace check in code.
+  slug         String            @unique
+  name         String
+  description  String            @default("")
+  categoryId   String
+  imageUrl     String?
+  /// Only values the owner set: bestseller | new | signature.
+  badges       String[]          @default([])
+  /// false = sold out / temporarily off. The dish stays visible as unavailable.
+  isAvailable  Boolean           @default(true)
+  sortOrder    Int               @default(0)
+  /// Soft delete. Archived dishes vanish from the menu but historical orders keep their snapshot.
+  archivedAt   DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  category     Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants     DishVariant[]
+  optionGroups DishOptionGroup[]
+  meals        MealDish[]
 
-  @@index([categoryId])
+  @@index([categoryId, sortOrder])
+  @@index([archivedAt])
 }
 
-model Variant {
-  id       String @id @default(uuid())
-  key      String
-  label    String
-  price    Decimal @db.Decimal(10, 2)
-  dishId   String
-  dish     Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
+/// A purchasable form of a dish — the bread choice — with its own absolute price.
+model DishVariant {
+  dishId      String
+  id          String
+  label       String
+  priceAgorot Int
+  sortOrder   Int    @default(0)
+  dish        Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
 
-  @@unique([dishId, key])
+  @@id([dishId, id])
 }
 
-model AddonGroup {
-  id       String  @id
-  name     String
-  multiple Boolean @default(true)
-  addons   Addon[]
-  dishes   Dish[]  @relation("DishAddonGroups")
+model OptionGroup {
+  id          String            @id
+  name        String
+  description String?
+  minSelect   Int               @default(0)
+  /// null = unlimited; 1 renders as a radio list.
+  maxSelect   Int?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  options     OptionItem[]
+  dishes      DishOptionGroup[]
+  meals       MealOptionGroup[]
 }
 
-model Addon {
-  id      String  @id @default(uuid())
-  key     String
-  label   String
-  price   Decimal @db.Decimal(10, 2)
-  groupId String
-  group   AddonGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+model OptionItem {
+  groupId         String
+  id              String
+  label           String
+  priceAgorot     Int         @default(0)
+  included        Boolean     @default(false)
+  maxQuantity     Int         @default(1)
+  isAvailable     Boolean     @default(true)
+  referenceDishId String?
+  sortOrder       Int         @default(0)
+  group           OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
 
-  @@unique([groupId, key])
+  @@id([groupId, id])
+}
+
+model DishOptionGroup {
+  dishId    String
+  groupId   String
+  sortOrder Int         @default(0)
+  dish      Dish        @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  group     OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([dishId, groupId])
+  @@index([groupId])
+}
+
+model Meal {
+  id           String            @id
+  name         String
+  description  String?
+  priceAgorot  Int
+  imageUrl     String?
+  isActive     Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  optionGroups MealOptionGroup[]
+  dishes       MealDish[]
+}
+
+model MealOptionGroup {
+  mealId    String
+  groupId   String
+  sortOrder Int         @default(0)
+  meal      Meal        @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  group     OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([mealId, groupId])
+}
+
+model MealDish {
+  mealId String
+  dishId String
+  meal   Meal   @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  dish   Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@id([mealId, dishId])
+  @@index([dishId])
 }
 
 model Promotion {
-  id          String  @id @default(uuid())
+  id          String   @id
   title       String
-  description String  @default("")
+  description String   @default("")
   percentOff  Int
-  isActive    Boolean @default(false)
+  isActive    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model Review {
-  id          String  @id @default(uuid())
+  id          String   @id @default(uuid())
   author      String
   body        String
   rating      Int?
   source      String?
-  isPublished Boolean @default(false)
+  isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
-model Order {
-  id            String      @id @default(uuid())
-  reference     String      @unique
-  createdAt     DateTime    @default(now())
-  status        OrderStatus @default(NEW)
-  customerName  String
-  phone         String
-  orderType     OrderType
-  address       String?
-  note          String?
-  subtotal      Decimal     @db.Decimal(10, 2)
-  discount      Decimal     @db.Decimal(10, 2) @default(0)
-  deliveryFee   Decimal     @db.Decimal(10, 2) @default(0)
-  total         Decimal     @db.Decimal(10, 2)
-  paymentMethod String      @default("cash_on_site")
-  lines         OrderLine[]
+/* ------------------------------------------------------------ Business --- */
 
-  @@index([createdAt])
+/// Single row (id = 1). Everything the storefront and the server enforce.
+model BusinessSettings {
+  id                      Int      @id @default(1)
+  businessName            String   @default("ציפיתה")
+  phone                   String?
+  whatsapp                String?
+  publicEmail             String?
+  street                  String?
+  city                    String?
+  mapsUrl                 String?
+  wazeUrl                 String?
+  instagramUrl            String?
+  tiktokUrl               String?
+  announcement            String?
+  /// Manual kill switch ("סגור זמנית").
+  acceptingOrders         Boolean  @default(true)
+  closedMessage           String?
+  pickupEnabled           Boolean  @default(true)
+  deliveryEnabled         Boolean  @default(false)
+  deliveryNote            String?
+  minOrderAgorot          Int      @default(0)
+  /// Shown to guests only when set. null = no promise is made.
+  prepTimeMinutes         Int?
+  cashEnabled             Boolean  @default(true)
+  /// Also requires a configured payment provider on the server.
+  onlinePaymentEnabled    Boolean  @default(false)
+  /// Internal destinations. Never rendered on public pages.
+  notificationEmail       String?
+  notificationWhatsapp    String?
+  emailEnabled            Boolean  @default(true)
+  whatsappEnabled         Boolean  @default(true)
+  customerEmailEnabled    Boolean  @default(true)
+  customerWhatsappEnabled Boolean  @default(false)
+  updatedAt               DateTime @updatedAt
 }
 
-model OrderLine {
-  id           String  @id @default(uuid())
-  orderId      String
-  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  dishId       String
-  dishName     String
-  variantLabel String
-  variantPrice Decimal @db.Decimal(10, 2)
-  /// Snapshot of the chosen addons: [{ id, label, price }]
-  addons       Json
-  quantity     Int
-  note         String?
-
-  @@index([orderId])
+/// Weekly schedule in Asia/Jerusalem. One row per day (0 = Sunday). Both null = closed.
+/// `closes` earlier than `opens` means the shift runs past midnight (מוצאי שבת).
+model OpeningHour {
+  day    Int     @id
+  opens  String?
+  closes String?
 }
 
-model SiteSetting {
-  id              Int      @id @default(1)
-  businessName    String
-  phone           String?
-  street          String?
-  city            String?
-  mapsUrl         String?
-  wazeUrl         String?
-  instagramUrl    String?
-  tiktokUrl       String?
-  announcement    String?
-  deliveryEnabled Boolean  @default(false)
-  deliveryFee     Decimal  @db.Decimal(10, 2) @default(0)
-  deliveryNote    String?
-  minOrder        Decimal  @db.Decimal(10, 2) @default(0)
-  acceptingOrders Boolean  @default(true)
-  /// [{ day, opens, closes }]
-  openingHours    Json
+/// Holidays and one-off changes. Overrides the weekly schedule for that date.
+model SpecialHours {
+  id        String   @id @default(uuid())
+  date      DateTime @unique @db.Date
+  label     String?
+  isClosed  Boolean  @default(false)
+  opens     String?
+  closes    String?
+  createdAt DateTime @default(now())
 }
 
+model DeliveryZone {
+  id             String   @id
+  city           String   @unique
+  feeAgorot      Int      @default(0)
+  minOrderAgorot Int      @default(0)
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+/* -------------------------------------------------------------- Orders --- */
+
+/// Kitchen / fulfilment state. Payment lives in `PaymentStatus`, never here.
 enum OrderStatus {
-  NEW
+  PENDING_PAYMENT
+  PENDING_CONFIRMATION
   CONFIRMED
   PREPARING
   READY
+  OUT_FOR_DELIVERY
   COMPLETED
   CANCELLED
+}
+
+enum PaymentStatus {
+  /// Cash on pickup / delivery, not collected yet.
+  UNPAID
+  /// Online payment started, provider has not confirmed.
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUND_PENDING
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  ONLINE
 }
 
 enum OrderType {
   PICKUP
   DELIVERY
+}
+
+model Order {
+  id                  String          @id @default(uuid())
+  /// Human reference is `TS-<number>`. Comes from a sequence, so concurrent orders never collide.
+  number              Int             @unique @default(autoincrement())
+  /// Unguessable token for the guest's status page. Never the id or number.
+  publicToken         String          @unique
+  idempotencyKey      String          @unique
+  status              OrderStatus
+  paymentStatus       PaymentStatus
+  paymentMethod       PaymentMethod
+  orderType           OrderType
+  customerName        String
+  customerPhone       String
+  customerEmail       String?
+  deliveryCity        String?
+  deliveryStreet      String?
+  deliveryHouseNumber String?
+  deliveryApartment   String?
+  courierNote         String?
+  note                String?
+  subtotalAgorot      Int
+  discountAgorot      Int             @default(0)
+  deliveryFeeAgorot   Int             @default(0)
+  totalAgorot         Int
+  currency            String          @default("ILS")
+  itemCount           Int
+  promotionTitle      String?
+  /// Full priced snapshot as rendered to the guest (CartLine[]). Immutable after insert.
+  lines               Json
+  estimatedReadyAt    DateTime?
+  cancelReason        String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  confirmedAt         DateTime?
+  completedAt         DateTime?
+  cancelledAt         DateTime?
+  items               OrderItem[]
+  events              OrderEvent[]
+  payments            Payment[]
+  notifications       NotificationOutbox[]
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+  @@index([paymentStatus])
+  @@index([customerPhone])
+}
+
+/// Queryable snapshot of each line (reports, top products). Mirrors `Order.lines`.
+model OrderItem {
+  id              String            @id @default(uuid())
+  orderId         String
+  position        Int
+  /// Not a foreign key on purpose: the dish may be archived later.
+  dishId          String
+  dishName        String
+  variantId       String
+  variantLabel    String
+  unitPriceAgorot Int
+  quantity        Int
+  lineTotalAgorot Int
+  mealId          String?
+  mealName        String?
+  note            String?
+  order           Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  options         OrderItemOption[]
+
+  @@unique([orderId, position])
+  @@index([dishId])
+}
+
+enum OrderItemOptionKind {
+  ADDITION
+  REMOVAL
+  MEAL_PART
+}
+
+model OrderItemOption {
+  id          String              @id @default(uuid())
+  orderItemId String
+  kind        OrderItemOptionKind
+  groupName   String
+  label       String
+  quantity    Int                 @default(1)
+  chargeAgorot Int                @default(0)
+  orderItem   OrderItem           @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@index([orderItemId])
+}
+
+enum ActorType {
+  SYSTEM
+  CUSTOMER
+  ADMIN
+  PROVIDER
+}
+
+/// Every status / payment change with who, when and why.
+model OrderEvent {
+  id         String    @id @default(uuid())
+  orderId    String
+  type       String
+  fromValue  String?
+  toValue    String?
+  actorType  ActorType
+  actorId    String?
+  actorLabel String?
+  reason     String?
+  createdAt  DateTime  @default(now())
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+}
+
+/* ------------------------------------------------------------ Payments --- */
+
+enum PaymentAttemptStatus {
+  CREATED
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+model Payment {
+  id                    String               @id @default(uuid())
+  orderId               String
+  provider              String
+  /// Provider's id for the payment page / request.
+  providerPaymentId     String?
+  /// Provider's id for the settled transaction.
+  providerTransactionId String?
+  amountAgorot          Int
+  currency              String               @default("ILS")
+  status                PaymentAttemptStatus @default(CREATED)
+  paymentUrl            String?
+  failureReason         String?
+  refundedAgorot        Int                  @default(0)
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  order                 Order                @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  events                PaymentEvent[]
+
+  @@unique([provider, providerPaymentId])
+  @@index([orderId])
+  @@index([status])
+}
+
+/// Raw provider notifications (sanitised). The unique key makes webhook replay a no-op.
+model PaymentEvent {
+  id           String    @id @default(uuid())
+  provider     String
+  eventKey     String
+  paymentId    String?
+  type         String
+  status       String?
+  amountAgorot Int?
+  payload      Json
+  receivedAt   DateTime  @default(now())
+  processedAt  DateTime?
+  error        String?
+  payment      Payment?  @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, eventKey])
+  @@index([paymentId])
+}
+
+/* ------------------------------------------------------- Notifications --- */
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum NotificationAudience {
+  BUSINESS
+  CUSTOMER
+}
+
+enum NotificationStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+/// Transactional outbox. Rows are written in the same transaction as the order
+/// and delivered by the worker (after() + cron) with retries and backoff.
+model NotificationOutbox {
+  id                String               @id @default(uuid())
+  orderId           String?
+  channel           NotificationChannel
+  audience          NotificationAudience
+  template          String
+  recipient         String
+  /// One row per (order, template, channel, audience[, attempt-group]) — duplicates are rejected.
+  dedupeKey         String               @unique
+  status            NotificationStatus   @default(PENDING)
+  attempts          Int                  @default(0)
+  maxAttempts       Int                  @default(6)
+  nextAttemptAt     DateTime             @default(now())
+  lockedAt          DateTime?
+  lastError         String?
+  providerMessageId String?
+  sentAt            DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  order             Order?               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@index([orderId])
+}
+
+/* --------------------------------------------------------------- Admin --- */
+
+enum AdminRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+model AdminUser {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  name         String
+  passwordHash String
+  role         AdminRole      @default(STAFF)
+  isActive     Boolean        @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+  auditLogs    AuditLog[]
+}
+
+/// Server-side session. The cookie holds a random token; only its SHA-256 is stored.
+model AdminSession {
+  id         String    @id @default(uuid())
+  tokenHash  String    @unique
+  userId     String
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+  userAgent  String?
+  user       AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id         String     @id @default(uuid())
+  actorId    String?
+  actorEmail String?
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  createdAt  DateTime   @default(now())
+  actor      AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
+
+/// Fixed-window counters shared by every serverless instance.
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
 }

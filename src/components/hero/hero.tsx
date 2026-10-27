@@ -33,22 +33,32 @@ export function Hero({ dishId }: { dishId: string }) {
         />
       </div>
 
-      <div className="relative z-10 flex flex-col justify-center px-5 pt-1 pb-6 sm:px-6 lg:absolute lg:inset-y-0 lg:left-[54%] lg:w-[min(30rem,44%)] lg:items-end lg:px-0 lg:py-6">
-        <GraffitiName className="mb-2 -rotate-6 text-[clamp(3.1rem,12vw,4.6rem)] lg:mb-3 lg:-rotate-[7deg] lg:text-[clamp(4.6rem,6.4vw,6.6rem)]" />
-        <h1
-          id="hero-title"
-          className="font-rough text-bone text-[clamp(2.15rem,4.4vw,4.15rem)] leading-[0.92] drop-shadow-[0_10px_28px_rgba(0,0,0,0.72)]"
-        >
-          ההמבורגר <span className="text-brand">שלא יוצא לך מהראש</span>
-        </h1>
-        <BrushUnderline className="text-brand mt-1 h-3 w-36 sm:w-52" />
-        <p className="font-script text-brand mt-3 inline-block -rotate-2 text-[clamp(1.65rem,3vw,2.55rem)] leading-none drop-shadow-[0_4px_16px_rgba(245,30,50,0.4)]">
+      <div className="relative z-10 flex flex-col justify-center px-5 pt-2 pb-8 sm:px-6 lg:absolute lg:inset-y-0 lg:left-[50%] lg:w-[min(36rem,48%)] lg:items-start lg:px-6 lg:py-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[-1.5rem] top-[8%] hidden h-[72%] rounded-[3rem] bg-coal/55 blur-3xl lg:block"
+        />
+        <SprayFilter />
+        <div className="relative -rotate-1 lg:-rotate-[1.5deg]">
+          <h1
+            id="hero-title"
+            className="graffiti-title text-bone relative w-full text-[clamp(1.85rem,5.2vw,3.35rem)] leading-[0.88]"
+          >
+            <span className="block">ההמבורגר</span>
+            <span className="graffiti-accent mt-[0.04em] block max-lg:whitespace-normal lg:whitespace-nowrap">
+              שלא יוצא לך מהראש
+            </span>
+          </h1>
+          <SprayMarks />
+        </div>
+        <BrushUnderline className="text-brand relative mt-2 h-3 w-40 sm:w-56" />
+        <p className="graffiti-slogan font-script text-brand relative mt-3 inline-block -rotate-2 text-[clamp(1.7rem,3.2vw,2.7rem)] leading-none">
           {BRAND.slogan}
         </p>
-        <p className="text-bone/90 mt-3 max-w-sm text-base leading-snug sm:text-lg">
+        <p className="text-bone/90 relative mt-3 max-w-sm text-base leading-snug sm:text-lg">
           קציצה עסיסית, צריבה מושלמת וביס שאי אפשר לשכוח.
         </p>
-        <div className="mt-5 flex flex-row flex-wrap items-center gap-3">
+        <div className="relative z-10 mt-5 flex flex-row flex-wrap items-center gap-3">
           <Button
             size="lg"
             className="max-lg:h-12 max-lg:px-5"
@@ -68,34 +78,34 @@ export function Hero({ dishId }: { dishId: string }) {
   );
 }
 
-/** Spray-paint wordmark. The burger paints over its left edge, so the name fills the gap. */
-function GraffitiName({ className }: { className?: string }) {
+/** Soft edge roughness so the letters read as spray, not a flat drop shadow. */
+function SprayFilter() {
   return (
-    <p className={`font-rough relative inline-block leading-[0.85] select-none ${className ?? ""}`}>
-      <span aria-hidden="true" className="text-brand-dark absolute inset-0 translate-x-2 translate-y-2">
-        {BRAND.name}
-      </span>
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 -translate-x-1 text-transparent [-webkit-text-stroke:0.06em_#F51E32]"
-      >
-        {BRAND.name}
-      </span>
-      <span className="text-bone relative drop-shadow-[0_0.08em_0_rgba(0,0,0,0.8)]">{BRAND.name}</span>
-      <span aria-hidden="true" className="bg-brand absolute -top-1 right-[18%] h-2 w-2 rounded-full" />
-      <span aria-hidden="true" className="bg-bone absolute top-[18%] -left-2 h-1.5 w-1.5 rounded-full opacity-80" />
-      <span aria-hidden="true" className="bg-brand/80 absolute right-[6%] -bottom-1 h-1 w-1 rounded-full" />
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 220 36"
-        className="text-brand absolute right-[12%] -bottom-3 h-5 w-24"
-      >
-        <path
-          fill="currentColor"
-          d="M18 2c6 8 4 16 8 22 3 4 2 8-1 10-4-6-2-12-6-18-3-5-4-10-1-14zm48 4c4 10 2 16 6 20 2 3 1 7-2 8-3-6-1-12-5-18 0-4 0-8 1-10zm70 0c5 7 3 14 7 19 3 4 2 8-1 9-4-5-2-11-6-16-2-4-2-9 0-12zm46 6c3 6 2 11 5 14 2 2 1 6-2 6-3-4-1-8-4-12-1-3-1-6 1-8z"
-        />
-      </svg>
-    </p>
+    <svg aria-hidden="true" className="absolute h-0 w-0 overflow-hidden">
+      <filter id="hero-spray" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+  );
+}
+
+function SprayMarks() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 240 90"
+      className="pointer-events-none absolute -top-3 -left-4 h-[4.5rem] w-28 text-brand lg:-left-6"
+    >
+      <circle cx="18" cy="14" r="3.2" fill="currentColor" />
+      <circle cx="34" cy="8" r="1.6" fill="#F5F0E7" opacity="0.85" />
+      <circle cx="212" cy="22" r="2.4" fill="currentColor" opacity="0.9" />
+      <circle cx="198" cy="10" r="1.2" fill="currentColor" />
+      <path
+        fill="currentColor"
+        d="M28 44c2 9 1 16 4 22 1.5 3 .8 7-2 8-2.8-6-1.2-12-4.2-18-1.6-4-1.8-8 .2-12zm176 6c1.8 7 1 13 3.4 18 1.2 2.4.6 6-1.8 6.4-2.2-4.5-.8-10-3.2-15-.8-3-.8-6 1.6-9.4z"
+      />
+    </svg>
   );
 }
 
@@ -111,15 +121,17 @@ function HeroAtmosphere() {
         <img
           src="/images/smoke-a.jpg"
           alt=""
+          loading="lazy"
           className="hero-smoke-up absolute -bottom-[22%] -left-[18%] h-[140%] w-[78%] max-w-none object-cover"
         />
         <img
           src="/images/smoke-b.jpg"
           alt=""
+          loading="lazy"
           className="hero-smoke-side absolute -top-[12%] -right-[24%] h-[125%] w-[92%] max-w-none object-cover"
         />
         <div className="hero-smoke-curl absolute -bottom-[28%] left-[18%] hidden h-[120%] w-[72%] md:block">
-          <img src="/images/smoke-a.jpg" alt="" className="h-full w-full -scale-x-100 object-cover" />
+          <img src="/images/smoke-a.jpg" alt="" loading="lazy" className="h-full w-full -scale-x-100 object-cover" />
         </div>
       </div>
     </div>

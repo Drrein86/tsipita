@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { SITE_URL } from "@/lib/brand";
-import { CATEGORY_ROUTES, DISH_ROUTES, categoryPublicPath } from "@/lib/seo-routes";
+import { CATEGORY_ROUTES, categoryPublicPath, dishPath } from "@/lib/seo-routes";
 import { getMenu } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -20,11 +20,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const dishUrls = DISH_ROUTES.filter((route) => ids.has(route.id)).map((route) => ({
-    url: `${SITE_URL}/menu/${route.slug}`,
+  const dishUrls = menu.dishes
+    .map((dish) => dishPath(dish))
+    .filter((path): path is string => path !== null)
+    .map((path) => ({
+      url: `${SITE_URL}${path}`,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    }));
+
+  const policyUrls = ["/privacy", "/accessibility", "/terms"].map((path) => ({
+    url: `${SITE_URL}${path}`,
     lastModified,
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
+    changeFrequency: "yearly" as const,
+    priority: 0.2,
   }));
 
   return [
@@ -42,5 +52,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...categoryUrls,
     ...dishUrls,
+    ...policyUrls,
   ];
 }

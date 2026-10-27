@@ -127,12 +127,23 @@ export type DeliveryZone = {
   isActive: boolean;
 };
 
+/** A date-specific override (holiday, event). `date` is `YYYY-MM-DD` in Israel time. */
+export type SpecialHour = {
+  id: string;
+  date: string;
+  label: string | null;
+  isClosed: boolean;
+  opens: string | null;
+  closes: string | null;
+};
+
 export type SiteSettings = {
   /** Legal / display name of the business. */
   businessName: string;
   /** Every contact field is `null` until the owner verifies it in the admin. */
   phone: string | null;
   whatsapp: string | null;
+  publicEmail: string | null;
   street: string | null;
   city: string | null;
   mapsUrl: string | null;
@@ -140,9 +151,11 @@ export type SiteSettings = {
   instagramUrl: string | null;
   tiktokUrl: string | null;
   openingHours: OpeningHour[];
+  specialHours: SpecialHour[];
+  pickupEnabled: boolean;
   /**
-   * Pickup is always on. Delivery is offered only when this is on *and* at
-   * least one active zone exists — the server enforces both.
+   * Delivery is offered only when this is on *and* at least one active zone
+   * exists — the server enforces both.
    */
   deliveryEnabled: boolean;
   deliveryZones: DeliveryZone[];
@@ -150,7 +163,14 @@ export type SiteSettings = {
   minOrder: number;
   /** Shown as a strip under the header when set. */
   announcement: string | null;
+  /** Manual "closed for now" switch. */
   acceptingOrders: boolean;
+  closedMessage: string | null;
+  /** Shown only when the owner set a realistic figure. */
+  prepTimeMinutes: number | null;
+  cashEnabled: boolean;
+  /** Owner's switch. Online payment is offered only if a provider is also configured. */
+  onlinePaymentEnabled: boolean;
 };
 
 /* ---------- Choices & cart ---------- */
@@ -232,13 +252,29 @@ export type CartTotals = {
 
 /* ---------- Orders ---------- */
 
+/** Kitchen / fulfilment state. Never encodes payment. */
 export type OrderStatus =
-  | "new"
-  | "confirmed"
-  | "preparing"
-  | "ready"
-  | "completed"
-  | "cancelled";
+  | "PENDING_PAYMENT"
+  | "PENDING_CONFIRMATION"
+  | "CONFIRMED"
+  | "PREPARING"
+  | "READY"
+  | "OUT_FOR_DELIVERY"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export type PaymentStatus =
+  | "UNPAID"
+  | "PENDING"
+  | "PAID"
+  | "FAILED"
+  | "CANCELLED"
+  | "REFUND_PENDING"
+  | "REFUNDED";
+
+export type PaymentMethod = "cash" | "online";
+
+export type NotificationStatus = "PENDING" | "PROCESSING" | "SENT" | "FAILED" | "SKIPPED";
 
 export type DeliveryAddress = {
   city: string;
@@ -251,20 +287,54 @@ export type DeliveryAddress = {
 
 export type Order = {
   id: string;
-  /** Short human-friendly code shown to the guest. */
+  /** `TS-1001` — shown to the guest and the kitchen. */
   reference: string;
+  number: number;
   createdAt: string;
   status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod;
   customerName: string;
   phone: string;
+  email: string | null;
   orderType: OrderType;
   address: DeliveryAddress | null;
   note: string | null;
   lines: CartLine[];
   totals: CartTotals;
-  /** Only payment methods that are actually implemented end-to-end. */
-  paymentMethod: "cash_on_site";
+  promotionTitle: string | null;
+  estimatedReadyAt: string | null;
+  cancelReason: string | null;
 };
+
+/** What the guest's own status page may show. No id, no internal fields. */
+export type PublicOrder = Pick<
+  Order,
+  | "reference"
+  | "createdAt"
+  | "status"
+  | "paymentStatus"
+  | "paymentMethod"
+  | "customerName"
+  | "orderType"
+  | "address"
+  | "note"
+  | "lines"
+  | "totals"
+  | "estimatedReadyAt"
+>;
+
+/** Internal inbox. Loaded only for admin and server-side notices. */
+export type NotificationSettings = {
+  notificationEmail: string | null;
+  notificationWhatsapp: string | null;
+  emailEnabled: boolean;
+  whatsappEnabled: boolean;
+  customerEmailEnabled: boolean;
+  customerWhatsappEnabled: boolean;
+};
+
+export type ChannelStatus = "connected" | "waiting" | "failed";
 
 export type MenuData = {
   categories: Category[];
@@ -274,10 +344,8 @@ export type MenuData = {
   promotions: Promotion[];
 };
 
-export type Database = MenuData & {
-  /** Bumped when the stored shape changes, so old files are migrated once. */
-  schemaVersion: number;
+/** Initial data set written by `prisma/seed`. */
+export type SeedData = MenuData & {
   settings: SiteSettings;
-  orders: Order[];
   reviews: Review[];
 };

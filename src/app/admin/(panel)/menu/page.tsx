@@ -1,7 +1,9 @@
 import { MenuManager } from "@/components/admin/menu-manager";
+import { requireAdmin } from "@/lib/auth";
 import { getMenu } from "@/lib/store";
 
 export default async function AdminMenuPage() {
+  await requireAdmin("menu.edit");
   const menu = await getMenu();
 
   return (

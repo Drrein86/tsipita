@@ -206,9 +206,10 @@ function DishDialogContent({
   }, [state, dish.id, editing, saveDraft]);
 
   // Escape closes only this dialog, even when the cart drawer is open below.
+  // Once it is closing (exit animation), keys belong to whatever opened next.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || finished.current) return;
       event.stopPropagation();
       onClose();
     };

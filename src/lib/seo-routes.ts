@@ -71,6 +71,31 @@ export function dishPublicPath(dishId: string): string | null {
   return slug ? `/menu/${slug}` : null;
 }
 
+/** Category whose new dishes get their own page from the slug saved in the admin. */
+const PAGE_CATEGORY = "mains";
+
+/**
+ * The page of a dish, if it has one: the fixed launch URLs first, then any
+ * main dish added later under its own slug. Sides and drinks stay on the
+ * category pages, so the site doesn't fill up with near-empty pages.
+ */
+export function dishPath(dish: { id: string; slug: string | null; categoryId: string }): string | null {
+  const fixed = dishPublicPath(dish.id);
+  if (fixed) return fixed;
+  return dish.categoryId === PAGE_CATEGORY && dish.slug ? `/menu/${dish.slug}` : null;
+}
+
+export function isPageCategory(categoryId: string): boolean {
+  return categoryId === PAGE_CATEGORY;
+}
+
+/** Slugs a dish may not take, because a fixed page already lives there. */
+export function isReservedSlug(slug: string, dishId?: string): boolean {
+  if (categoryBySlug.has(slug)) return true;
+  const owner = dishBySlug.get(slug);
+  return owner !== undefined && owner !== dishId;
+}
+
 export function categoryPublicPath(slug: string): string {
   return `/menu/${slug}`;
 }

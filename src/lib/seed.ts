@@ -1,4 +1,4 @@
-﻿import type { Database, Dish, OptionGroup } from "./types";
+import type { Dish, OptionGroup, SeedData } from "./types";
 
 /**
  * Opening data set. Dish prices and bread options come straight from the menu
@@ -12,8 +12,6 @@
  * The photographs under /images are AI-generated placeholders; replace them
  * with real shots of the restaurant's food before launch.
  */
-
-export const SCHEMA_VERSION = 2;
 
 export const CATEGORY_MAINS = "mains";
 export const CATEGORY_SIDES = "sides";
@@ -125,12 +123,19 @@ export const seedOptionGroups: OptionGroup[] = [
 
 const SANDWICH_GROUPS = [GROUP_VEGGIES, GROUP_SAUCES, GROUP_SPICE];
 
+/** URLs already indexed by search engines — kept as they were. */
+const PUBLISHED_SLUGS: Record<string, string> = {
+  hamburger: "burger",
+  pargiyot: "pargit",
+  arayes: "arais",
+};
+
 const main = (
   dish: Omit<Dish, "slug" | "categoryId" | "isAvailable" | "optionGroupIds"> & {
     optionGroupIds?: string[];
   },
 ): Dish => ({
-  slug: dish.id,
+  slug: PUBLISHED_SLUGS[dish.id] ?? dish.id,
   categoryId: CATEGORY_MAINS,
   isAvailable: true,
   ...dish,
@@ -289,9 +294,7 @@ export const seedDishes: Dish[] = [
   simple("large-bottle", "בקבוק גדול", CATEGORY_DRINKS, 15, "/images/drink-large-bottle.jpg", 5),
 ];
 
-export const seedDatabase: Database = {
-  schemaVersion: SCHEMA_VERSION,
-
+export const seedData: SeedData = {
   categories: [
     {
       id: CATEGORY_MAINS,
@@ -340,6 +343,7 @@ export const seedDatabase: Database = {
     businessName: "ציפיתה",
     phone: "08-637-3323",
     whatsapp: null,
+    publicEmail: null,
     street: "המרכז המסחרי",
     city: "דימונה",
     mapsUrl: null,
@@ -355,15 +359,19 @@ export const seedDatabase: Database = {
       { day: 5, opens: null, closes: null },
       { day: 6, opens: null, closes: null },
     ],
+    specialHours: [],
+    pickupEnabled: true,
     deliveryEnabled: false,
     deliveryZones: [],
     deliveryNote: null,
     minOrder: 0,
     announcement: null,
     acceptingOrders: true,
+    closedMessage: null,
+    prepTimeMinutes: null,
+    cashEnabled: true,
+    onlinePaymentEnabled: false,
   },
-
-  orders: [],
 
   /** Populated only through the admin, with the reviewer's permission. */
   reviews: [],

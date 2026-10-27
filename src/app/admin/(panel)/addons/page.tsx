@@ -1,7 +1,9 @@
 import { AddonsManager } from "@/components/admin/addons-manager";
+import { requireAdmin } from "@/lib/auth";
 import { getMenu } from "@/lib/store";
 
 export default async function AdminAddonsPage() {
+  await requireAdmin("menu.edit");
   const menu = await getMenu();
 
   return (

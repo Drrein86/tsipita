@@ -15,6 +15,8 @@
   --font-display: var(--font-suez), ui-serif, Georgia, serif;
   /* Distressed heavy Hebrew — only for large headlines, never body or forms */
   --font-rough: var(--font-rubik-dirt), var(--font-suez), ui-serif, serif;
+  /* Wet paint / spray letters for the hero only */
+  --font-spray: var(--font-graffiti), var(--font-rubik-dirt), var(--font-suez), sans-serif;
   --font-sans: var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
   /* Brush handwriting for red slogans */
   --font-script: var(--font-gveret), var(--font-amatic), var(--font-heebo), cursive;
@@ -255,6 +257,43 @@
   transform-origin: left center;
 }
 
+.graffiti-title {
+  font-family: var(--font-spray);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.055em #f51e32;
+  filter: url("#hero-spray");
+  text-shadow:
+    0.055em 0.06em 0 #a80e1e,
+    0.1em 0.11em 0 rgba(11, 10, 9, 0.88);
+  animation: graffiti-in 0.55s var(--ease-brand) both;
+}
+
+.graffiti-accent {
+  color: #f51e32;
+  -webkit-text-stroke: 0.035em #f5f0e7;
+  text-shadow:
+    0.045em 0.05em 0 #a80e1e,
+    0.09em 0.1em 0 rgba(11, 10, 9, 0.8);
+}
+
+.graffiti-slogan {
+  text-shadow:
+    0 0.06em 0 rgba(0, 0, 0, 0.65),
+    0 0 0.35em rgba(245, 30, 50, 0.28);
+  animation: graffiti-in 0.5s var(--ease-brand) 0.12s both;
+}
+
+@keyframes graffiti-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.45rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Real smoke photographs, travelling in different directions the whole time. */
 @keyframes hero-smoke-up {
   0% { transform: translate3d(0, 12%, 0) scale(1.05); opacity: 0.35; }
@@ -269,7 +308,12 @@
   100% { transform: translate3d(8%, -14%, 0) rotate(4deg) scale(1.18); opacity: 0.55; }
 }
 .hero-smoke-up { animation: hero-smoke-up 16s ease-in-out infinite alternate; will-change: transform, opacity; }
-.hero-smoke-side { animation: hero-smoke-side 22s ease-in-out infinite alternate; animation-delay: -8s; will-change: transform, opacity; }
+.hero-smoke-side {
+  animation: hero-smoke-side 22s ease-in-out infinite alternate;
+  animation-delay: -8s;
+  will-change: transform, opacity;
+  mask-image: linear-gradient(to right, #000 0%, #000 42%, transparent 78%);
+}
 .hero-smoke-curl { animation: hero-smoke-curl 19s ease-in-out infinite alternate; animation-delay: -12s; will-change: transform, opacity; }
 
 @media (max-width: 640px) {

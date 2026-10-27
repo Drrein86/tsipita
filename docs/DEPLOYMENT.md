@@ -1,0 +1,86 @@
+# ציפיתה — פריסה
+
+האתר מיועד ל־Vercel (Next.js). מסד הנתונים הוא PostgreSQL מנוהל. אין שכבת קבצים לכתיבה.
+
+## דרישות
+
+| רכיב | הערה |
+| --- | --- |
+| Node.js 22 | כמו ב־CI |
+| PostgreSQL | מומלץ Neon דרך Vercel Marketplace (אזור אירופה) |
+| `DATABASE_URL` | חובה. בלי זה האתר לא שומר הזמנות |
+| אזור פונקציות | `fra1` ב־`vercel.json` — קרוב לישראל ול־DB באירופה |
+
+## משתני סביבה ב־Vercel
+
+העתקה מ־`.env.example`. כל הערכים מוגדרים ב־Project Settings → Environment Variables, **לא** בקוד ולא ב־Git.
+
+חובה לייצור:
+
+- `DATABASE_URL`
+- `NEXT_PUBLIC_SITE_URL` (למשל `https://www.tzipita.com`)
+- `CRON_SECRET` (לפחות 16 תווים אקראיים) — Vercel Cron שולח `Authorization: Bearer $CRON_SECRET`
+
+ליצירת בעלים ראשון (אחרי זה למחוק מהפרויקט):
+
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD` (לפחות 10 תווים, אותיות וספרות)
+
+או ליצור משתמש מהטרמינל מול אותו `DATABASE_URL`:
+
+```bash
+npm run admin:create -- --email you@example.com --name "שם" --role OWNER
+```
+
+הסיסמה מוקלדת בהסתרה, לא בשורת הפקודה.
+
+אופציונלי עד שיש חשבון: PayPlus, Resend, WhatsApp Cloud API. בלי אלה האתר מקבל הזמנות במזומן/בקבלה, והתראות נשארות במצב "ממתין להגדרה".
+
+ב־Preview (לא בייצור) חובה `PRODUCTION_DATABASE_SHA256`: sha256 של מחרוזת `DATABASE_URL` של הייצור. Preview מסרב להתחבר אם הכתובת שלו זהה, או אם טביעת האצבע חסרה. לייצור אין משתנה הזה כתנאי. `ADMIN_PASSWORD` נשאר עד שהבעלים נוצר והתחבר — אחרי כן אפשר למחוק אותו; החשבון חי במסד.
+
+**אל תגדירו בייצור:** `ALLOW_TEST_PAYMENTS`, `PAYMENT_PROVIDER=test`, `TEST_PAYMENT_SECRET`. הסימולטור חסום כש־`VERCEL_ENV=production`.
+
+## מיגרציות
+
+```bash
+npx prisma migrate deploy
+```
+
+זה כל מה שרץ מול ייצור. **אין** `prisma db push`, **אין** `migrate reset`, **אין** `migrate dev` על מסד חי.
+
+סדר מומלץ בפריסה:
+
+1. גיבוי / וידוא PITR אצל הספק (ראו `docs/DATABASE.md`).
+2. `migrate deploy` מול `DATABASE_URL` של הייצור (או כחלק מ־build ב־Vercel אם המשתנה זמין בזמן הבנייה).
+3. `next build` / קידום ה־Deployment.
+4. בדיקת `/admin/login` וקבלת הזמנת ניסיון אחת בסביבת Preview.
+
+`npm run db:seed` ממלא תפריט והגדרות **רק במסד ריק**. לא מריצים אותו על ייצור אחרי שהמנהל ערך את התפריט.
+
+## Build מקומי / CI
+
+```bash
+npm ci
+npx prisma migrate deploy   # מול TEST_DATABASE_URL ב־CI
+npm run typecheck
+npm run lint
+npm test
+npm run test:e2e
+```
+
+`.npmrc` מגדיר `legacy-peer-deps=true` בגלל peer אופציונלי של `@vercel/analytics`. בלי זה `npm ci` נכשל.
+
+## Cron
+
+`vercel.json`: קריאה יומית ל־`GET /api/cron` בשעה 03:00 UTC. זה מגבלת תוכנית Hobby. העיבוד המיידי של התראות נעשה גם ב־`after()` אחרי הזמנה/webhook ובכל טעינה של לוח הניהול. בתוכנית Pro עדיף לקצר את המרווח (למשל כל 5 דקות).
+
+## Preview מול Production
+
+קישורי חזרה מתשלום ומיילים נבנים מ־`NEXT_PUBLIC_SITE_URL`, וב־Preview מ־`VERCEL_URL`. תשלום בדיקה ב־Preview לא קורא חזרה לייצור.
+
+## מה לא לעשות
+
+- לא לכתוב סודות ל־Git, ללקוח (`NEXT_PUBLIC_*` חוץ מכתובת האתר) או ללוגים.
+- לא להריץ מיגרציה הרסנית בלי אישור מפורש וגיבוי.
+- לא להפעיל תשלום מקוון בייצור לפני שמפתחות PayPlus הוגדרו **וגם** המתג ב־`/admin/settings` הודלק.
+- לא לחבר אוטומציה לא־רשמית ל־WhatsApp.

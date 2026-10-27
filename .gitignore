@@ -39,8 +39,15 @@ yarn-error.log*
 
 # test output
 /screenshots
+/test-results
+/playwright-report
+/blob-report
 dev.log
 prod.log
+/e2e-audit*.log
+/e2e-deps.log
+/npm-audit.json
+/npm-audit-after.json
 
 # vercel
 .vercel

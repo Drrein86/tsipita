@@ -1,112 +1,107 @@
 import "server-only";
 
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import type { Prisma } from "@prisma/client";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
-const COOKIE_NAME = "tsipita_admin";
-const SESSION_TTL_SECONDS = 60 * 60 * 8;
+import { can, type Permission } from "@/lib/auth/permissions";
+import {
+  createSession,
+  revokeSessionByToken,
+  SESSION_ABSOLUTE_SECONDS,
+  validateSession,
+  type SessionUser,
+} from "@/lib/auth/session-core";
+import { log } from "@/lib/log";
+import { getPrisma, isDatabaseConfigured } from "@/lib/prisma";
 
-function getPassword(): string | null {
-  const value = process.env.ADMIN_PASSWORD;
-  return value && value.length >= 8 ? value : null;
+const SECURE = process.env.NODE_ENV === "production";
+/** `__Host-` binds the cookie to this exact host over HTTPS, with path=/. */
+export const COOKIE_NAME = SECURE ? "__Host-tsipita_admin" : "tsipita_admin";
+
+export async function clientIp(): Promise<string> {
+  const list = await headers();
+  return (
+    list.get("x-real-ip") ??
+    list.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "unknown"
+  );
 }
 
-function getSecret(): string | null {
-  const value = process.env.ADMIN_SESSION_SECRET;
-  return value && value.length >= 16 ? value : null;
-}
-
-/**
- * The admin area stays locked until both secrets are configured. There is no
- * fallback password, so a fresh deployment can't be opened by guessing.
- */
-export function isAdminConfigured(): boolean {
-  return getPassword() !== null && getSecret() !== null;
-}
-
-function sign(payload: string, secret: string): string {
-  return createHmac("sha256", secret).update(payload).digest("base64url");
-}
-
-function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  if (left.length !== right.length) return false;
-  return timingSafeEqual(left, right);
-}
-
-export function verifyPassword(candidate: string): boolean {
-  const password = getPassword();
-  if (!password) return false;
-  return safeEqual(candidate, password);
-}
-
-/** `<sessionId>.<expiresAt>.<hmac>` — stateless, tamper-evident, time limited. */
-function createToken(secret: string): string {
-  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
-  const payload = `${randomUUID()}.${expiresAt}`;
-  return `${payload}.${sign(payload, secret)}`;
-}
-
-function isTokenValid(token: string | undefined, secret: string): boolean {
-  if (!token) return false;
-  const parts = token.split(".");
-  if (parts.length !== 3) return false;
-
-  const [sessionId, expiresAt, signature] = parts;
-  const payload = `${sessionId}.${expiresAt}`;
-  if (!safeEqual(signature, sign(payload, secret))) return false;
-
-  const expiry = Number.parseInt(expiresAt, 10);
-  return Number.isFinite(expiry) && expiry * 1000 > Date.now();
-}
-
-export async function startAdminSession(): Promise<void> {
-  const secret = getSecret();
-  if (!secret) throw new Error("ADMIN_SESSION_SECRET is not configured");
-
+export async function startAdminSession(userId: string): Promise<void> {
+  const userAgent = (await headers()).get("user-agent");
+  const { token } = await createSession(getPrisma(), userId, userAgent);
   const store = await cookies();
-  store.set(COOKIE_NAME, createToken(secret), {
+  store.set(COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: SECURE,
+    sameSite: "strict",
     path: "/",
-    maxAge: SESSION_TTL_SECONDS,
+    maxAge: SESSION_ABSOLUTE_SECONDS,
   });
 }
 
 export async function endAdminSession(): Promise<void> {
   const store = await cookies();
+  const token = store.get(COOKIE_NAME)?.value;
+  if (isDatabaseConfigured()) await revokeSessionByToken(getPrisma(), token).catch(() => undefined);
   store.delete(COOKIE_NAME);
 }
 
-export async function isAdminAuthenticated(): Promise<boolean> {
-  const secret = getSecret();
-  if (!secret) return false;
-  const store = await cookies();
-  return isTokenValid(store.get(COOKIE_NAME)?.value, secret);
+/** The signed-in admin for this request, or null. Re-checked against the database every time. */
+export const getAdminUser = cache(async (): Promise<SessionUser | null> => {
+  if (!isDatabaseConfigured()) return null;
+  const token = (await cookies()).get(COOKIE_NAME)?.value;
+  if (!token) return null;
+  try {
+    const result = await validateSession(getPrisma(), token);
+    return result?.user ?? null;
+  } catch (error) {
+    log.error("auth.session_check_failed", { error: error instanceof Error ? error : String(error) });
+    return null;
+  }
+});
+
+/** Page guard. Hiding UI is never the control — every action re-checks too. */
+export async function requireAdmin(permission: Permission = "orders.view"): Promise<SessionUser> {
+  const user = await getAdminUser();
+  if (!user) redirect("/admin/login");
+  if (!can(user.role, permission)) redirect("/admin?denied=1");
+  return user;
 }
 
-/**
- * Guard for every admin page and every admin Server Action. Authorisation is
- * re-checked on the server on each call — hiding UI is never the control.
- */
-export async function requireAdmin(): Promise<void> {
-  if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
-  }
+export type AdminGuard = { ok: true; user: SessionUser } | { ok: false; error: string };
+
+/** Server Action guard: reports instead of redirecting. */
+export async function assertAdmin(permission: Permission): Promise<AdminGuard> {
+  if (!isDatabaseConfigured()) return { ok: false, error: "מסד הנתונים לא מוגדר בשרת" };
+  const user = await getAdminUser();
+  if (!user) return { ok: false, error: "ההרשאה פגה. נא להתחבר מחדש." };
+  if (!can(user.role, permission)) return { ok: false, error: "אין לך הרשאה לפעולה הזו" };
+  return { ok: true, user };
 }
 
-/** Action-side guard that reports instead of redirecting. */
-export async function assertAdmin(): Promise<
-  { ok: true } | { ok: false; error: string }
-> {
-  if (!isAdminConfigured()) {
-    return { ok: false, error: "אזור הניהול לא הוגדר בשרת" };
+/** Records a sensitive admin action. Never stores secrets or full customer records. */
+export async function audit(
+  user: SessionUser,
+  action: string,
+  entityType: string,
+  entityId: string | null,
+  details?: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await getPrisma().auditLog.create({
+      data: {
+        actorId: user.id,
+        actorEmail: user.email,
+        action,
+        entityType,
+        entityId,
+        details: details as Prisma.InputJsonValue | undefined,
+      },
+    });
+  } catch (error) {
+    log.error("audit.write_failed", { action, error: error instanceof Error ? error : String(error) });
   }
-  if (!(await isAdminAuthenticated())) {
-    return { ok: false, error: "ההרשאה פגה. נא להתחבר מחדש." };
-  }
-  return { ok: true };
 }

@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { CartLineRow } from "@/components/cart/cart-line-row";
 import { CartSummary } from "@/components/cart/cart-summary";
@@ -25,6 +25,7 @@ export function CartDrawer({
     usePricedCart();
   const reduceMotion = useReducedMotion();
   const router = useRouter();
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -32,11 +33,14 @@ export function CartDrawer({
       if (event.key === "Escape") closeCart();
     };
     document.addEventListener("keydown", onKeyDown);
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus();
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previous;
+      if (opener?.isConnected) opener.focus();
     };
   }, [isOpen, closeCart]);
 
@@ -89,6 +93,7 @@ export function CartDrawer({
                 </p>
               </div>
               <button
+                ref={closeRef}
                 type="button"
                 onClick={closeCart}
                 aria-label="סגירה"

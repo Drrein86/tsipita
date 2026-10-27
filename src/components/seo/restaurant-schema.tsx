@@ -1,3 +1,4 @@
+import { jsonForScript } from "@/components/seo/json-ld";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import type { SiteSettings } from "@/lib/types";
 
@@ -75,7 +76,7 @@ export function RestaurantSchema({ settings }: { settings: SiteSettings }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: jsonForScript(schema) }}
     />
   );
 }

@@ -5,6 +5,8 @@ import { isValidIsraeliPhone } from "./utils";
 
 const id = z.string().trim().min(1).max(60);
 
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 const selectionSchema = z.object({
   groupId: id,
   optionId: id,
@@ -54,12 +56,23 @@ export const checkoutSchema = z
       .string()
       .trim()
       .refine(isValidIsraeliPhone, "מספר טלפון לא תקין"),
+    email: z
+      .string()
+      .trim()
+      .max(120, "כתובת המייל ארוכה מדי")
+      .optional()
+      .nullable()
+      .transform((value) => (value ? value.toLowerCase() : null))
+      .refine((value) => value === null || EMAIL_PATTERN.test(value), "כתובת מייל לא תקינה"),
     orderType: z.enum(["pickup", "delivery"]),
     address: z.unknown().optional().nullable(),
     note: optionalField(300),
+    paymentMethod: z.enum(["cash", "online"], { message: "נא לבחור אמצעי תשלום" }),
     lines: z.array(lineChoiceSchema).min(1, "הסל ריק").max(60),
     /** What the guest saw. Only compared against — never charged. */
     expectedTotal: z.number().min(0).max(100000),
+    /** Same value on a retry, so a double click does not create two orders. */
+    idempotencyKey: z.string().uuid(),
   })
   .transform((value, context) => {
     if (value.orderType === "pickup") {
@@ -95,6 +108,12 @@ const imageUrlField = z
 
 export const dishFormSchema = z.object({
   id: z.string().optional(),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(60)
+    .refine((value) => value === "" || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value), "כתובת באנגלית קטנה, ספרות ומקפים"),
   name: z.string().trim().min(1, "נא להזין שם מנה").max(60),
   description: z.string().trim().max(300),
   categoryId: z.string().min(1),
@@ -224,6 +243,68 @@ const optionalText = (max: number) =>
     .max(max)
     .transform((value) => (value === "" ? null : value));
 
+export const notificationSettingsSchema = z.object({
+  notificationEmail: z
+    .string()
+    .trim()
+    .max(120)
+    .refine(
+      (value) => value === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+      "כתובת מייל לא תקינה",
+    )
+    .transform((value) => (value === "" ? null : value)),
+  notificationWhatsapp: z
+    .string()
+    .trim()
+    .max(20)
+    .refine(
+      (value) => value === "" || isValidIsraeliPhone(value),
+      "מספר טלפון לא תקין",
+    )
+    .transform((value) => (value === "" ? null : value)),
+  emailEnabled: z.boolean(),
+  whatsappEnabled: z.boolean(),
+  customerEmailEnabled: z.boolean(),
+  customerWhatsappEnabled: z.boolean(),
+});
+
+export const specialHourSchema = z
+  .object({
+    id: z.string().optional(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "תאריך לא תקין"),
+    label: optionalText(60),
+    isClosed: z.boolean(),
+    opens: timeSchema,
+    closes: timeSchema,
+  })
+  .superRefine((value, context) => {
+    if (!value.isClosed && (!value.opens || !value.closes)) {
+      context.addIssue({ code: "custom", path: ["opens"], message: "נא להזין שעות, או לסמן סגור" });
+    }
+  });
+
+const emailField = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(120)
+  .refine((value) => EMAIL_PATTERN.test(value), "כתובת מייל לא תקינה");
+
+export const adminUserSchema = z.object({
+  id: z.string().optional(),
+  email: emailField,
+  name: z.string().trim().min(1, "נא להזין שם").max(60),
+  role: z.enum(["OWNER", "MANAGER", "STAFF"]),
+  isActive: z.boolean(),
+  /** Required for a new user; optional when editing. */
+  password: z.string().max(200).optional(),
+});
+
+export const loginSchema = z.object({
+  email: emailField,
+  password: z.string().min(1, "נא להזין סיסמה").max(200),
+});
+
 export const settingsFormSchema = z.object({
   businessName: z.string().trim().min(1).max(60),
   phone: z
@@ -258,15 +339,36 @@ export const settingsFormSchema = z.object({
   deliveryNote: optionalText(160),
   minOrder: z.number().min(0).max(1000),
   acceptingOrders: z.boolean(),
+  closedMessage: optionalText(160),
+  publicEmail: z
+    .string()
+    .trim()
+    .max(120)
+    .refine((value) => value === "" || EMAIL_PATTERN.test(value), "כתובת מייל לא תקינה")
+    .transform((value) => (value === "" ? null : value.toLowerCase())),
+  pickupEnabled: z.boolean(),
+  prepTimeMinutes: z.number().int().min(5).max(240).nullable(),
+  cashEnabled: z.boolean(),
+  onlinePaymentEnabled: z.boolean(),
   openingHours: z
     .array(
       z.object({
         day: z.number().int().min(0).max(6),
         opens: timeSchema,
         closes: timeSchema,
+      }).refine((hour) => (hour.opens === null) === (hour.closes === null), {
+        message: "נא למלא פתיחה וסגירה, או להשאיר את שתיהן ריקות",
+        path: ["opens"],
       }),
     )
     .length(7),
+}).superRefine((value, context) => {
+  if (!value.pickupEnabled && !value.deliveryEnabled) {
+    context.addIssue({ code: "custom", path: ["pickupEnabled"], message: "צריך לאפשר איסוף או משלוח" });
+  }
+  if (!value.cashEnabled && !value.onlinePaymentEnabled) {
+    context.addIssue({ code: "custom", path: ["cashEnabled"], message: "צריך לאפשר לפחות אמצעי תשלום אחד" });
+  }
 });
 
 export const reviewFormSchema = z.object({

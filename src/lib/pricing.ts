@@ -14,6 +14,7 @@ import type {
   Selection,
   SiteSettings,
 } from "./types";
+import { fromAgorot, sumShekels, toAgorot } from "./money";
 
 /**
  * One pricing engine for the whole app. The dish dialog uses it for the live
@@ -86,7 +87,7 @@ function optionCharge(
   quantity: number,
 ): number {
   const chargedUnits = Math.max(0, quantity - (option.included ? 1 : 0));
-  return option.price * chargedUnits;
+  return fromAgorot(toAgorot(option.price) * chargedUnits);
 }
 
 type GroupResolution =
@@ -308,12 +309,11 @@ export function resolveLine(menu: MenuData, choice: LineChoice): ResolveResult {
 
   const note = cleanNote(choice.note);
 
-  const unitPrice =
-    variant.price +
-    resolved.options.reduce((sum, option) => sum + option.charge, 0) +
-    (meal
-      ? meal.price + meal.options.reduce((sum, option) => sum + option.charge, 0)
-      : 0);
+  const unitPrice = sumShekels([
+    variant.price,
+    ...resolved.options.map((option) => option.charge),
+    ...(meal ? [meal.price, ...meal.options.map((option) => option.charge)] : []),
+  ]);
 
   const line: CartLine = {
     key: "",
@@ -358,7 +358,7 @@ export function lineChoiceOf(line: CartLine): LineChoice {
 }
 
 export function lineTotal(line: Pick<CartLine, "unitPrice" | "quantity">): number {
-  return line.unitPrice * line.quantity;
+  return fromAgorot(toAgorot(line.unitPrice) * line.quantity);
 }
 
 export type RepriceResult =
@@ -409,19 +409,22 @@ export function computeTotals(
   lines: Pick<CartLine, "unitPrice" | "quantity">[],
   options: { promotion?: Promotion | null; deliveryFee?: number } = {},
 ): CartTotals {
-  const subtotal = lines.reduce((sum, line) => sum + lineTotal(line), 0);
+  const subtotal = lines.reduce(
+    (sum, line) => sum + toAgorot(line.unitPrice) * line.quantity,
+    0,
+  );
 
   const promotion = options.promotion ?? null;
   const discount = promotion
-    ? Math.round(subtotal * (promotion.percentOff / 100) * 100) / 100
+    ? Math.round((subtotal * promotion.percentOff) / 100)
     : 0;
-  const deliveryFee = Math.max(0, options.deliveryFee ?? 0);
+  const deliveryFee = Math.max(0, toAgorot(options.deliveryFee ?? 0));
 
   return {
-    subtotal,
-    discount,
-    deliveryFee,
-    total: Math.max(0, subtotal - discount) + deliveryFee,
+    subtotal: fromAgorot(subtotal),
+    discount: fromAgorot(discount),
+    deliveryFee: fromAgorot(deliveryFee),
+    total: fromAgorot(Math.max(0, subtotal - discount) + deliveryFee),
     itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
   };
 }

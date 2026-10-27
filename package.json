@@ -8,19 +8,25 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "verify:logic": "node --import tsx --conditions=react-server scripts/verify-logic.mts",
-    "test:prod": "node scripts/with-server.mjs scripts/smoke.mjs scripts/smoke-admin.mjs scripts/e2e.mjs scripts/e2e-admin.mjs scripts/perf.mjs",
-    "smoke": "node scripts/smoke.mjs",
-    "smoke:admin": "node --env-file=.env.local scripts/smoke-admin.mjs",
-    "e2e": "node scripts/e2e.mjs",
-    "e2e:admin": "node --env-file=.env.local scripts/e2e-admin.mjs",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
     "perf": "node scripts/perf.mjs",
-    "reset:orders": "node scripts/reset-orders.mjs"
+    "postinstall": "node scripts/prisma-generate.mjs",
+    "db:local": "node scripts/local-db.mjs",
+    "db:generate": "node scripts/prisma-generate.mjs",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:seed": "node --import tsx prisma/seed.mts",
+    "admin:create": "node --import tsx scripts/create-admin.mts"
   },
   "dependencies": {
+    "@prisma/client": "^6.17.1",
+    "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "motion": "^14.2.0",
-    "next": "16.4.0",
+    "next": "16.4.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
@@ -28,16 +34,23 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.64.1",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "embedded-postgres": "^18.4.0-beta.17",
     "eslint": "^9",
-    "eslint-config-next": "16.4.0",
+    "eslint-config-next": "16.4.3",
     "playwright": "^1.64.1",
+    "prisma": "^6.17.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.2"
   }
 }

@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 import { submitOrder } from "@/app/actions/orders";
 import { LineDetails } from "@/components/cart/cart-line-row";
@@ -13,7 +13,6 @@ import {
 } from "@/components/cart/cart-placeholders";
 import { CartSummary } from "@/components/cart/cart-summary";
 import { usePricedCart } from "@/components/cart/use-priced-cart";
-import { saveLastOrder } from "@/components/checkout/last-order";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import {
@@ -31,6 +30,7 @@ import { addressSchema, checkoutSchema } from "@/lib/validation";
 
 type FieldErrors = Record<string, string>;
 type Step = "details" | "review";
+type PayMethod = "cash" | "online";
 
 const EMPTY_ADDRESS = {
   city: "",
@@ -40,12 +40,18 @@ const EMPTY_ADDRESS = {
   courierNote: "",
 };
 
+export type PaymentOptions = { cash: boolean; online: boolean; sandbox: boolean };
+
 export function CheckoutForm({
   settings,
   promotion,
+  ordering,
+  payment,
 }: {
   settings: SiteSettings;
   promotion: Promotion | null;
+  ordering: { ok: true } | { ok: false; message: string };
+  payment: PaymentOptions;
 }) {
   const { priced, orderable, hasUnavailable, hydrated, clear, replaceAll } =
     usePricedCart();
@@ -55,16 +61,25 @@ export function CheckoutForm({
 
   const zones = activeZones(settings);
   const canDeliver = zones.length > 0;
+  const canPickup = settings.pickupEnabled || !canDeliver;
+  const payMethods: PayMethod[] = [
+    ...(payment.cash ? (["cash"] as const) : []),
+    ...(payment.online ? (["online"] as const) : []),
+  ];
 
   const [step, setStep] = useState<Step>("details");
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
-  const [orderType, setOrderType] = useState<OrderType>("pickup");
+  const [email, setEmail] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<PayMethod | null>(payMethods.length === 1 ? payMethods[0] : null);
+  const [orderType, setOrderType] = useState<OrderType>(canPickup ? "pickup" : "delivery");
+  const [redirecting, setRedirecting] = useState(false);
   const [address, setAddress] = useState(EMPTY_ADDRESS);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const attemptKey = useRef<{ key: string; signature: string } | null>(null);
 
   if (!hydrated) {
     return <CartSkeleton label="טוען את ההזמנה" />;
@@ -88,15 +103,22 @@ export function CheckoutForm({
   const belowMinimum = minimum > 0 && totals.subtotal < minimum;
 
   function payload() {
-    return {
+    const body = {
       customerName,
       phone,
-      orderType: delivering ? "delivery" : "pickup",
+      email: email || null,
+      paymentMethod,
+      orderType: delivering ? ("delivery" as const) : ("pickup" as const),
       address: delivering ? address : null,
       note: note || null,
       lines: orderable.map(lineChoiceOf),
       expectedTotal: totals.total,
-    } as const;
+    };
+    const signature = JSON.stringify(body);
+    if (!attemptKey.current || attemptKey.current.signature !== signature) {
+      attemptKey.current = { key: crypto.randomUUID(), signature };
+    }
+    return { ...body, idempotencyKey: attemptKey.current.key };
   }
 
   function setField(key: keyof typeof EMPTY_ADDRESS, value: string) {
@@ -170,19 +192,27 @@ export function CheckoutForm({
       }
 
       if (result.ok) {
-        saveLastOrder(result.order);
+        // The server has stored the order. Only now is the cart emptied.
         clear();
-        router.push("/order/confirmed");
+        setRedirecting(true);
+        if (result.paymentUrl) {
+          window.location.assign(result.paymentUrl);
+        } else {
+          router.push(result.statusUrl);
+        }
         return;
       }
 
       if (result.code === "price_changed") {
         replaceAll(result.lines);
         setNotice(result.error);
+        // The cart is priced against the menu this page loaded with; fetch the current one.
+        router.refresh();
         return;
       }
 
       setError(result.error);
+      if (result.code === "line_unavailable") router.refresh();
       if (result.code === "invalid") {
         const errors = result.fieldErrors ?? {};
         setFieldErrors(errors);
@@ -192,8 +222,9 @@ export function CheckoutForm({
     });
   }
 
-  const sendBlocked =
-    isPending || belowMinimum || hasUnavailable || !settings.acceptingOrders;
+  const closed = !ordering.ok;
+  const noPayment = payMethods.length === 0;
+  const sendBlocked = isPending || redirecting || belowMinimum || hasUnavailable || closed || noPayment;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
@@ -204,12 +235,17 @@ export function CheckoutForm({
           <StepPill index={2} label="אישור ושליחה" active={step === "review"} done={false} />
         </ol>
 
-        {!settings.acceptingOrders ? (
+        {!ordering.ok ? (
           <p
             role="alert"
+            data-testid="ordering-closed"
             className="border-brand/40 bg-brand/10 text-bone mb-6 rounded-2xl border px-5 py-4 font-semibold"
           >
-            ההזמנות סגורות כרגע.
+            {ordering.message}
+          </p>
+        ) : noPayment ? (
+          <p role="alert" className="border-brand/40 bg-brand/10 text-bone mb-6 rounded-2xl border px-5 py-4 font-semibold">
+            לא ניתן להזמין כרגע באתר. אפשר להתקשר אלינו.
           </p>
         ) : null}
 
@@ -251,22 +287,36 @@ export function CheckoutForm({
                     required
                     error={fieldErrors.phone}
                   />
+                  <Field
+                    id="email"
+                    label="מייל (לא חובה — לאישור ועדכונים)"
+                    value={email}
+                    onChange={setEmail}
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    dir="ltr"
+                    className="sm:col-span-2"
+                    error={fieldErrors.email}
+                  />
                 </div>
               </fieldset>
 
               <fieldset className="border-bone/12 bg-ink/60 rounded-[var(--radius-card)] border p-5 sm:p-6">
                 <legend className="text-bone px-2 text-xl">איך לקבל</legend>
                 <div role="radiogroup" aria-label="אופן קבלת ההזמנה" className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <OrderTypeOption
-                    active={!delivering}
-                    title="איסוף עצמי"
-                    description={
-                      settings.street && settings.city
-                        ? `מ${settings.street}, ${settings.city}`
-                        : "מגיעים לדוכן ולוקחים חם."
-                    }
-                    onSelect={() => setOrderType("pickup")}
-                  />
+                  {canPickup ? (
+                    <OrderTypeOption
+                      active={!delivering}
+                      title="איסוף עצמי"
+                      description={
+                        settings.street && settings.city
+                          ? `מ${settings.street}, ${settings.city}`
+                          : "מגיעים למסעדה ולוקחים חם."
+                      }
+                      onSelect={() => setOrderType("pickup")}
+                    />
+                  ) : null}
                   {canDeliver ? (
                     <OrderTypeOption
                       active={delivering}
@@ -383,7 +433,20 @@ export function CheckoutForm({
                 </div>
               </fieldset>
 
-              <PaymentNote />
+              <PaymentChoice
+                sandbox={payment.sandbox}
+                methods={payMethods}
+                value={paymentMethod}
+                onChange={(method) => {
+                  setPaymentMethod(method);
+                  setFieldErrors((current) => {
+                    const next = { ...current };
+                    delete next.paymentMethod;
+                    return next;
+                  });
+                }}
+                error={fieldErrors.paymentMethod}
+              />
             </motion.form>
           ) : (
             <motion.section
@@ -426,7 +489,14 @@ export function CheckoutForm({
                   </ReviewItem>
                 ) : null}
                 {note ? <ReviewItem label="הערות">{note}</ReviewItem> : null}
-                <ReviewItem label="תשלום">בעת הקבלה, במסעדה</ReviewItem>
+                {email ? (
+                  <ReviewItem label="מייל">
+                    <span dir="ltr">{email}</span>
+                  </ReviewItem>
+                ) : null}
+                <ReviewItem label="תשלום">
+                  {paymentMethod === "online" ? "באשראי, בעמוד מאובטח של ספק הסליקה" : "בעת הקבלה"}
+                </ReviewItem>
               </dl>
 
               <ul className="divide-bone/10 divide-y" aria-label="המנות בהזמנה">
@@ -516,7 +586,7 @@ export function CheckoutForm({
             form="checkout-details"
             size="lg"
             className="mt-5 w-full"
-            disabled={belowMinimum || hasUnavailable || !settings.acceptingOrders}
+            disabled={belowMinimum || hasUnavailable || closed || noPayment}
           >
             להמשך לאישור ההזמנה
           </Button>
@@ -530,7 +600,19 @@ export function CheckoutForm({
               disabled={sendBlocked}
               data-testid="send-order"
             >
-              {isPending ? "שולח הזמנה…" : <>שליחת ההזמנה — <Price amount={totals.total} /></>}
+              {redirecting ? (
+                paymentMethod === "online" ? "מעבר לתשלום…" : "ההזמנה נקלטה…"
+              ) : isPending ? (
+                "שולח הזמנה…"
+              ) : paymentMethod === "online" ? (
+                <>
+                  להמשך לתשלום — <Price amount={totals.total} />
+                </>
+              ) : (
+                <>
+                  שליחת ההזמנה — <Price amount={totals.total} />
+                </>
+              )}
             </Button>
             <Button
               type="button"
@@ -546,7 +628,9 @@ export function CheckoutForm({
         )}
 
         <p className="text-ash/70 mt-3 text-center text-[0.75rem]">
-          ההזמנה נחשבת לשליחה רק לאחר אישור מהמסעדה במסך הבא.
+          {paymentMethod === "online"
+            ? "פרטי האשראי מוזנים רק בעמוד של ספק הסליקה. ההזמנה עוברת למסעדה אחרי אישור התשלום."
+            : "ההזמנה נקלטה רק כשמסך הסטטוס מציג את מספר ההזמנה."}
         </p>
       </aside>
     </div>
@@ -591,17 +675,61 @@ function ReviewItem({ label, children }: { label: string; children: React.ReactN
   );
 }
 
-function PaymentNote() {
+function PaymentChoice({
+  sandbox,
+  methods,
+  value,
+  onChange,
+  error,
+}: {
+  sandbox: boolean;
+  methods: PayMethod[];
+  value: PayMethod | null;
+  onChange: (method: PayMethod) => void;
+  error?: string;
+}) {
   return (
     <fieldset className="border-bone/12 bg-ink/60 rounded-[var(--radius-card)] border p-5 sm:p-6">
       <legend className="text-bone px-2 text-xl">תשלום</legend>
-      <div className="border-brand/40 bg-brand/8 mt-4 rounded-xl border px-4 py-4">
-        <p className="text-bone font-bold">תשלום בעת הקבלה</p>
-        <p className="text-ash mt-1.5 text-[0.9rem] leading-relaxed">
-          ההזמנה נשמרת ומועברת למסעדה, והתשלום מתבצע בעת האיסוף או המסירה.
-          סליקה מקוונת תתווסף לאחר חיבור ספק סליקה.
+      {methods.length === 0 ? (
+        <p className="text-ash mt-4">אין כרגע אמצעי תשלום זמין באתר.</p>
+      ) : (
+        <div
+          role="radiogroup"
+          id="paymentMethod"
+          tabIndex={-1}
+          aria-label="אמצעי תשלום"
+          aria-describedby={error ? "paymentMethod-error" : undefined}
+          className="mt-4 grid gap-3 sm:grid-cols-2"
+        >
+          {methods.includes("cash") ? (
+            <OrderTypeOption
+              active={value === "cash"}
+              title="תשלום בעת הקבלה"
+              description="משלמים במסעדה או לשליח."
+              onSelect={() => onChange("cash")}
+            />
+          ) : null}
+          {methods.includes("online") ? (
+            <OrderTypeOption
+              active={value === "online"}
+              title="אשראי עכשיו"
+              description="תשלום בעמוד מאובטח של ספק הסליקה. איננו שומרים פרטי כרטיס."
+              onSelect={() => onChange("online")}
+            />
+          ) : null}
+        </div>
+      )}
+      {sandbox && methods.includes("online") ? (
+        <p className="text-smoke-gold mt-3 text-[0.82rem] font-semibold">
+          סביבת בדיקות: תשלום באשראי כאן אינו מחייב כסף אמיתי.
         </p>
-      </div>
+      ) : null}
+      {error ? (
+        <p id="paymentMethod-error" className="text-brand mt-2 text-[0.82rem]">
+          {error}
+        </p>
+      ) : null}
     </fieldset>
   );
 }
@@ -614,6 +742,7 @@ function Field({
   error,
   type = "text",
   required,
+  className,
   ...rest
 }: {
   id: string;
@@ -624,7 +753,7 @@ function Field({
   type?: string;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
   return (
-    <div>
+    <div className={className}>
       <label htmlFor={id} className="text-bone mb-2 block text-sm font-bold">
         {label}
         {required ? <span className="text-brand"> *</span> : null}
