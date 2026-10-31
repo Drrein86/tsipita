@@ -5,14 +5,31 @@ import { createHash } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 
 /**
- * One client per server instance. On Vercel, DATABASE_URL should be the
- * pooled connection string (e.g. Neon's `-pooler` host) so many concurrent
- * function instances share a small number of real connections.
+ * One client per server instance. On Vercel, DATABASE_URL is the Supabase
+ * transaction-pooler URI (port 6543). Prepared statements are disabled for
+ * that port. Migrations use session mode (5432) and are not run here.
  */
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 export function isDatabaseConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL);
+}
+
+/**
+ * Supabase transaction mode (port 6543) rejects Postgres prepared statements.
+ * Prisma only turns them off when the URL has pgbouncer=true.
+ */
+export function runtimeDatabaseUrl(url: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return url;
+  }
+  if (parsed.port === "6543") {
+    parsed.searchParams.set("pgbouncer", "true");
+  }
+  return parsed.toString();
 }
 
 /**
@@ -48,7 +65,8 @@ export function previewDatabaseProblem(
 }
 
 export function getPrisma(): PrismaClient {
-  if (!process.env.DATABASE_URL) {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
     throw new DatabaseNotConfiguredError();
   }
   const previewProblem = previewDatabaseProblem();
@@ -56,7 +74,10 @@ export function getPrisma(): PrismaClient {
     throw new Error(previewProblem);
   }
   if (!globalForPrisma.prisma) {
-    globalForPrisma.prisma = new PrismaClient({ log: ["error"] });
+    globalForPrisma.prisma = new PrismaClient({
+      log: ["error"],
+      datasourceUrl: runtimeDatabaseUrl(url),
+    });
   }
   return globalForPrisma.prisma;
 }

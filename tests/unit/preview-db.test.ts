@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { previewDatabaseProblem } from "@/lib/prisma";
+import { previewDatabaseProblem, runtimeDatabaseUrl } from "@/lib/prisma";
 
 const PROD = "postgresql://user:secret@db.example/tsipita";
 const PREVIEW = "postgresql://user:secret@db.example/tsipita_preview";
@@ -36,5 +36,18 @@ describe("preview database guard", () => {
         PRODUCTION_DATABASE_SHA256: fingerprint,
       }),
     ).toBeNull();
+  });
+});
+
+describe("runtimeDatabaseUrl", () => {
+  it("adds pgbouncer=true on the transaction pooler port", () => {
+    const url = runtimeDatabaseUrl("postgresql://u:p@aws-0-eu-west-1.pooler.supabase.com:6543/postgres");
+    expect(new URL(url).searchParams.get("pgbouncer")).toBe("true");
+    expect(new URL(url).port).toBe("6543");
+  });
+
+  it("leaves a session-pooler URL unchanged", () => {
+    const input = "postgresql://u:p@aws-0-eu-west-1.pooler.supabase.com:5432/postgres";
+    expect(runtimeDatabaseUrl(input)).toBe(input);
   });
 });
