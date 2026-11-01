@@ -41,6 +41,8 @@ export default defineConfig({
             DATABASE_URL: TEST_DATABASE_URL,
             // Notifications must never reach a real inbox from a test run.
             RESEND_API_KEY: "",
+            ORDER_FROM_EMAIL: "",
+            ORDER_NOTIFICATION_EMAIL: "",
             WHATSAPP_ACCESS_TOKEN: "",
             PAYMENT_PROVIDER: "test",
             ALLOW_TEST_PAYMENTS: "1",

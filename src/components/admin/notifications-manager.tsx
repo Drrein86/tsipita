@@ -79,6 +79,7 @@ export function NotificationsManager({ settings, channels }: { settings: Notific
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             error={errors.notificationEmail}
+            hint="יעד למייל התראה לעסק. אם ORDER_NOTIFICATION_EMAIL מוגדר בשרת — הוא גובר על השדה. מייל האישור ללקוח נשלח בנפרד."
           />
           <AdminField
             id="notificationWhatsapp"
@@ -87,7 +88,7 @@ export function NotificationsManager({ settings, channels }: { settings: Notific
             value={whatsapp}
             onChange={(event) => setWhatsapp(event.target.value)}
             error={errors.notificationWhatsapp}
-            hint="מספר ישראלי. נשלח דרך WhatsApp Business Platform הרשמי בלבד."
+            hint="מספר ישראלי אישי של העסק. WhatsApp Cloud API הרשמי לא שולח לקבוצה — רק למספר."
           />
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">

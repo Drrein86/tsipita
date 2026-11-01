@@ -4,9 +4,10 @@ import { useEffect, useState, useTransition } from "react";
 
 import { refreshOrderStatus, retryOrderPayment } from "@/app/actions/orders";
 import { LineDetails } from "@/components/cart/cart-line-row";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { CheckIcon, PhoneIcon } from "@/components/ui/icons";
+import { Button, ButtonAnchor, ButtonLink } from "@/components/ui/button";
+import { ChatIcon, CheckIcon, PhoneIcon } from "@/components/ui/icons";
 import { Price } from "@/components/ui/price";
+import { buildOrderWhatsAppUrl } from "@/lib/orders/whatsapp-click";
 import { lineTotal } from "@/lib/pricing";
 import type { OrderStatus, PublicOrder } from "@/lib/types";
 import { cn, toInternationalPhone } from "@/lib/utils";
@@ -237,12 +238,32 @@ export function OrderStatusView({
         </p>
       </div>
 
+      {placed ? (
+        <div className="mt-8 space-y-3 text-center">
+          <ButtonAnchor
+            href={buildOrderWhatsAppUrl(order)}
+            target="_blank"
+            rel="noopener noreferrer"
+            size="lg"
+            className="w-full sm:w-auto"
+            data-testid="whatsapp-order-share"
+            aria-describedby="whatsapp-order-hint"
+          >
+            <ChatIcon className="h-5 w-5" />
+            שליחת ההזמנה בוואטסאפ
+          </ButtonAnchor>
+          <p id="whatsapp-order-hint" className="text-ash text-[0.88rem] leading-relaxed">
+            ההזמנה כבר נשמרה אצלנו. הכפתור פותח WhatsApp עם הודעה מוכנה — לחצו שליחה שם כדי להעביר אותה גם בוואטסאפ.
+          </p>
+        </div>
+      ) : null}
+
       <p className="text-ash/80 mt-5 text-center text-[0.82rem]">
         שמרו את הקישור לעמוד הזה כדי לעקוב אחרי ההזמנה.
       </p>
 
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-        <ButtonLink href="/menu" size="lg" variant={placed ? "primary" : "outline"}>
+        <ButtonLink href="/menu" size="lg" variant="outline">
           להזמנה נוספת
         </ButtonLink>
         {phone ? (

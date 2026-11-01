@@ -119,4 +119,20 @@ describe("notification outbox", () => {
     expect(summary.sent).toBe(0);
     expect(summary.skipped).toBe(3);
   });
+
+  it("routes the owner alert to ORDER_NOTIFICATION_EMAIL even if the admin field differs", async () => {
+    const previous = process.env.ORDER_NOTIFICATION_EMAIL;
+    process.env.ORDER_NOTIFICATION_EMAIL = "inbox@example.test";
+    try {
+      await order();
+      const row = await db.notificationOutbox.findFirstOrThrow({
+        where: { template: "NEW_ORDER", channel: "EMAIL", audience: "BUSINESS" },
+      });
+      expect(row.recipient).toBe("inbox@example.test");
+      expect(await db.notificationOutbox.count({ where: { audience: "CUSTOMER", channel: "EMAIL" } })).toBe(1);
+    } finally {
+      if (previous === undefined) delete process.env.ORDER_NOTIFICATION_EMAIL;
+      else process.env.ORDER_NOTIFICATION_EMAIL = previous;
+    }
+  });
 });

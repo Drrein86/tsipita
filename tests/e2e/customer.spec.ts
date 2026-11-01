@@ -4,6 +4,7 @@ import {
   db,
   dishCard,
   expect,
+  expectWhatsAppShare,
   fillDetails,
   placeCashOrder,
   setSettings,
@@ -152,9 +153,15 @@ test.describe("checkout", () => {
   });
 
   test("a cash pickup order is stored, priced by the server and shown with its number", async ({ page }) => {
-    const { number } = await placeCashOrder(page, "כרובית מטוגנת", { name: "דנה בדיקה", phone: "0521112233" });
+    const { number, reference } = await placeCashOrder(page, "כרובית מטוגנת", { name: "דנה בדיקה", phone: "0521112233" });
     await expect(page).toHaveURL(/\/order\/[A-Za-z0-9_-]{20,}/);
     await expect(page.getByRole("heading", { name: "ההזמנה התקבלה" })).toBeVisible();
+    await expectWhatsAppShare(page, {
+      reference,
+      name: "דנה בדיקה",
+      phone: "0521112233",
+      fulfillment: "איסוף עצמי",
+    });
 
     const order = await db.order.findUniqueOrThrow({ where: { number }, include: { items: true, events: true } });
     expect(order).toMatchObject({
@@ -322,6 +329,7 @@ test.describe("online payment (test double — no real money)", () => {
     await startOnlineOrder(page);
     await page.getByTestId("pay-cancel").click();
     await expect(page.getByText("התשלום בוטל. ההזמנה עדיין לא נשלחה למסעדה.")).toBeVisible();
+    await expect(page.getByTestId("whatsapp-order-share")).toHaveCount(0);
     expect(await db.order.findFirstOrThrow()).toMatchObject({ status: "PENDING_PAYMENT", paymentStatus: "CANCELLED" });
   });
 });
@@ -347,7 +355,8 @@ test.describe("mobile", () => {
     await page.goto("/menu");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    await placeCashOrder(page, "מים");
+    const { reference } = await placeCashOrder(page, "מים");
     expect(await db.order.count()).toBe(1);
+    await expectWhatsAppShare(page, { reference, fulfillment: "איסוף עצמי" });
   });
 });

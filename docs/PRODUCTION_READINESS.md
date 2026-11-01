@@ -242,18 +242,20 @@
 
 | משתנה | סביבה | מקור הערך | אימות בלי להדפיס את הסוד |
 | --- | --- | --- | --- |
-| `DATABASE_URL` | Production | מחרוזת החיבור של PostgreSQL המנוהל. אם יש כתובת pooled (למשל Neon עם `-pooler`), זו הכתובת של האפליקציה | `/admin/login` נטען. הזמנת ניסיון נשמרת ומופיעה אחרי רענון. שם המסד לא מסתיים ב־`_test`, והמארח שונה ממארח ה־Preview |
+| `DATABASE_URL` | Production | Transaction pooler של פרויקט Supabase הייצור (פורט 6543) עם `pgbouncer=true`. לא Session pooler ולא service role. ראו `docs/SUPABASE_SETUP.md` | `/admin/login` נטען. הזמנת ניסיון נשמרת ומופיעה אחרי רענון. המארח שונה ממארח ה־Preview |
 | `NEXT_PUBLIC_SITE_URL` | Production | כתובת ה־HTTPS הציבורית, בלי סלאש בסוף. זה הערך הציבורי היחיד | קישור canonical / Open Graph בעמוד הבית הוא הכתובת הזו |
 | `CRON_SECRET` | Production | 32 בתים אקראיים שנוצרים אצלך: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Vercel Cron שולח אותו כ־Bearer | `GET /api/cron` בלי כותרת נדחה. עם הסוד חוזר בהצלחה. לא להדביק את הפלט לצ'אט |
 | `ADMIN_EMAIL` | Production, זמני | האימייל של הבעלים | ההתחברות הראשונה עם האימייל הזה יוצרת OWNER אחד. אחרי כניסה מוצלחת מוחקים את המשתנה |
 | `ADMIN_PASSWORD` | Production, זמני | סיסמה שאתה בוחר: לפחות 10 תווים, אותיות וספרות | סיסמה שגויה נדחית. הסיסמה הנכונה פותחת את הלוח פעם ראשונה ויוצרת את החשבון. מוחקים רק אחרי שהכניסה הזו הצליחה |
-| `DATABASE_URL` | Preview | מסד אחר, לא מסד הייצור | הזמנה שנשמרת ב־Preview לא מופיעה בלוח הייצור |
-| `PRODUCTION_DATABASE_SHA256` | Preview בלבד | sha256 של מחרוזת `DATABASE_URL` של הייצור, בלי לשמור את המחרוזת בקוד. הפקודה ב־`.env.example` | 64 תווי hex. אם כתובת ה־Preview זהה לייצור, האפליקציה מסרבת להתחבר. בייצור המשתנה לא נדרש |
+| `DATABASE_URL` | Preview | Transaction pooler של פרויקט Supabase נפרד (פורט 6543) עם `pgbouncer=true` | הזמנה שנשמרת ב־Preview לא מופיעה בלוח הייצור. אם הכתובת זהה לייצור, האפליקציה מסרבת להתחבר |
+| `PRODUCTION_DATABASE_SHA256` | Preview בלבד | sha256 של מחרוזת `DATABASE_URL` של הייצור, כולל `pgbouncer=true`, לא של כתובת המיגרציה | 64 תווי hex. בייצור המשתנה לא נדרש |
 | `NEXT_PUBLIC_SITE_URL` | Preview | אפשר להשאיר ריק | ב־Preview קישורי תשלום ומייל נבנים מ־`VERCEL_URL`, לא מכתובת הייצור |
 
 לא להגדיר בייצור: `ALLOW_TEST_PAYMENTS`, `TEST_PAYMENT_SECRET`, `PAYMENT_PROVIDER=test`, `TEST_DATABASE_URL`. הסימולטור כבוי כש־`VERCEL_ENV=production`.
 
-נשארים כבויים עד החלטה עסקית נפרדת, ואז גם המתג ב־`/admin/settings` לתשלום מקוון: `PAYPLUS_API_KEY`, `PAYPLUS_SECRET_KEY`, `PAYPLUS_PAYMENT_PAGE_UID`, `PAYPLUS_ENV` (רק `production` לחיוב אמיתי; עד אז `sandbox` או בלי מפתחות), `RESEND_API_KEY`, `ORDER_FROM_EMAIL`, `ORDER_REPLY_TO_EMAIL`, `ORDER_NOTIFICATION_EMAIL`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` ותבניות ה־WhatsApp. `LOG_LEVEL` אופציונלי.
+לשליחת מייל הזמנות (אחרי Resend ודומיין מאומת): `RESEND_API_KEY` (סוד), `ORDER_FROM_EMAIL` בערך `ציפיתה <orders@tzipita.com>`, ו־`ORDER_NOTIFICATION_EMAIL` לתיבה הפרטית של בעל העסק — Sensitive, לא ב־Git, לא באתר הציבורי. `ORDER_REPLY_TO_EMAIL` אופציונלי.
+
+נשארים כבויים עד החלטה עסקית נפרדת, ואז גם המתג ב־`/admin/settings` לתשלום מקוון: `PAYPLUS_API_KEY`, `PAYPLUS_SECRET_KEY`, `PAYPLUS_PAYMENT_PAGE_UID`, `PAYPLUS_ENV` (רק `production` לחיוב אמיתי; עד אז `sandbox` או בלי מפתחות), `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` ותבניות ה־WhatsApp. `LOG_LEVEL` אופציונלי.
 
 ## בדיקות קבלה אחרי שיש מסד ייצור
 
@@ -274,7 +276,7 @@
 
 ## רשימת GO/NO-GO
 
-החלטה נוכחית: **CONDITIONAL GO**. לא לסמן `GO` לפני שכל התיבות הריקות סומנו אחרי ביצוע אמיתי.
+החלטה נוכחית: **CONDITIONAL GO**. ספק המסד שנבחר הוא Supabase, בשני פרויקטים נפרדים. הפרויקטים לא הוקמו מכאן, שחזור לא תורגל, ואין OWNER בייצור. לא לסמן `GO` לפני שכל התיבות הריקות סומנו אחרי ביצוע אמיתי.
 
 ### כבר אומת מקומית, לא מול ייצור
 
@@ -289,8 +291,9 @@
 
 ### תנאים קריטיים שעדיין פתוחים
 
-- [ ] הוקם PostgreSQL לייצור, באזור אירופה, והופעל PITR עם תקופת שמירה ידועה.
-- [ ] בוצע תרגול שחזור למסד או ל־branch חדש, לא אל המסד החי.
+- [ ] הוקמו שני פרויקטי Supabase נפרדים באזור Frankfurt, אחד לייצור ואחד ל־Preview. לא חולקים מסד.
+- [ ] בתוכנית שמאפשרת זאת הופעל PITR לייצור, עם תקופת שמירה ידועה.
+- [ ] תורגל שחזור למסד חדש, לא אל המסד החי.
 - [ ] `DATABASE_URL` של הייצור הוגדר ב־Vercel Production בלבד. כתובת ה־Preview שונה.
 - [ ] `PRODUCTION_DATABASE_SHA256` הוגדר ב־Preview, ו־Preview לא מצליח לכתוב למסד הייצור.
 - [ ] `NEXT_PUBLIC_SITE_URL` ו־`CRON_SECRET` הוגדרו בייצור. `ALLOW_TEST_PAYMENTS` ו־`PAYMENT_PROVIDER=test` לא הוגדרו.

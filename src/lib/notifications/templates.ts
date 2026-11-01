@@ -150,14 +150,15 @@ export function renderEmail(
         : "ההזמנה נשמרה במערכת. הסכומים חושבו בשרת.";
       const details: [string, string][] = [
         ["מספר הזמנה", order.reference],
-        ["התקבלה", when(order.createdAt)],
-        ["לקוח", order.customerName],
+        ["שם לקוח", order.customerName],
         ["טלפון", order.phone],
-        ["אופן קבלה", kind],
+        ["סוג הזמנה", kind],
         ["כתובת", addressText(order)],
         ["הערה לשליח", order.address?.courierNote ?? ""],
+        ["אמצעי תשלום", paymentText(order)],
+        ["סכום", formatPrice(order.totals.total)],
         ["הערות", order.note ?? ""],
-        ["תשלום", paymentText(order)],
+        ["התקבלה", when(order.createdAt)],
       ];
       return {
         subject,

@@ -7,7 +7,7 @@
 | רכיב | הערה |
 | --- | --- |
 | Node.js 22 | כמו ב־CI |
-| PostgreSQL | מומלץ Neon דרך Vercel Marketplace (אזור אירופה) |
+| PostgreSQL | שני פרויקטי Supabase נפרדים, Production ו-Preview, באזור Frankfurt כשהוא זמין. ההקמה ב־`docs/SUPABASE_SETUP.md` |
 | `DATABASE_URL` | חובה. בלי זה האתר לא שומר הזמנות |
 | אזור פונקציות | `fra1` ב־`vercel.json` — קרוב לישראל ול־DB באירופה |
 
@@ -17,7 +17,7 @@
 
 חובה לייצור:
 
-- `DATABASE_URL`
+- `DATABASE_URL` — ב־Vercel זו כתובת ה־Transaction pooler של פרויקט Supabase המתאים, עם `pgbouncer=true`. לא כתובת ה־Session pooler ולא המפתח service role. פירוט ב־`docs/SUPABASE_SETUP.md`.
 - `NEXT_PUBLIC_SITE_URL` (למשל `https://www.tzipita.com`)
 - `CRON_SECRET` (לפחות 16 תווים אקראיים) — Vercel Cron שולח `Authorization: Bearer $CRON_SECRET`
 
@@ -36,6 +36,13 @@ npm run admin:create -- --email you@example.com --name "שם" --role OWNER
 
 אופציונלי עד שיש חשבון: PayPlus, Resend, WhatsApp Cloud API. בלי אלה האתר מקבל הזמנות במזומן/בקבלה, והתראות נשארות במצב "ממתין להגדרה".
 
+לשליחת מייל (אחרי שיש חשבון Resend ודומיין מאומת):
+
+- `RESEND_API_KEY` — סוד. לא ב־Git ולא בקוד.
+- `ORDER_FROM_EMAIL` — `ציפיתה <orders@tzipita.com>`
+- `ORDER_NOTIFICATION_EMAIL` — תיבת בעל העסק בלבד. Sensitive, Production. לא `NEXT_PUBLIC_`. לא באתר הציבורי.
+- `ORDER_REPLY_TO_EMAIL` — אופציונלי.
+
 ב־Preview (לא בייצור) חובה `PRODUCTION_DATABASE_SHA256`: sha256 של מחרוזת `DATABASE_URL` של הייצור. Preview מסרב להתחבר אם הכתובת שלו זהה, או אם טביעת האצבע חסרה. לייצור אין משתנה הזה כתנאי. `ADMIN_PASSWORD` נשאר עד שהבעלים נוצר והתחבר — אחרי כן אפשר למחוק אותו; החשבון חי במסד.
 
 **אל תגדירו בייצור:** `ALLOW_TEST_PAYMENTS`, `PAYMENT_PROVIDER=test`, `TEST_PAYMENT_SECRET`. הסימולטור חסום כש־`VERCEL_ENV=production`.
@@ -47,6 +54,8 @@ npx prisma migrate deploy
 ```
 
 זה כל מה שרץ מול ייצור. **אין** `prisma db push`, **אין** `migrate reset`, **אין** `migrate dev` על מסד חי.
+
+הפקודה קוראת את `DATABASE_URL` של החלון שבו היא רצה. ב־Supabase זה Session pooler (פורט 5432), לא כתובת ה־runtime. השלבים ב־`docs/SUPABASE_SETUP.md`.
 
 סדר מומלץ בפריסה:
 

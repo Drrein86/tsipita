@@ -44,6 +44,19 @@ describe("email templates", () => {
     expect(email.text).toContain("TS-1001");
   });
 
+  it("the owner alert lists the kitchen fields separately from the guest confirmation", () => {
+    const owner = renderEmail("NEW_ORDER", order, business, null);
+    const guest = renderEmail("ORDER_RECEIVED", order, business, "https://example.test/order/t");
+    for (const label of ["מספר הזמנה", "שם לקוח", "טלפון", "סוג הזמנה", "אמצעי תשלום", "סכום", "הערות"]) {
+      expect(owner.text).toContain(label);
+    }
+    expect(owner.text).toContain("איסוף עצמי");
+    expect(owner.text).toContain("תשלום בעת הקבלה");
+    expect(owner.subject).toMatch(/הזמנה חדשה/);
+    expect(guest.subject).toMatch(/קיבלנו את ההזמנה/);
+    expect(guest.html).not.toContain("שם לקוח");
+  });
+
   it("only the guest's email carries the private status link", () => {
     expect(renderEmail("NEW_ORDER", order, business, null).html).not.toContain("/order/");
     expect(renderEmail("ORDER_RECEIVED", order, business, "https://example.test/order/t").html).toContain("/order/t");

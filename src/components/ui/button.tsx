@@ -71,3 +71,18 @@ export function ButtonLink({
     </Link>
   );
 }
+
+/** External destination (Click-to-Chat). Not a Next.js route. */
+export function ButtonAnchor({
+  variant = "primary",
+  size = "md",
+  className,
+  children,
+  ...props
+}: SharedProps & ComponentProps<"a">) {
+  return (
+    <a className={cn(base, variants[variant], sizes[size], className)} {...props}>
+      {children}
+    </a>
+  );
+}

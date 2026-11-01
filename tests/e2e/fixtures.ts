@@ -87,6 +87,28 @@ export async function placeCashOrder(page: Page, dish = "כרובית מטוגנ
   return { reference, number: Number(reference.replace(/\D/g, "")) };
 }
 
+/** The confirmation page offers Click-to-Chat; it does not claim the message was sent. */
+export async function expectWhatsAppShare(
+  page: Page,
+  expected: { reference: string; name?: string; phone?: string; fulfillment?: string },
+) {
+  const link = page.getByTestId("whatsapp-order-share");
+  await expect(link).toBeVisible();
+  await expect(link).toHaveText(/שליחת ההזמנה בוואטסאפ/);
+  await expect(page.getByText(/לחצו שליחה שם/)).toBeVisible();
+  await expect(page.getByText(/נשלחה בוואטסאפ/)).toHaveCount(0);
+
+  const href = await link.getAttribute("href");
+  expect(href).toMatch(/^https:\/\/wa\.me\/972508882403\?text=/);
+  const text = decodeURIComponent(new URL(href ?? "").searchParams.get("text") ?? "");
+  expect(href).toContain("%0A");
+  expect(text).toContain(expected.reference);
+  expect(text).toMatch(/\n/);
+  if (expected.name) expect(text).toContain(expected.name);
+  if (expected.phone) expect(text).toContain(expected.phone);
+  if (expected.fulfillment) expect(text).toContain(expected.fulfillment);
+}
+
 /* --------------------------------------------------------------- Admin --- */
 
 export async function createAdmin(role: "OWNER" | "MANAGER" | "STAFF" = "OWNER") {

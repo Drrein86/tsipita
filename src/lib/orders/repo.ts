@@ -89,6 +89,7 @@ export function toPublicOrder(order: Order): PublicOrder {
     paymentStatus: order.paymentStatus,
     paymentMethod: order.paymentMethod,
     customerName: order.customerName,
+    phone: order.phone,
     orderType: order.orderType,
     address: order.address,
     note: order.note,

@@ -1,6 +1,7 @@
-import { toInternationalPhone } from "@/lib/utils";
+import { orderFromEmail } from "@/lib/notifications/destinations";
 import type { NotificationTemplate } from "@/lib/notifications/enqueue";
 import type { RenderedEmail } from "@/lib/notifications/templates";
+import { toInternationalPhone } from "@/lib/utils";
 
 /**
  * Provider calls. Each returns one of four outcomes so the worker knows
@@ -25,7 +26,7 @@ function networkError(error: unknown): SendOutcome {
 /* --------------------------------------------------------------- Email --- */
 
 export function emailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY && process.env.ORDER_FROM_EMAIL);
+  return Boolean(process.env.RESEND_API_KEY && orderFromEmail());
 }
 
 /** Resend (resend.com). `Idempotency-Key` stops a retried request from mailing twice. */
@@ -35,7 +36,7 @@ export async function sendEmail(
   idempotencyKey: string,
 ): Promise<SendOutcome> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.ORDER_FROM_EMAIL;
+  const from = orderFromEmail();
   if (!apiKey || !from) return { kind: "not_configured", error: "RESEND_API_KEY / ORDER_FROM_EMAIL חסרים" };
 
   try {

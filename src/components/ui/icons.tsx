@@ -69,6 +69,12 @@ export const PhoneIcon = (props: IconProps) => (
   </svg>
 );
 
+export const ChatIcon = (props: IconProps) => (
+  <svg {...defaults} {...props}>
+    <path d="M5 6.5A3.5 3.5 0 0 1 8.5 3h7A3.5 3.5 0 0 1 19 6.5v6a3.5 3.5 0 0 1-3.5 3.5H11l-4 3.2V16H8.5A3.5 3.5 0 0 1 5 12.5v-6Z" />
+  </svg>
+);
+
 export const PinIcon = (props: IconProps) => (
   <svg {...defaults} {...props}>
     <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" />

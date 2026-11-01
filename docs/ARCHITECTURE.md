@@ -32,7 +32,7 @@
 | `orders/status.ts` | מכונת המצבים של הזמנה ותשלום (פונקציות טהורות) |
 | `orders/repo.ts` | מעברי סטטוס אטומיים (`updateMany` עם תנאי על הסטטוס הקודם), חיפוש וסינון |
 | `payments/*` | ממשק `PaymentProvider`, מימוש PayPlus, Test double, `service.ts` (החלת עדכוני ספק אידמפוטנטית) |
-| `notifications/*` | `enqueue` (בתוך הטרנזקציה), `worker` (SKIP LOCKED, backoff), `channels` (Resend/WhatsApp), `templates` |
+| `notifications/*` | `enqueue` (בתוך הטרנזקציה), `worker` (SKIP LOCKED, backoff), `channels` (Resend/WhatsApp), `templates`, `destinations` (שולח `ORDER_FROM_EMAIL`, יעד בעלים `ORDER_NOTIFICATION_EMAIL`) |
 | `auth/*` | scrypt, Sessions ב־DB, הרשאות לפי תפקיד, Rate limit התחברות |
 | `rate-limit.ts` | מונה חלון קבוע אטומי ב־Postgres (משותף לכל מופעי Serverless) |
 | `security/csp.ts` | בניית מדיניות CSP |

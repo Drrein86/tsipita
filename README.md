@@ -23,6 +23,8 @@ npm run dev
 
 פירוט משתנים: `.env.example`. סודות לא נכנסים ל־Git.
 
+למייל מקומי: `ORDER_FROM_EMAIL="ציפיתה <orders@tzipita.com>"`, `ORDER_NOTIFICATION_EMAIL` בתיבה הפרטית של בעל העסק (רק ב־`.env.local`), ו־`RESEND_API_KEY` מחשבון Resend. בלי המפתח ההזמנה נשמרת וההתראה נשארת בתור.
+
 ## בדיקות
 
 ```bash

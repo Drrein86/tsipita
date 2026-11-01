@@ -42,18 +42,22 @@ async function main() {
 
   if (!settingsRow) {
     const { specialHours: _special, ...settings } = seedData.settings;
-    await prisma.$transaction(async (tx) => {
-      await writeSettings(tx, settings);
-      // Business WhatsApp inbox supplied by the owner. Nothing is sent until
-      // the WhatsApp Cloud API credentials are configured on the server.
-      await tx.businessSettings.update({
-        where: { id: 1 },
-        data: { notificationWhatsapp: "0508882403" },
-      });
-    });
+    await writeSettings(prisma, settings);
     console.log("[seed] business settings created");
   } else {
     console.log("[seed] business settings already exist — left untouched");
+  }
+
+  const current = await prisma.businessSettings.findUnique({
+    where: { id: 1 },
+    select: { notificationWhatsapp: true },
+  });
+  if (current && !current.notificationWhatsapp) {
+    await prisma.businessSettings.update({
+      where: { id: 1 },
+      data: { notificationWhatsapp: "0508882403" },
+    });
+    console.log("[seed] filled empty WhatsApp destination");
   }
 }
 

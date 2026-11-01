@@ -316,6 +316,7 @@ export type PublicOrder = Pick<
   | "paymentStatus"
   | "paymentMethod"
   | "customerName"
+  | "phone"
   | "orderType"
   | "address"
   | "note"

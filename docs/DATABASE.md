@@ -57,14 +57,14 @@ npm run db:seed
 
 ## גיבוי ושחזור
 
-- **ספק מנוהל (מומלץ: Neon דרך Vercel Marketplace)**: Point-in-time restore מובנה. יש לוודא שתקופת השמירה מתאימה (ב־Neon לפי התוכנית), ולתרגל שחזור ל־Branch לפני שצריך.
-- **גיבוי לוגי יזום** לפני כל מיגרציה בייצור:
+- **Supabase**: שני פרויקטים נפרדים. PITR הוא תוסף בתשלום על תוכנית Pro, והשחזור למסד חדש מתואר ב־`docs/SUPABASE_SETUP.md`. התרגול עצמו לא בוצע.
+- **גיבוי לוגי יזום** לפני כל מיגרציה בייצור. המשתנה כאן הוא כתובת ה־Session pooler, לא `DATABASE_URL` של זמן הריצה:
   ```bash
-  pg_dump --format=custom --no-owner "$DATABASE_URL" > tsipita-$(date +%F).dump
+  pg_dump --format=custom --no-owner "$SESSION_DATABASE_URL" > tsipita-$(date +%F).dump
   ```
-- **שחזור** למסד חדש (לא על המסד החי):
+- **שחזור** למסד חדש (לא על המסד החי), גם הוא דרך Session pooler של היעד:
   ```bash
-  pg_restore --no-owner --dbname "$RESTORE_DATABASE_URL" tsipita-YYYY-MM-DD.dump
+  pg_restore --no-owner --dbname "$RESTORE_SESSION_DATABASE_URL" tsipita-YYYY-MM-DD.dump
   ```
 - לא בוצע גיבוי/שחזור מול מסד ייצור (אין מסד ייצור מוגדר בזמן הכתיבה).
 

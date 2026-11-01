@@ -10,6 +10,7 @@ import { hashPassword, passwordProblem, verifyPassword } from "@/lib/auth/passwo
 import { authenticate, revokeAllSessions } from "@/lib/auth/session-core";
 import { log } from "@/lib/log";
 import { sendEmail, sendWhatsApp } from "@/lib/notifications/channels";
+import { businessEmailRecipient } from "@/lib/notifications/destinations";
 import { readNotificationSettings } from "@/lib/notifications/enqueue";
 import { renderEmail, whatsappParameters } from "@/lib/notifications/templates";
 import { processOutbox, requeueNotification } from "@/lib/notifications/worker";
@@ -415,11 +416,12 @@ export async function sendTestNotificationAction(channel: "email" | "whatsapp"):
     const settings = await readNotificationSettings(getPrisma());
     const site = await getSettings();
     const order = sampleOrder();
+    const ownerInbox = businessEmailRecipient(settings);
     const outcome =
       channel === "email"
-        ? settings.notificationEmail
+        ? ownerInbox
           ? await sendEmail(
-              settings.notificationEmail,
+              ownerInbox,
               renderEmail("NEW_ORDER", order, { businessName: site.businessName, phone: site.phone, siteUrl: SITE_URL }, null),
               `test-${randomUUID()}`,
             )

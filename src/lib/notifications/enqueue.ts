@@ -1,6 +1,7 @@
 import type { NotificationAudience, NotificationChannel } from "@prisma/client";
 
 import type { Db } from "@/lib/db/menu-repo";
+import { businessEmailRecipient, ownerNotificationEmail } from "@/lib/notifications/destinations";
 import type { NotificationSettings } from "@/lib/types";
 
 /**
@@ -29,7 +30,7 @@ export async function readNotificationSettings(db: Db): Promise<NotificationSett
     },
   });
   return {
-    notificationEmail: row?.notificationEmail ?? (process.env.ORDER_NOTIFICATION_EMAIL?.trim() || null),
+    notificationEmail: ownerNotificationEmail(row?.notificationEmail),
     notificationWhatsapp: row?.notificationWhatsapp ?? null,
     emailEnabled: row?.emailEnabled ?? true,
     whatsappEnabled: row?.whatsappEnabled ?? true,
@@ -55,8 +56,9 @@ function targets(
   const business = template === "NEW_ORDER" || template === "DELIVERY_ALERT";
 
   if (business) {
-    if (settings.emailEnabled && settings.notificationEmail) {
-      list.push({ channel: "EMAIL", audience: "BUSINESS", recipient: settings.notificationEmail });
+    const ownerInbox = businessEmailRecipient(settings);
+    if (ownerInbox) {
+      list.push({ channel: "EMAIL", audience: "BUSINESS", recipient: ownerInbox });
     }
     if (template === "NEW_ORDER" && settings.whatsappEnabled && settings.notificationWhatsapp) {
       list.push({ channel: "WHATSAPP", audience: "BUSINESS", recipient: settings.notificationWhatsapp });
