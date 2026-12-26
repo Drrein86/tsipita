@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { MenuSyncButton } from "@/components/admin/menu-sync-button";
 import { OrderingSwitch } from "@/components/admin/ordering-switch";
 import { Price } from "@/components/ui/price";
 import { dashboardData } from "@/lib/admin/dashboard";
@@ -31,6 +32,8 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
       ) : null}
 
       <OrderingSwitch accepting={settings.acceptingOrders} canEdit={can(user.role, "settings.edit")} />
+
+      {can(user.role, "menu.edit") ? <MenuSyncButton /> : null}
 
 
       <section aria-labelledby="manage-heading" className="border-bone/12 bg-ink/60 rounded-[var(--radius-card)] border p-5 sm:p-6">

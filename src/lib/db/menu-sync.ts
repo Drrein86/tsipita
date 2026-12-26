@@ -1,0 +1,29 @@
+import type { PrismaClient } from "@prisma/client";
+
+import { writeCategory, writeDish, writeMeal, writeOptionGroup } from "@/lib/db/menu-repo";
+import { seedData } from "@/lib/seed";
+
+/** Dishes replaced by flavoured drinks in the owner Excel menu. Retired, never deleted. */
+const OBSOLETE_DISHES = ["can", "bottle", "large-bottle"];
+
+/**
+ * Syncs the live menu to the owner-approved base menu in src/lib/seed.ts
+ * (Excel file, 2026-12-26). Nothing is deleted: obsolete dishes are marked
+ * unavailable and order history keeps its snapshots. Settings untouched.
+ */
+export async function syncMenuFromSeed(prisma: PrismaClient): Promise<{ dishes: number; groups: number }> {
+  await prisma.$transaction(
+    async (tx) => {
+      for (const category of seedData.categories) await writeCategory(tx, category);
+      for (const group of seedData.optionGroups) await writeOptionGroup(tx, group);
+      for (const dish of seedData.dishes) await writeDish(tx, dish);
+      for (const meal of seedData.meals) await writeMeal(tx, meal);
+      await tx.dish.updateMany({
+        where: { id: { in: OBSOLETE_DISHES } },
+        data: { isAvailable: false },
+      });
+    },
+    { timeout: 60_000 },
+  );
+  return { dishes: seedData.dishes.length, groups: seedData.optionGroups.length };
+}
