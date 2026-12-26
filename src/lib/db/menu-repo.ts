@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 
+import { splitBreadVariants } from "@/lib/bread-variants";
 import { fromAgorot, toAgorot } from "@/lib/money";
 import type {
   Category,
@@ -40,11 +41,13 @@ function toDish(row: DishRow): Dish {
     name: row.name,
     description: row.description,
     categoryId: row.categoryId,
-    variants: row.variants.map((variant) => ({
-      id: variant.id,
-      label: variant.label,
-      price: fromAgorot(variant.priceAgorot),
-    })),
+    variants: splitBreadVariants(
+      row.variants.map((variant) => ({
+        id: variant.id,
+        label: variant.label,
+        price: fromAgorot(variant.priceAgorot),
+      })),
+    ),
     optionGroupIds: row.optionGroups.map((link) => link.groupId),
     imageUrl: row.imageUrl,
     badges: row.badges.filter((badge): badge is DishBadge => BADGES.has(badge as DishBadge)),
