@@ -63,12 +63,12 @@ describe("money", () => {
 describe("seed matches the supplied menu", () => {
   const expected: Record<string, Record<string, number>> = {
     sabich: { pita: 27 },
-    schnitzel: { challah: 46, pita: 42, baguette: 50 },
-    pargiyot: { pita: 46, "baguette-frena-jabata": 54 },
-    kebab: { pita: 44, "baguette-frena-jabata": 52 },
+    schnitzel: { challah: 46, pita: 42, baguette: 50, frena: 50, gabata: 50 },
+    pargiyot: { pita: 46, baguette: 54, frena: 54, gabata: 54 },
+    kebab: { pita: 44, baguette: 52, frena: 52, gabata: 52 },
     merguez: { pita: 46, baguette: 54 },
-    asado: { pita: 52, "frena-jabata": 58 },
-    entrecote: { pita: 52, "frena-jabata": 60 },
+    asado: { pita: 52, frena: 58, gabata: 58 },
+    entrecote: { pita: 52, frena: 60, gabata: 60 },
     "crispy-chicken": { plate: 52 },
     hamburger: { plate: 54 },
     arayes: { plate: 44 },

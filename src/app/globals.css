@@ -8,7 +8,7 @@
   --color-brand: #f51e32;
   --color-brand-dark: #a80e1e;
   --color-bone: #f5f0e7;
-  --color-ash: #b8b2aa;
+  --color-ash: #c6c0b7;
   --color-smoke-gold: #a88b5c;
 
   /* ---- Fonts (wired in layout.tsx) ---- */
@@ -317,7 +317,9 @@
 .hero-smoke-curl { animation: hero-smoke-curl 19s ease-in-out infinite alternate; animation-delay: -12s; will-change: transform, opacity; }
 
 @media (max-width: 640px) {
-  /* Lighter ambience on phones: slower, fewer moving layers */
+  /* Lighter ambience on phones: slower, fewer moving layers, and smoke
+     capped well below the dish dialog / cart so it never washes over text */
+  .hero-smoke-up, .hero-smoke-side { opacity: 0.18 !important; }
   .smoke-rise { animation-duration: 40s; }
   .hero-smoke-up { animation-duration: 24s; }
   .hero-smoke-side { animation-duration: 30s; }

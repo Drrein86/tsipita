@@ -48,6 +48,7 @@ const gveret = Gveret_Levin({
   weight: "400",
   variable: "--font-gveret",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

@@ -1,4 +1,4 @@
-import { describeLine, formatPrice, lineTotal } from "@/lib/pricing";
+import { formatOrderLine, formatPrice } from "@/lib/pricing";
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/orders/status";
 import type { Order } from "@/lib/types";
 import type { NotificationTemplate } from "@/lib/notifications/enqueue";
@@ -50,18 +50,7 @@ function paymentText(order: Order): string {
 }
 
 function lineTexts(order: Order): string[] {
-  return order.lines.map((line) => {
-    const details = describeLine(line);
-    const bits = [
-      line.variantLabel,
-      ...details.additions,
-      ...details.removals,
-      details.meal,
-      line.note ? `הערה: ${line.note}` : null,
-    ].filter(Boolean);
-    const title = line.meal ? `${line.meal.name} ${line.dishName}` : line.dishName;
-    return `${line.quantity} × ${title}${bits.length ? ` (${bits.join(", ")})` : ""} — ${formatPrice(lineTotal(line))}`;
-  });
+  return order.lines.map((line) => formatOrderLine(line));
 }
 
 function totalsRows(order: Order): [string, string][] {
@@ -101,7 +90,7 @@ function layout(title: string, intro: string, body: string, business: BusinessIn
 
 function itemsTable(order: Order): string {
   const rows = lineTexts(order)
-    .map((text) => `<tr><td style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;line-height:1.5">${escapeHtml(text)}</td></tr>`)
+    .map((text) => `<tr><td style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;line-height:1.5;white-space:pre-line">${escapeHtml(text)}</td></tr>`)
     .join("");
   const totals = totalsRows(order)
     .map(
@@ -253,7 +242,7 @@ export function whatsappParameters(template: NotificationTemplate, order: Order)
       clip(order.customerName, 60),
       clip(order.phone, 20),
       order.orderType === "delivery" ? `משלוח: ${clip(addressText(order), 200)}` : "איסוף עצמי",
-      clip(lineTexts(order).join(" | "), 900),
+      clip(lineTexts(order).join(" ; "), 900),
       clip(formatPrice(order.totals.total), 20),
       clip(paymentText(order), 60),
       clip(order.note ?? "אין", 200),
@@ -261,7 +250,7 @@ export function whatsappParameters(template: NotificationTemplate, order: Order)
   }
   return [
     clip(order.reference, 20),
-    clip(lineTexts(order).map((line) => line.split(" — ")[0]).join(", "), 300),
+    clip(order.lines.map((line) => `${line.quantity} × ${line.meal ? `${line.meal.name} ${line.dishName}` : line.dishName}`).join(", "), 300),
     clip(formatPrice(order.totals.total), 20),
     clip(ORDER_STATUS_LABELS[order.status], 40),
   ];

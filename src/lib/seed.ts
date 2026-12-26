@@ -186,7 +186,9 @@ export const seedDishes: Dish[] = [
     variants: [
       { id: "pita", label: "פיתה", price: 42 },
       { id: "challah", label: "חלה", price: 46 },
-      { id: "baguette", label: "באגט", price: 50 },
+      { id: "baguette", label: "בגט", price: 50 },
+      { id: "frena", label: "פרנה", price: 50 },
+      { id: "gabata", label: "גבטה", price: 50 },
     ],
     imageUrl: "/images/dish-schnitzel.jpg",
     badges: ["bestseller"],
@@ -198,7 +200,9 @@ export const seedDishes: Dish[] = [
     description: "פרגית מהגריל.",
     variants: [
       { id: "pita", label: "פיתה", price: 46 },
-      { id: "baguette-frena-jabata", label: "באגט, פרנה או ג'בטה", price: 54 },
+      { id: "baguette", label: "בגט", price: 54 },
+      { id: "frena", label: "פרנה", price: 54 },
+      { id: "gabata", label: "גבטה", price: 54 },
     ],
     imageUrl: "/images/dish-pargiyot.jpg",
     badges: ["bestseller"],
@@ -210,7 +214,9 @@ export const seedDishes: Dish[] = [
     description: "קבב על האש.",
     variants: [
       { id: "pita", label: "פיתה", price: 44 },
-      { id: "baguette-frena-jabata", label: "באגט, פרנה או ג'בטה", price: 52 },
+      { id: "baguette", label: "בגט", price: 52 },
+      { id: "frena", label: "פרנה", price: 52 },
+      { id: "gabata", label: "גבטה", price: 52 },
     ],
     imageUrl: "/images/dish-kebab.jpg",
     badges: [],
@@ -222,7 +228,7 @@ export const seedDishes: Dish[] = [
     description: "נקניקיית מרגז חריפה מהגריל.",
     variants: [
       { id: "pita", label: "פיתה", price: 46 },
-      { id: "baguette", label: "באגט", price: 54 },
+      { id: "baguette", label: "בגט", price: 54 },
     ],
     imageUrl: "/images/dish-merguez.jpg",
     badges: [],
@@ -234,7 +240,8 @@ export const seedDishes: Dish[] = [
     description: "אסאדו בבישול ארוך.",
     variants: [
       { id: "pita", label: "פיתה", price: 52 },
-      { id: "frena-jabata", label: "פרנה או ג'בטה", price: 58 },
+      { id: "frena", label: "פרנה", price: 58 },
+      { id: "gabata", label: "גבטה", price: 58 },
     ],
     imageUrl: "/images/dish-asado.jpg",
     badges: ["signature"],
@@ -246,7 +253,8 @@ export const seedDishes: Dish[] = [
     description: "אנטריקוט על הגריל.",
     variants: [
       { id: "pita", label: "פיתה", price: 52 },
-      { id: "frena-jabata", label: "פרנה או ג'בטה", price: 60 },
+      { id: "frena", label: "פרנה", price: 60 },
+      { id: "gabata", label: "גבטה", price: 60 },
     ],
     imageUrl: "/images/dish-entrecote.jpg",
     badges: ["signature"],

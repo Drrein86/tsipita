@@ -498,7 +498,7 @@ function DishDialogContent({
                 maxLength={NOTE_MAX}
                 onChange={(event) => update({ note: event.target.value.slice(0, NOTE_MAX) })}
                 rows={2}
-                placeholder="לדוגמה: בלי בצל, רוטב בצד"
+                placeholder="לדוגמה: בצל מטוגן, רוטב בצד"
                 className="border-bone/12 bg-coal/60 text-bone placeholder:text-ash/60 focus:border-brand w-full resize-none rounded-xl border px-4 py-3 text-base outline-none transition-colors"
               />
             </div>
@@ -506,12 +506,11 @@ function DishDialogContent({
             <section aria-label="סיכום המנה" className="border-bone/12 bg-coal/40 rounded-2xl border p-4">
               <h3 className="text-bone mb-2 text-lg">סיכום</h3>
               <dl className="text-[0.9rem] leading-relaxed">
-                <SummaryRow label="לחם" value={variant?.label ?? "עוד לא נבחר"} muted={!variant} />
-                {summary?.additions.length ? (
-                  <SummaryRow label="תוספות" value={summary.additions.join(", ")} />
+                {dish.variants.length > 1 ? (
+                  <SummaryRow label="לחם" value={variant?.label ?? "עוד לא נבחר"} muted={!variant} />
                 ) : null}
-                {summary?.removals.length ? (
-                  <SummaryRow label="הסרות" value={summary.removals.join(", ")} />
+                {summary?.with.length ? (
+                  <SummaryRow label="עם" value={summary.with.join(", ")} />
                 ) : null}
                 {summary?.meal ? <SummaryRow label="ארוחה" value={summary.meal} /> : null}
                 {state.note.trim() ? <SummaryRow label="הערה" value={state.note.trim()} /> : null}

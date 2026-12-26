@@ -434,6 +434,7 @@ export function CheckoutForm({
               </fieldset>
 
               <PaymentChoice
+                delivering={delivering}
                 sandbox={payment.sandbox}
                 methods={payMethods}
                 value={paymentMethod}
@@ -676,12 +677,14 @@ function ReviewItem({ label, children }: { label: string; children: React.ReactN
 }
 
 function PaymentChoice({
+  delivering,
   sandbox,
   methods,
   value,
   onChange,
   error,
 }: {
+  delivering: boolean;
   sandbox: boolean;
   methods: PayMethod[];
   value: PayMethod | null;
@@ -706,7 +709,7 @@ function PaymentChoice({
             <OrderTypeOption
               active={value === "cash"}
               title="תשלום בעת הקבלה"
-              description="משלמים במסעדה או לשליח."
+              description={delivering ? "משלמים לשליח כשההזמנה מגיעה." : "משלמים במסעדה בעת האיסוף."}
               onSelect={() => onChange("cash")}
             />
           ) : null}
@@ -767,7 +770,7 @@ function Field({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         className={cn(
-          "bg-coal/60 text-bone placeholder:text-ash/60 focus:border-brand h-12 w-full rounded-xl border px-4 outline-none transition-colors",
+          "bg-coal/60 text-bone placeholder:text-ash/60 focus:border-brand h-12 w-full rounded-xl border px-4 text-base outline-none transition-colors",
           error ? "border-brand" : "border-bone/12",
         )}
         {...rest}

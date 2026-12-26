@@ -103,7 +103,7 @@ export function DishCard({
       </button>
 
       <div className="flex flex-1 flex-col gap-2.5 p-4 pt-3 sm:p-5 sm:pt-3">
-        <h3 className="text-bone text-[1.7rem] leading-tight">
+        <h3 className="text-bone text-[1.45rem] leading-tight sm:text-[1.7rem]">
           {href ? (
             <Link href={href} className="hover:text-brand">
               {dish.name}

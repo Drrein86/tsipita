@@ -1,5 +1,5 @@
-import { describeLine, formatPrice } from "@/lib/pricing";
-import type { CartLine, PublicOrder } from "@/lib/types";
+import { formatOrderLine, formatPrice } from "@/lib/pricing";
+import type { PublicOrder } from "@/lib/types";
 
 /** Business WhatsApp Click-to-Chat number. Digits only, no plus, no Cloud API. */
 export const BUSINESS_WHATSAPP_CHAT_NUMBER = "972508882403";
@@ -9,18 +9,6 @@ export type WhatsAppOrderShare = Pick<
   "reference" | "customerName" | "phone" | "orderType" | "address" | "note" | "lines" | "totals" | "paymentMethod"
 >;
 
-function lineText(line: CartLine): string {
-  const details = describeLine(line);
-  const extras = [
-    line.variantLabel,
-    ...details.additions,
-    ...details.removals,
-    details.meal,
-    line.note ? `הערה: ${line.note}` : null,
-  ].filter(Boolean);
-  const title = line.meal ? `${line.meal.name} ${line.dishName}` : line.dishName;
-  return `• ${line.quantity} × ${title}${extras.length ? ` (${extras.join(", ")})` : ""}`;
-}
 
 function fulfillment(order: WhatsAppOrderShare): string {
   if (order.orderType !== "delivery") return "איסוף עצמי";
@@ -37,7 +25,7 @@ function fulfillment(order: WhatsAppOrderShare): string {
 
 /** Plain Hebrew body. The guest still has to tap Send inside WhatsApp. */
 export function buildOrderWhatsAppMessage(order: WhatsAppOrderShare): string {
-  const items = order.lines.length > 0 ? order.lines.map(lineText) : ["• אין פריטים"];
+  const items = order.lines.length > 0 ? order.lines.map((line) => formatOrderLine(line)) : ["• אין פריטים"];
   return [
     `הזמנה ${order.reference}`,
     `שם לקוח: ${order.customerName}`,

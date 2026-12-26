@@ -8,7 +8,7 @@ import { DishImage } from "@/components/menu/dish-image";
 import { useMenu } from "@/components/menu/menu-provider";
 import { EditIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
 import { Price } from "@/components/ui/price";
-import { describeLine, lineTotal } from "@/lib/pricing";
+import { describeLine, lineTotal, variantDisplayLabel } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 /** Everything the guest chose for one line, as short readable rows. */
@@ -22,20 +22,16 @@ export function LineDetails({
   const description = describeLine(line);
   return (
     <dl className={cn("text-[0.82rem] leading-snug", className)}>
-      <div className="flex gap-1.5">
-        <dt className="sr-only">לחם</dt>
-        <dd className="text-ash">{line.variantLabel}</dd>
-      </div>
-      {description.additions.length > 0 ? (
+      {variantDisplayLabel(line.variantLabel) ? (
         <div className="flex gap-1.5">
-          <dt className="text-ash/70 shrink-0">עם:</dt>
-          <dd className="text-bone/90">{description.additions.join(", ")}</dd>
+          <dt className="text-ash/70 shrink-0">לחם:</dt>
+          <dd className="text-ash">{variantDisplayLabel(line.variantLabel)}</dd>
         </div>
       ) : null}
-      {description.removals.length > 0 ? (
+      {description.with.length > 0 ? (
         <div className="flex gap-1.5">
-          <dt className="sr-only">הסרות</dt>
-          <dd className="text-brand/90">{description.removals.join(", ")}</dd>
+          <dt className="text-ash/70 shrink-0">עם:</dt>
+          <dd className="text-bone/90">{description.with.join(", ")}</dd>
         </div>
       ) : null}
       {description.meal ? (

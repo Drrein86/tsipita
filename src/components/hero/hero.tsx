@@ -22,7 +22,7 @@ export function Hero({ dishId }: { dishId: string }) {
 
       <div className="relative z-[1] lg:contents">
         <img
-          src="/images/hero-burger.png"
+          src="/images/hero-burger.webp"
           alt="המבורגר על האש"
           width={1024}
           height={935}
@@ -58,6 +58,13 @@ export function Hero({ dishId }: { dishId: string }) {
         <p className="text-bone/90 relative mt-3 max-w-sm text-base leading-snug sm:text-lg">
           קציצה עסיסית, צריבה מושלמת וביס שאי אפשר לשכוח.
         </p>
+        <ul aria-label="פרטי המסעדה" className="relative mt-4 flex flex-wrap gap-2 text-[0.82rem] font-bold">
+          {["כשר", "יש משלוחים", "פתוח 11:00–02:00", "המרכז המסחרי, מול בנק הפועלים"].map((fact) => (
+            <li key={fact} className="border-bone/20 bg-coal/55 text-bone rounded-full border px-3 py-1.5 backdrop-blur">
+              {fact}
+            </li>
+          ))}
+        </ul>
         <div className="relative z-10 mt-5 flex flex-row flex-wrap items-center gap-3">
           <Button
             size="lg"

@@ -135,7 +135,7 @@ export function MenuSection({
           ) : null}
 
           {searchable ? (
-            <div className="flex flex-col gap-4" role="search">
+            <div className="border-bone/10 bg-coal/85 sticky top-16 z-30 -mx-2 flex flex-col gap-3 rounded-3xl border p-3 backdrop-blur-xl sm:top-[4.5rem] sm:p-4" role="search">
               <label htmlFor={`${id}-search`} className="sr-only">
                 חיפוש בתפריט
               </label>
@@ -144,7 +144,7 @@ export function MenuSection({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="חיפוש מנה, למשל: שניצל, באגט, צ'יפס"
+                placeholder="חיפוש מנה, למשל: שניצל, בגט, צ'יפס"
                 autoComplete="off"
                 enterKeyHint="search"
                 className="border-bone/15 bg-ink/80 text-bone placeholder:text-ash/70 focus-visible:border-brand h-13 w-full max-w-xl rounded-full border px-6 text-base outline-none"
@@ -261,7 +261,7 @@ export function MenuSection({
                     </p>
                   ) : null}
 
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid gap-4 min-[520px]:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                     {dishes.map((dish, index) => (
                       <DishCard
                         key={dish.id}

@@ -92,7 +92,7 @@ export function OptionGroupField({
                 key={option.id}
                 type="button"
                 aria-pressed={on}
-                aria-label={on ? `${option.label} — כלול, לחיצה להסרה` : `בלי ${option.label} — לחיצה להחזרה`}
+                aria-label={on ? `${option.label} — כלול במנה, לחיצה להסרה` : `${option.label} — לא כלול, לחיצה להוספה`}
                 onClick={() => set(option.id, on ? 0 : 1)}
                 className={cn(
                   "flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-[0.92rem] font-semibold transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.96]",
@@ -101,8 +101,12 @@ export function OptionGroupField({
                     : "border-brand/50 text-ash line-through decoration-brand decoration-2",
                 )}
               >
-                {on ? <CheckIcon className="text-brand h-4 w-4" /> : null}
-                {on ? option.label : `בלי ${option.label}`}
+                {on ? (
+                  <CheckIcon className="text-brand h-4 w-4" />
+                ) : (
+                  <PlusIcon className="h-4 w-4" />
+                )}
+                {option.label}
               </button>
             );
           })}

@@ -61,7 +61,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <link rel="preload" as="image" href="/images/hero-burger.png" fetchPriority="high" />
+      <link rel="preload" as="image" href="/images/hero-burger.webp" type="image/webp" fetchPriority="high" />
       <Hero dishId={featured?.id ?? ""} />
       <PromoStrip promotions={menu.promotions} />
 

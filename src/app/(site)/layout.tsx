@@ -1,4 +1,5 @@
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { StickyCartBar } from "@/components/cart/sticky-cart-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader, type NavPreview } from "@/components/layout/site-header";
 import { MenuProvider } from "@/components/menu/menu-provider";
@@ -20,12 +21,13 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
 
   return (
     <MenuProvider menu={menu}>
-      <SiteHeader previews={previews} announcement={settings.announcement} />
+      <SiteHeader previews={previews} announcement={settings.announcement} phone={settings.phone} />
       <main id="main" className="flex-1">
         {children}
       </main>
       <SiteFooter settings={settings} />
       <CartDrawer settings={settings} promotion={menu.promotions[0] ?? null} />
+      <StickyCartBar />
       <RestaurantSchema settings={settings} />
     </MenuProvider>
   );

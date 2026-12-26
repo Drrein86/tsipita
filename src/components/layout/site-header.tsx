@@ -8,7 +8,8 @@ import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
 import { Logo } from "@/components/layout/logo";
 import { ButtonLink } from "@/components/ui/button";
-import { BagIcon, CloseIcon, MenuIcon } from "@/components/ui/icons";
+import { BagIcon, CloseIcon, MenuIcon, PhoneIcon } from "@/components/ui/icons";
+import { toInternationalPhone } from "@/lib/utils";
 import { CATEGORY_ROUTES, categoryPublicPath } from "@/lib/seo-routes";
 import { cn } from "@/lib/utils";
 
@@ -28,9 +29,11 @@ const NAV_LINKS = [
 export function SiteHeader({
   previews = [],
   announcement,
+  phone,
 }: {
   previews?: NavPreview[];
   announcement?: string | null;
+  phone?: string | null;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -122,6 +125,16 @@ export function SiteHeader({
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {phone ? (
+              <a
+                href={`tel:${toInternationalPhone(phone)}`}
+                aria-label={`חיוג לציפיתה ${phone}`}
+                className="text-bone hover:border-brand/60 hover:bg-brand/10 flex h-11 items-center gap-2 rounded-full border border-transparent px-2.5 font-bold transition-colors sm:px-3"
+              >
+                <PhoneIcon className="h-5 w-5" />
+                <span className="num hidden text-[0.95rem] md:inline">{phone}</span>
+              </a>
+            ) : null}
             <button
               type="button"
               onClick={openCart}

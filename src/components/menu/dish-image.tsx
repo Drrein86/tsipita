@@ -45,7 +45,7 @@ export function DishImage({
       fill
       sizes={sizes}
       priority={priority}
-      className={cn("object-cover", className)}
+      className={cn("bg-ink-soft object-cover", className)}
     />
   );
 }
