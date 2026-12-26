@@ -467,29 +467,78 @@ export function effectiveMinimum(
 
 /* ---------- Presentation ---------- */
 
-export type LineDescription = {
-  additions: string[];
-  removals: string[];
-  meal: string | null;
-};
-
 function describeOption(option: ResolvedOption): string {
   return option.quantity > 1 ? `${option.label} ×${option.quantity}` : option.label;
 }
 
-/** Human-readable summary of a line for the cart, checkout, receipt and admin. */
+export type LineDescription = {
+  /**
+   * What IS in the dish: bread is separate, this is veggies/sauces/extras/spice.
+   * The owner asked for positive-only summaries ("רק מה עם"): anything the
+   * guest removed simply does not appear here, and there is no "בלי:" line.
+   */
+  with: string[];
+  meal: string | null;
+};
+
+/** Variant labels that are not a real choice and must never reach the kitchen. */
+const GENERIC_VARIANTS = new Set(["מנה", "יחידה", "plate", "portion", "unit"]);
+
+/** Bread label to show, or null for a plain portion ("לחם: מנה" bug). */
+export function variantDisplayLabel(label: string | null | undefined): string | null {
+  const trimmed = label?.trim();
+  if (!trimmed || GENERIC_VARIANTS.has(trimmed)) return null;
+  return trimmed;
+}
+
+const NEGATIVE_SPICE = new Set(["ללא חריף", "בלי חריף", "לא חריף"]);
+
+/**
+ * Human-readable summary of a line for the cart, checkout, receipt, admin,
+ * email and WhatsApp. Positive only, per the owner: list what is in the dish
+ * and nothing else. Removed ingredients are absent from `with` because they
+ * were never resolved as options, and "ללא חריף" adds no line at all — spice
+ * appears only when the guest actually chose it ("חריף בצד", "חריף בינוני"…).
+ */
 export function describeLine(
-  line: Pick<CartLine, "options" | "removals" | "meal">,
+  line: Pick<CartLine, "options" | "meal">,
 ): LineDescription {
+  const withItems: string[] = [];
+  for (const option of line.options) {
+    if (NEGATIVE_SPICE.has(option.label.trim())) continue;
+    withItems.push(describeOption(option));
+  }
   return {
-    additions: line.options
-      .filter(
-        (option) => !option.included || option.quantity > 1 || option.single,
-      )
-      .map(describeOption),
-    removals: line.removals.map((removal) => `בלי ${removal.label}`),
+    with: withItems,
     meal: line.meal
-      ? [line.meal.name, ...line.meal.options.map(describeOption)].join(" · ")
+      ? [
+          ...(line.meal.name.trim() === "ארוחה" ? [] : [line.meal.name]),
+          ...line.meal.options.map(describeOption),
+        ].join(" · ") || line.meal.name
       : null,
   };
+}
+
+/**
+ * One order line as clear kitchen text, shared by WhatsApp, email and admin:
+ *   1 × המבורגר — 60 ₪
+ *      לחם: בגט
+ *      עם: חסה, עגבנייה, שום קונפי
+ *      הערה: ...
+ */
+export function formatOrderLine(
+  line: CartLine,
+  options: { bullet?: string; indent?: string } = {},
+): string {
+  const bullet = options.bullet ?? "• ";
+  const indent = options.indent ?? "   ";
+  const details = describeLine(line);
+  const title = line.meal ? `${line.meal.name} ${line.dishName}` : line.dishName;
+  const rows = [`${bullet}${line.quantity} × ${title} — ${formatPrice(lineTotal(line))}`];
+  const bread = variantDisplayLabel(line.variantLabel);
+  if (bread) rows.push(`${indent}לחם: ${bread}`);
+  if (details.with.length) rows.push(`${indent}עם: ${details.with.join(", ")}`);
+  if (details.meal) rows.push(`${indent}ארוחה: ${details.meal}`);
+  if (line.note) rows.push(`${indent}הערה: ${line.note}`);
+  return rows.join("\n");
 }

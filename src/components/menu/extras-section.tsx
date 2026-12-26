@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 
 import { DishImage } from "@/components/menu/dish-image";
 import { useMenu } from "@/components/menu/menu-provider";
-import { BrushUnderline, SectionMark } from "@/components/ui/brush";
+import { SectionMark } from "@/components/ui/brush";
 import { PlusIcon } from "@/components/ui/icons";
 import { Price } from "@/components/ui/price";
 import { Smoke } from "@/components/ui/smoke";
@@ -28,25 +28,21 @@ export function ExtrasSection({
     <section
       id="extras"
       aria-labelledby="extras-heading"
-      className="surface-stone bg-grain relative isolate scroll-mt-24 overflow-hidden py-20 sm:py-28"
+      className="surface-stone bg-grain relative isolate scroll-mt-24 overflow-hidden py-16 sm:py-24"
     >
       <Smoke className="-z-10" intensity={0.3} layers={1} />
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div className="section-shell relative">
         <motion.div
-          className="mb-12"
+          className="mb-10"
           initial={reduceMotion ? false : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.5 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          <SectionMark label="Extras" />
-          <h2
-            id="extras-heading"
-            className="font-rough text-bone relative inline-block text-[clamp(2.4rem,7vw,4.5rem)] leading-none"
-          >
+          <SectionMark label="בצד" />
+          <h2 id="extras-heading" className="section-title">
             תוספות ושתייה
-            <BrushUnderline className="text-brand absolute -bottom-3 start-0 h-4 w-[105%]" />
           </h2>
         </motion.div>
 
@@ -58,7 +54,7 @@ export function ExtrasSection({
             return (
               <div key={category.id} id={`category-${category.id}`} className="scroll-mt-28">
                 <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <h3 className="text-bone text-3xl">
+                  <h3 className="display-title text-3xl sm:text-4xl">
                     {storeCategoryPath(category.id) ? (
                       <Link
                         href={storeCategoryPath(category.id) ?? "/menu"}
@@ -71,7 +67,7 @@ export function ExtrasSection({
                     )}
                   </h3>
                   {category.tagline ? (
-                    <p className="text-brand font-script text-2xl">{category.tagline}</p>
+                    <p className="text-gold pb-1 font-semibold">{category.tagline}</p>
                   ) : null}
                 </div>
 
@@ -104,24 +100,27 @@ function ExtraTile({ dish, index }: { dish: Dish; index: number }) {
         type="button"
         onClick={() => openDish({ dishId: dish.id })}
         aria-label={`${dish.name} — הוספה להזמנה`}
-        className="group border-bone/10 bg-coal/70 hover:border-brand/50 relative block w-full overflow-hidden rounded-2xl border text-start transition-[border-color,transform] duration-300 active:scale-[0.98]"
+        className="card-surface group hover:border-brand/50 relative block w-full overflow-hidden text-start transition-[border-color,transform] duration-300 hover:-translate-y-1 active:scale-[0.98] motion-reduce:hover:translate-y-0"
       >
         <div className="relative aspect-square overflow-hidden">
           <div className="absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08] motion-reduce:transform-none">
             <DishImage
               src={dish.imageUrl}
+              label={dish.name}
               alt={dish.name}
               sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"
             />
           </div>
           <div aria-hidden="true" className="from-coal via-coal/10 absolute inset-0 bg-gradient-to-t to-transparent" />
-          <span className="bg-brand text-bone absolute end-2.5 top-2.5 flex h-10 w-10 items-center justify-center rounded-full shadow-[0_8px_20px_-8px_rgba(245,30,50,0.9)] transition-transform group-hover:scale-110">
+          <span className="bg-brand text-bone absolute end-2.5 top-2.5 flex h-11 w-11 items-center justify-center rounded-full shadow-[0_10px_24px_-8px_rgba(245,30,50,0.9)] transition-transform group-hover:scale-110">
             <PlusIcon className="h-5 w-5" />
           </span>
         </div>
-        <div className="flex items-baseline justify-between gap-2 px-3 py-3">
+        <div className="flex items-center justify-between gap-2 px-4 py-3.5">
           <span className="text-bone font-display truncate text-lg leading-tight">{dish.name}</span>
-          <Price amount={dishFromPrice(dish.variants)} className="text-bone shrink-0 text-lg" />
+          <span className="price-pill !px-3 !py-1">
+            <Price amount={dishFromPrice(dish.variants)} className="text-bone" />
+          </span>
         </div>
       </button>
     </motion.li>

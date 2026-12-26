@@ -8,7 +8,6 @@ import { useCart } from "@/components/cart/cart-provider";
 import { DishImage } from "@/components/menu/dish-image";
 import { useMenu, type DishDraft } from "@/components/menu/menu-provider";
 import { OptionGroupField, type Picks } from "@/components/menu/option-group-field";
-import { BrushStroke } from "@/components/ui/brush";
 import { Button } from "@/components/ui/button";
 import { CheckIcon, CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { Price } from "@/components/ui/price";
@@ -283,7 +282,7 @@ function DishDialogContent({
         tabIndex={-1}
         aria-hidden="true"
         onClick={onClose}
-        className="bg-coal/85 absolute inset-0 backdrop-blur-sm"
+        className="bg-coal/88 absolute inset-0 backdrop-blur-md"
       />
 
       <motion.div
@@ -296,19 +295,19 @@ function DishDialogContent({
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={reduceMotion ? { opacity: 0 } : { y: 50, opacity: 0, scale: 0.985 }}
         transition={{ duration: 0.42, ease: EASE }}
-        className="surface-stone border-bone/12 relative z-10 flex w-full flex-col rounded-t-[1.75rem] border shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.9)] outline-none sm:max-w-xl sm:rounded-[1.75rem]"
+        className="relative z-10 flex w-full flex-col overflow-hidden rounded-t-[2rem] border border-bone/12 bg-[linear-gradient(180deg,#1c1713,#100d0b_38%)] shadow-[0_-24px_70px_-20px_rgba(0,0,0,0.95)] outline-none sm:max-w-xl sm:rounded-[2rem]"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="סגירה וחזרה לתפריט"
-          className="bg-coal/70 text-bone hover:bg-brand absolute top-3 end-3 z-10 flex h-11 w-11 items-center justify-center rounded-full backdrop-blur transition-colors"
+          className="glass-bar text-bone hover:!bg-brand absolute top-3 end-3 z-10 flex h-11 w-11 items-center justify-center rounded-full transition-colors"
         >
           <CloseIcon className="h-5 w-5" />
         </button>
 
         <div ref={bodyRef}>
-          <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden">
+          <div className="relative aspect-[16/11] w-full shrink-0 overflow-hidden sm:aspect-[16/9]">
             <motion.div
               className="absolute inset-0"
               initial={reduceMotion ? false : { scale: 1.08 }}
@@ -317,6 +316,7 @@ function DishDialogContent({
             >
               <DishImage
                 src={dish.imageUrl}
+                label={dish.name}
                 alt={dish.name}
                 sizes="(max-width: 640px) 100vw, 576px"
                 priority
@@ -324,36 +324,42 @@ function DishDialogContent({
             </motion.div>
             <div
               aria-hidden="true"
-              className="from-ink via-ink/30 absolute inset-0 bg-gradient-to-t to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#141110] via-black/25 to-black/10"
             />
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5">
-              <h2 id={titleId} className="font-rough text-bone text-5xl leading-none drop-shadow-[0_4px_18px_rgba(0,0,0,0.8)]">
-                {dish.name}
-              </h2>
-              <span className="relative shrink-0 px-3 py-1">
-                <BrushStroke className="text-brand absolute inset-0 h-full w-full" />
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
+              <div className="min-w-0">
+                <p className="eyebrow mb-2">ציפיתה · כשר</p>
+                <h2
+                  id={titleId}
+                  className="display-title text-[clamp(2.4rem,9vw,3.6rem)] drop-shadow-[0_6px_24px_rgba(0,0,0,0.85)]"
+                >
+                  {dish.name}
+                </h2>
+              </div>
+              <span className="price-pill shrink-0">
                 <Price
                   amount={showFrom ? dishFromPrice(dish.variants) : unitEstimate}
                   prefix={showFrom ? "החל מ-" : undefined}
-                  className="text-bone relative text-2xl [&_.text-ash]:text-bone/80"
+                  className="text-bone text-2xl [&_.text-ash]:text-gold"
                 />
               </span>
             </div>
           </div>
 
-          <div className="space-y-7 px-5 pt-4 pb-6">
+          <div className="space-y-4 px-4 pt-5 pb-6 sm:px-5">
             {dish.description ? (
-              <p className="text-ash leading-relaxed">{dish.description}</p>
+              <p className="text-ash px-1 text-[1.05rem] leading-relaxed">{dish.description}</p>
             ) : null}
 
             {dish.variants.length > 1 ? (
-              <fieldset data-group="variant">
-                <legend className="mb-3 flex w-full items-center gap-2">
-                  <span className="text-bone text-lg font-bold">בחירת לחם</span>
-                  <span className="bg-brand/15 text-brand rounded-full px-2 py-0.5 text-[0.7rem] font-black">
+              <fieldset data-group="variant" className="card-surface !rounded-3xl p-4 sm:p-5">
+                <legend className="float-start mb-3 flex w-full items-center gap-2">
+                  <span className="font-display text-bone text-[1.35rem] leading-tight">בחירת לחם</span>
+                  <span className="bg-brand text-bone rounded-full px-2.5 py-1 text-[0.7rem] font-black">
                     חובה
                   </span>
                 </legend>
+                <span className="clear-both block" />
                 <div role="radiogroup" aria-label="בחירת לחם" className="grid gap-2 sm:grid-cols-2">
                   {dish.variants.map((option) => {
                     const active = option.id === state.variantId;
@@ -361,10 +367,10 @@ function DishDialogContent({
                       <label
                         key={option.id}
                         className={cn(
-                          "flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-[border-color,background-color,transform] duration-200 active:scale-[0.99]",
+                          "flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.99]",
                           active
-                            ? "border-brand bg-brand/12"
-                            : "border-bone/12 hover:border-bone/30",
+                            ? "border-brand/80 bg-[linear-gradient(135deg,rgba(245,30,50,0.18),rgba(205,169,110,0.08))] shadow-[inset_0_1px_0_rgba(248,242,231,0.1)]"
+                            : "border-bone/12 bg-bone/[0.025] hover:border-bone/30",
                           errors.variant && !active && "border-brand/60",
                         )}
                       >
@@ -378,13 +384,18 @@ function DishDialogContent({
                               update({ variantId: option.id });
                               clearError("variant");
                             }}
-                            className="accent-brand h-4 w-4"
+                            className="accent-brand h-5 w-5"
                           />
-                          <span className="text-bone font-semibold">{option.label}</span>
+                          <span className="text-bone font-bold">{option.label}</span>
+                          {active ? (
+                            <span className="bg-brand text-bone flex h-6 w-6 items-center justify-center rounded-full">
+                              <CheckIcon className="h-3.5 w-3.5" />
+                            </span>
+                          ) : null}
                         </span>
                         <Price
                           amount={option.price}
-                          className={active ? "text-brand" : "text-ash"}
+                          className={active ? "text-gold" : "text-ash"}
                         />
                       </label>
                     );
@@ -399,8 +410,11 @@ function DishDialogContent({
             ) : null}
 
             {meals.length > 0 ? (
-              <fieldset data-group="meal">
-                <legend className="text-bone mb-3 text-lg font-bold">איך להגיש?</legend>
+              <fieldset data-group="meal" className="card-surface !rounded-3xl p-4 sm:p-5">
+                <legend className="font-display text-bone float-start mb-3 w-full text-[1.35rem] leading-tight">
+                  איך להגיש?
+                </legend>
+                <span className="clear-both block" />
                 <div role="radiogroup" aria-label="מנה או ארוחה" className="grid grid-cols-2 gap-2">
                   <MealOption
                     active={!meal}
@@ -430,10 +444,10 @@ function DishDialogContent({
                       transition={{ duration: 0.3, ease: EASE }}
                       className="overflow-hidden"
                     >
-                      <div className="border-brand/50 bg-brand/[0.06] mt-3 space-y-6 rounded-2xl border-2 p-4">
+                      <div className="border-brand/40 mt-3 space-y-4 rounded-3xl border bg-[linear-gradient(160deg,rgba(245,30,50,0.1),rgba(205,169,110,0.05))] p-3 sm:p-4">
                         {savings > 0 ? (
                           <p className="text-bone flex items-center gap-2 text-sm font-bold">
-                            <span className="bg-brand rounded-full px-2.5 py-1 text-[0.75rem]">
+                            <span className="bg-brand text-bone rounded-full px-3 py-1 text-[0.78rem]">
                               חוסכים <Price amount={savings} />
                             </span>
                             לעומת הזמנה בנפרד
@@ -483,9 +497,9 @@ function DishDialogContent({
               />
             ))}
 
-            <div>
-              <div className="mb-2 flex items-baseline justify-between">
-                <label htmlFor={`note-${dish.id}`} className="text-bone text-lg font-bold">
+            <div className="card-surface !rounded-3xl p-4 sm:p-5">
+              <div className="mb-3 flex items-baseline justify-between">
+                <label htmlFor={`note-${dish.id}`} className="font-display text-bone text-[1.35rem] leading-tight">
                   הערות למטבח
                 </label>
                 <span className="num text-ash text-[0.75rem]">
@@ -498,20 +512,21 @@ function DishDialogContent({
                 maxLength={NOTE_MAX}
                 onChange={(event) => update({ note: event.target.value.slice(0, NOTE_MAX) })}
                 rows={2}
-                placeholder="לדוגמה: בלי בצל, רוטב בצד"
-                className="border-bone/12 bg-coal/60 text-bone placeholder:text-ash/60 focus:border-brand w-full resize-none rounded-xl border px-4 py-3 text-base outline-none transition-colors"
+                placeholder="לדוגמה: בצל מטוגן, רוטב בצד"
+                className="field-input resize-none !rounded-2xl"
               />
             </div>
 
-            <section aria-label="סיכום המנה" className="border-bone/12 bg-coal/40 rounded-2xl border p-4">
-              <h3 className="text-bone mb-2 text-lg">סיכום</h3>
+            <section aria-label="סיכום המנה" className="card-surface !rounded-3xl p-4 sm:p-5">
+              <h3 className="font-display text-bone mb-3 text-[1.35rem] leading-tight">
+                סיכום <span className="text-gold text-base">· רק מה שעם</span>
+              </h3>
               <dl className="text-[0.9rem] leading-relaxed">
-                <SummaryRow label="לחם" value={variant?.label ?? "עוד לא נבחר"} muted={!variant} />
-                {summary?.additions.length ? (
-                  <SummaryRow label="תוספות" value={summary.additions.join(", ")} />
+                {dish.variants.length > 1 ? (
+                  <SummaryRow label="לחם" value={variant?.label ?? "עוד לא נבחר"} muted={!variant} />
                 ) : null}
-                {summary?.removals.length ? (
-                  <SummaryRow label="הסרות" value={summary.removals.join(", ")} />
+                {summary?.with.length ? (
+                  <SummaryRow label="עם" value={summary.with.join(", ")} />
                 ) : null}
                 {summary?.meal ? <SummaryRow label="ארוחה" value={summary.meal} /> : null}
                 {state.note.trim() ? <SummaryRow label="הערה" value={state.note.trim()} /> : null}
@@ -521,14 +536,14 @@ function DishDialogContent({
           </div>
         </div>
 
-        <div className="border-bone/10 bg-coal/95 sticky bottom-0 z-10 border-t p-4 backdrop-blur">
+        <div className="border-bone/10 sticky bottom-0 z-10 border-t bg-[rgba(14,11,10,0.92)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
           {errors.general ? (
             <p role="alert" className="text-brand mb-2 text-[0.85rem] font-semibold">
               {errors.general}
             </p>
           ) : null}
           <div className="flex items-center gap-3">
-            <div className="border-bone/15 flex h-14 items-center gap-1 rounded-full border px-1.5">
+            <div className="border-bone/15 bg-bone/[0.04] flex h-14 items-center gap-1 rounded-full border px-1.5">
               <button
                 type="button"
                 onClick={() => update({ quantity: Math.max(1, state.quantity - 1) })}
@@ -558,7 +573,7 @@ function DishDialogContent({
               onClick={handleSubmit}
               disabled={added}
               data-testid="dish-submit"
-              className="h-14 flex-1 px-4"
+              className="h-14 flex-1 px-4 text-lg"
             >
               {added ? (
                 <>
@@ -590,8 +605,8 @@ function DishDialogContent({
 
 function SummaryRow({ label, value, muted = false }: { label: string; value: string; muted?: boolean }) {
   return (
-    <div className="flex gap-3 py-0.5">
-      <dt className="text-ash w-16 shrink-0">{label}</dt>
+    <div className="border-bone/[0.07] flex gap-3 border-b py-2 last:border-b-0">
+      <dt className="text-gold w-16 shrink-0 font-bold">{label}</dt>
       <dd className={cn("min-w-0 flex-1", muted ? "text-ash/70" : "text-bone")}>{value}</dd>
     </div>
   );
@@ -619,12 +634,14 @@ function MealOption({
       aria-checked={active}
       onClick={onSelect}
       className={cn(
-        "relative flex min-h-16 items-center gap-3 overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,transform] duration-200 active:scale-[0.98]",
-        active ? "border-brand bg-brand/12" : "border-bone/12 hover:border-bone/30",
+        "relative flex min-h-16 items-center gap-2.5 overflow-hidden rounded-2xl border px-3 py-3 text-start transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.98]",
+        active
+          ? "border-brand/80 bg-[linear-gradient(135deg,rgba(245,30,50,0.18),rgba(205,169,110,0.08))] shadow-[inset_0_1px_0_rgba(248,242,231,0.1)]"
+          : "border-bone/12 bg-bone/[0.025] hover:border-bone/30",
       )}
     >
       {imageUrl ? (
-        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg">
+        <span className="relative hidden h-12 w-12 shrink-0 overflow-hidden rounded-xl min-[420px]:block">
           <Image src={imageUrl} alt="" fill sizes="44px" className="object-cover" />
         </span>
       ) : null}
@@ -634,8 +651,13 @@ function MealOption({
           <span className="text-ash block truncate text-[0.75rem]">{subtitle}</span>
         ) : null}
       </span>
+      {active ? (
+        <span className="bg-brand text-bone flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
+          <CheckIcon className="h-3.5 w-3.5" />
+        </span>
+      ) : null}
       {price !== undefined ? (
-        <Price amount={price} prefix="+" className={active ? "text-brand" : "text-ash"} />
+        <Price amount={price} prefix="+" className={active ? "text-gold" : "text-ash"} />
       ) : null}
     </button>
   );

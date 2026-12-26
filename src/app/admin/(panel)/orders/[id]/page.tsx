@@ -12,7 +12,7 @@ import { can } from "@/lib/auth/permissions";
 import { fromAgorot } from "@/lib/money";
 import { getOrderDetail } from "@/lib/orders/repo";
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/orders/status";
-import { lineTotal } from "@/lib/pricing";
+import { lineTotal, variantDisplayLabel } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 import type { OrderStatus, PaymentStatus } from "@/lib/types";
 import { cn, toInternationalPhone } from "@/lib/utils";
@@ -142,7 +142,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
               <span className="min-w-0 flex-1">
                 <span className="text-bone block text-lg font-bold">
                   {line.meal ? `${line.meal.name} ${line.dishName}` : line.dishName}
-                  {line.variantLabel ? <span className="text-ash font-normal"> · {line.variantLabel}</span> : null}
+                  {variantDisplayLabel(line.variantLabel) ? <span className="text-ash font-normal"> · {variantDisplayLabel(line.variantLabel)}</span> : null}
                 </span>
                 <LineDetails line={line} />
               </span>

@@ -53,14 +53,15 @@ export function CartPageContent({
         <button
           type="button"
           onClick={clear}
-          className="text-ash hover:text-brand mt-5 text-[0.85rem] font-semibold underline-offset-4 transition-colors hover:underline"
+          className="text-ash hover:text-brand mt-3 flex min-h-11 items-center px-2 text-[0.9rem] font-bold underline-offset-4 transition-colors hover:underline"
         >
           ניקוי הסל
         </button>
       </div>
 
-      <aside className="border-bone/12 bg-ink/70 rounded-[var(--radius-card)] border p-6 lg:sticky lg:top-24">
-        <h2 className="text-bone mb-5 text-2xl leading-none">סיכום</h2>
+      <aside className="card-surface p-6 lg:sticky lg:top-24">
+        <p className="eyebrow">ההזמנה שלך</p>
+        <h2 className="display-title mt-2 mb-5 text-3xl">סיכום</h2>
 
         <CartSummary lines={orderable} promotion={promotion} settings={settings} />
 
@@ -88,9 +89,8 @@ export function CartPageContent({
 
         <ButtonLink
           href="/menu"
-          variant="ghost"
-          size="sm"
-          className="mt-2 w-full"
+          variant="outline"
+          className="mt-3 w-full"
         >
           להוסיף עוד משהו
         </ButtonLink>

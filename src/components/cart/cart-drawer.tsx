@@ -7,7 +7,6 @@ import { useEffect, useRef } from "react";
 import { CartLineRow } from "@/components/cart/cart-line-row";
 import { CartSummary } from "@/components/cart/cart-summary";
 import { usePricedCart } from "@/components/cart/use-priced-cart";
-import { BrushUnderline } from "@/components/ui/brush";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { BagIcon, CloseIcon } from "@/components/ui/icons";
 import type { Promotion, SiteSettings } from "@/lib/types";
@@ -61,7 +60,7 @@ export function CartDrawer({
             tabIndex={-1}
             aria-hidden="true"
             onClick={closeCart}
-            className="bg-coal/85 absolute inset-0 backdrop-blur-sm"
+            className="bg-coal/88 absolute inset-0 backdrop-blur-md"
           />
 
           <motion.aside
@@ -74,15 +73,13 @@ export function CartDrawer({
             animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}
             transition={{ duration: 0.4, ease: EASE }}
-            className="surface-stone border-brand/30 absolute inset-y-0 start-0 flex w-[min(28rem,94vw)] flex-col border-e shadow-[20px_0_60px_-20px_rgba(0,0,0,0.9)]"
+            className="border-bone/12 absolute inset-y-0 start-0 flex w-[min(28rem,94vw)] flex-col border-e bg-[linear-gradient(180deg,#1c1713,#100d0b_40%)] shadow-[24px_0_70px_-24px_rgba(0,0,0,0.95)]"
           >
-            <header className="border-bone/10 flex items-center justify-between border-b px-5 py-4">
+            <header className="border-bone/10 flex items-center justify-between gap-3 border-b px-5 py-4">
               <div>
-                <h2 className="font-rough text-bone relative inline-block text-3xl leading-none">
-                  ההזמנה שלך
-                  <BrushUnderline className="text-brand absolute -bottom-2 start-0 h-2.5 w-full" />
-                </h2>
-                <p className="text-ash mt-2.5 text-[0.8rem]">
+                <p className="eyebrow">ציפיתה</p>
+                <h2 className="display-title mt-1.5 text-3xl">ההזמנה שלך</h2>
+                <p className="text-ash mt-1 text-[0.85rem] font-semibold">
                   {itemCount > 0 ? (
                     <>
                       <span className="num">{itemCount}</span> פריטים בסל
@@ -105,15 +102,19 @@ export function CartDrawer({
 
             {priced.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">
-                <BagIcon className="text-ash/40 h-14 w-14" />
+                <span className="border-bone/12 bg-bone/[0.04] text-gold flex h-24 w-24 items-center justify-center rounded-full border">
+                  <BagIcon className="h-11 w-11" />
+                </span>
                 <div>
-                  <p className="text-bone text-xl">עוד לא בחרת כלום</p>
+                  <p className="font-display text-bone text-3xl">עוד לא בחרת כלום</p>
                   <p className="text-ash mt-2 text-[0.92rem]">
                     הסל שלך ריק. נתחיל מהתפריט?
                   </p>
                 </div>
                 <Button
                   type="button"
+                  size="lg"
+                  className="w-full max-w-64"
                   onClick={() => {
                     closeCart();
                     router.push("/menu");
@@ -136,13 +137,13 @@ export function CartDrawer({
                   <button
                     type="button"
                     onClick={clear}
-                    className="text-ash hover:text-brand mt-4 text-[0.82rem] font-semibold underline-offset-4 transition-colors hover:underline"
+                    className="text-ash hover:text-brand mt-3 flex min-h-11 items-center px-2 text-[0.88rem] font-bold underline-offset-4 transition-colors hover:underline"
                   >
                     ניקוי הסל
                   </button>
                 </div>
 
-                <footer className="border-bone/10 bg-coal/90 border-t p-4 backdrop-blur">
+                <footer className="border-bone/10 border-t bg-[rgba(14,11,10,0.94)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
                   <CartSummary
                     lines={orderable}
                     promotion={promotion}

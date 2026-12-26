@@ -23,17 +23,12 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
     <section
       id="location"
       aria-labelledby="location-heading"
-      className="surface-stone bg-grain relative scroll-mt-24 overflow-hidden py-20 sm:py-28"
+      className="surface-stone bg-grain relative scroll-mt-24 overflow-hidden py-16 sm:py-24"
     >
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div className="section-shell relative">
         <Reveal>
-          <p className="text-brand mb-2 text-[0.72rem] font-black tracking-[0.3em] uppercase">
-            Visit
-          </p>
-          <h2
-            id="location-heading"
-            className="text-bone text-[clamp(2rem,6vw,3.25rem)] leading-none"
-          >
+          <p className="eyebrow">בואו לבקר</p>
+          <h2 id="location-heading" className="section-title mt-3">
             {hasHours ? "מתי ואיפה" : "איפה"}
           </h2>
         </Reveal>
@@ -46,11 +41,13 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
             </p>
           </Reveal>
         ) : (
-          <div className="mt-10 grid gap-8 lg:grid-cols-2 lg:gap-14">
-            <Reveal direction="start" className="space-y-7">
+          <div className="mt-10 grid gap-5 lg:grid-cols-2 lg:gap-6">
+            <Reveal direction="start" className="space-y-5">
               {address ? (
-                <div className="flex gap-4">
-                  <PinIcon className="text-brand mt-0.5 h-6 w-6 shrink-0" />
+                <div className="card-surface flex gap-4 p-6">
+                  <span className="bg-brand/15 text-brand flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+                    <PinIcon className="h-6 w-6" />
+                  </span>
                   <div>
                     <h3 className="text-bone text-xl leading-tight">הכתובת</h3>
                     <p className="text-ash mt-1 text-lg">{address}</p>
@@ -60,7 +57,7 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
                           href={settings.wazeUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="border-bone/20 text-bone hover:border-brand hover:bg-brand/10 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-colors"
+                          className="chip"
                         >
                           <WazeIcon className="h-4 w-4" />
                           ניווט ב-Waze
@@ -71,7 +68,7 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
                           href={settings.mapsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="border-bone/20 text-bone hover:border-brand hover:bg-brand/10 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-colors"
+                          className="chip"
                         >
                           <PinIcon className="h-4 w-4" />
                           Google Maps
@@ -83,8 +80,10 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
               ) : null}
 
               {settings.phone ? (
-                <div className="flex gap-4">
-                  <PhoneIcon className="text-brand mt-0.5 h-6 w-6 shrink-0" />
+                <div className="card-surface flex gap-4 p-6">
+                  <span className="bg-brand/15 text-brand flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+                    <PhoneIcon className="h-6 w-6" />
+                  </span>
                   <div>
                     <h3 className="text-bone text-xl leading-tight">טלפון</h3>
                     <a
@@ -100,9 +99,11 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
 
             {hasHours ? (
               <Reveal direction="end">
-                <div className="border-bone/10 bg-coal/60 rounded-[var(--radius-card)] border p-6">
+                <div className="card-surface h-full p-6">
                   <div className="mb-4 flex items-center gap-3">
-                    <ClockIcon className="text-brand h-6 w-6" />
+                    <span className="bg-brand/15 text-brand flex h-12 w-12 items-center justify-center rounded-2xl">
+                      <ClockIcon className="h-6 w-6" />
+                    </span>
                     <h3 className="text-bone text-xl leading-tight">
                       שעות פעילות
                     </h3>
@@ -111,7 +112,7 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
                     {settings.openingHours.map((hour) => (
                       <div
                         key={hour.day}
-                        className="flex items-center justify-between py-2.5"
+                        className="flex min-h-11 items-center justify-between py-2"
                       >
                         <dt className="text-ash">
                           יום {HEBREW_DAYS[hour.day]}

@@ -47,7 +47,9 @@ describe("WhatsApp click-to-chat", () => {
     expect(text).toContain("שם לקוח: דנה כהן");
     expect(text).toContain("טלפון: 0521112233");
     expect(text).toContain("סוג הזמנה: איסוף עצמי");
-    expect(text).toContain("• 2 × כרובית מטוגנת (פיתה, הערה: חריף)");
+    expect(text).toContain("• 2 × כרובית מטוגנת — 36 ₪");
+    expect(text).toContain("לחם: פיתה");
+    expect(text).toContain("הערה: חריף");
     expect(text).toContain("סכום כולל: 36 ₪");
     expect(text).toContain("אמצעי תשלום: תשלום בעת הקבלה");
     expect(text).toContain("הערות: לא להכין עד שנתקשר");

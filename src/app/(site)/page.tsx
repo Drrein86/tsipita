@@ -5,14 +5,19 @@ import { ExtrasSection } from "@/components/menu/extras-section";
 import { MealsSection } from "@/components/menu/meals-section";
 import { MenuSection } from "@/components/menu/menu-section";
 import { CategoryNav } from "@/components/seo/category-nav";
+import {
+  FeaturedDishes,
+  HowToOrder,
+  TrustBand,
+} from "@/components/sections/home-sections";
 import { LocationSection } from "@/components/sections/location-section";
 import { PromoStrip } from "@/components/sections/promo-strip";
 import { SocialSection } from "@/components/sections/social-section";
 import { StorySection } from "@/components/sections/story-section";
-import { BrushDivider } from "@/components/ui/brush";
 import { ButtonLink } from "@/components/ui/button";
 import { BRAND } from "@/lib/brand";
 import { CATEGORY_MAINS } from "@/lib/seed";
+import { dishFromPrice, isDeliveryAvailable } from "@/lib/pricing";
 import { getPublicMenu, getSettings, listPublishedReviews } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -61,9 +66,15 @@ export default async function HomePage() {
 
   return (
     <>
-      <link rel="preload" as="image" href="/images/hero-burger.png" fetchPriority="high" />
-      <Hero dishId={featured?.id ?? ""} />
+      <link rel="preload" as="image" href="/images/hero-burger.png" type="image/png" fetchPriority="high" />
+      <Hero
+        dishId={featured?.id ?? ""}
+        dishName={featured?.name}
+        dishPrice={featured ? dishFromPrice(featured.variants) : undefined}
+      />
       <PromoStrip promotions={menu.promotions} />
+      <FeaturedDishes dishes={menu.dishes} />
+      <HowToOrder deliveryAvailable={isDeliveryAvailable(settings)} />
 
       <MenuSection
         menu={{ ...menu, categories: mainCategories }}
@@ -72,18 +83,21 @@ export default async function HomePage() {
         showAllCategories
       />
 
-      <div className="bg-coal flex justify-center pb-6">
-        <ButtonLink href="/menu" variant="outline" size="lg">
+      <div className="flex justify-center pb-4">
+        <ButtonLink href="/menu" size="lg" className="max-sm:w-[calc(100%-2.5rem)] sm:min-w-64">
           לתפריט המלא
         </ButtonLink>
       </div>
 
       <CategoryNav />
-
-      <BrushDivider className="text-brand/80 bg-coal mx-auto block h-6 w-full max-w-3xl px-5" />
       <MealsSection />
       <ExtrasSection categories={extraCategories} dishes={menu.dishes} />
       <StorySection />
+      <TrustBand
+        address={
+          [settings.street, settings.city].filter(Boolean).join(", ") || null
+        }
+      />
       <SocialSection reviews={reviews} settings={settings} />
       <LocationSection settings={settings} />
     </>

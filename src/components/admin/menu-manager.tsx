@@ -404,7 +404,7 @@ function DishEditor({
                   onChange={(event) =>
                     updateVariant(index, { label: event.target.value })
                   }
-                  placeholder="פיתה / באגט / מנה"
+                  placeholder="פיתה / בגט / מנה"
                 />
                 <AdminField
                   id={`variant-price-${index}`}

@@ -5,7 +5,7 @@ import type { Review, SiteSettings } from "@/lib/types";
 function Stars({ rating }: { rating: number }) {
   return (
     <span
-      className="text-brand flex gap-0.5"
+      className="text-gold flex gap-0.5"
       aria-label={`דירוג ${rating} מתוך 5`}
     >
       {Array.from({ length: 5 }, (_, index) => (
@@ -54,17 +54,12 @@ export function SocialSection({
   return (
     <section
       aria-labelledby="social-heading"
-      className="bg-grain relative overflow-hidden py-20 sm:py-24"
+      className="bg-grain relative overflow-hidden py-16 sm:py-20"
     >
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div className="section-shell relative">
         <Reveal>
-          <p className="text-brand mb-2 text-[0.72rem] font-black tracking-[0.3em] uppercase">
-            Community
-          </p>
-          <h2
-            id="social-heading"
-            className="text-bone text-[clamp(2rem,6vw,3.25rem)] leading-none"
-          >
+          <p className="eyebrow">הקהילה שלנו</p>
+          <h2 id="social-heading" className="section-title mt-3">
             {reviews.length > 0 ? "מה אומרים עלינו" : "עקבו אחרינו"}
           </h2>
         </Reveal>
@@ -73,7 +68,7 @@ export function SocialSection({
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {reviews.map((review, index) => (
               <Reveal as="li" key={review.id} delay={index * 0.08}>
-                <figure className="border-bone/10 bg-ink/70 flex h-full flex-col gap-4 rounded-[var(--radius-card)] border p-6">
+                <figure className="card-surface flex h-full flex-col gap-4 p-6">
                   {review.rating ? <Stars rating={review.rating} /> : null}
                   <blockquote className="text-bone flex-1 leading-relaxed">
                     {review.body}
@@ -99,7 +94,7 @@ export function SocialSection({
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border-bone/20 text-bone hover:border-brand hover:bg-brand/10 inline-flex items-center gap-2.5 rounded-full border px-5 py-3 font-bold transition-colors"
+                  className="chip !px-6"
                 >
                   <Icon className="h-5 w-5" />
                   {label}

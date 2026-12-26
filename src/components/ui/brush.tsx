@@ -86,12 +86,7 @@ export function FlameMark({ className }: { className?: string }) {
   );
 }
 
-/** Section eyebrow: flame + small caps label, from the menu's section headers. */
+/** Section eyebrow: a gold tick and a small, wide-tracked label. */
 export function SectionMark({ label, className }: { label: string; className?: string }) {
-  return (
-    <p className={cn("text-brand mb-3 flex items-center gap-2 text-[0.72rem] font-black tracking-[0.3em] uppercase", className)}>
-      <FlameMark className="h-4 w-3" />
-      {label}
-    </p>
-  );
+  return <p className={cn("eyebrow mb-4", className)}>{label}</p>;
 }
