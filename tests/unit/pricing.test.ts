@@ -63,12 +63,12 @@ describe("money", () => {
 describe("seed matches the supplied menu", () => {
   const expected: Record<string, Record<string, number>> = {
     sabich: { pita: 27 },
-    schnitzel: { challah: 46, pita: 42, baguette: 50, frena: 50, gabata: 50 },
+    schnitzel: { challah: 42, pita: 46, baguette: 50, frena: 50, gabata: 50 },
     pargiyot: { pita: 46, baguette: 54, frena: 54, gabata: 54 },
     kebab: { pita: 44, baguette: 52, frena: 52, gabata: 52 },
-    merguez: { pita: 46, baguette: 54 },
-    asado: { pita: 52, frena: 58, gabata: 58 },
-    entrecote: { pita: 52, frena: 60, gabata: 60 },
+    merguez: { pita: 46, baguette: 54, frena: 54, gabata: 54 },
+    asado: { pita: 52, baguette: 58, frena: 58, gabata: 58 },
+    entrecote: { pita: 52, baguette: 60, frena: 60, gabata: 60 },
     "crispy-chicken": { plate: 52 },
     hamburger: { plate: 54 },
     arayes: { plate: 44 },
@@ -79,9 +79,12 @@ describe("seed matches the supplied menu", () => {
     "onion-rings": { portion: 18 },
     water: { unit: 8 },
     soda: { unit: 8 },
-    can: { unit: 10 },
-    bottle: { unit: 12 },
-    "large-bottle": { unit: 15 },
+    "can-cola": { unit: 10 },
+    "can-zero": { unit: 10 },
+    "can-fanta": { unit: 10 },
+    "can-sprite": { unit: 10 },
+    "bottle-cola": { unit: 12 },
+    "bottle-zero": { unit: 12 },
   };
 
   it.each(Object.entries(expected))("prices for %s", (dishId, variants) => {
@@ -159,7 +162,7 @@ describe("meals", () => {
     const line = resolveLine(menu, choice("schnitzel", "pita", [], 1, { mealId: "classic-meal", mealSelections: defaultSelections(mealGroups) }));
     expect(line.ok).toBe(true);
     if (!line.ok) return;
-    expect(line.line.unitPrice).toBe(68);
+    expect(line.line.unitPrice).toBe(72);
     expect(line.line.meal?.savings).toBe(0);
   });
 
@@ -170,17 +173,17 @@ describe("meals", () => {
         mealId: "classic-meal",
         mealSelections: [
           { groupId: "meal-fries", optionId: "meal-fries", quantity: 1 },
-          { groupId: "meal-drink", optionId: "meal-bottle", quantity: 1 },
+          { groupId: "meal-drink", optionId: "meal-bottle-cola", quantity: 1 },
         ],
       }),
     );
-    expect(line.ok && line.line.unitPrice).toBe(70);
+    expect(line.ok && line.line.unitPrice).toBe(74);
   });
 
   it("shows a saving only against real menu prices", () => {
     const sides = [
       { groupId: "meal-fries", groupName: "צ'יפס", optionId: "meal-fries", label: "צ'יפס קריספי", quantity: 1, included: true, single: true, charge: 0 },
-      { groupId: "meal-drink", groupName: "שתייה", optionId: "meal-can", label: "פחית", quantity: 1, included: true, single: true, charge: 0 },
+      { groupId: "meal-drink", groupName: "שתייה", optionId: "meal-can-cola", label: "פחית קולה", quantity: 1, included: true, single: true, charge: 0 },
     ];
     expect(mealSavings(menu, { ...menu.meals[0], price: 20 }, sides)).toBe(6);
   });

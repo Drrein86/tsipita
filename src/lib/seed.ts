@@ -19,6 +19,7 @@ export const CATEGORY_DRINKS = "drinks";
 
 export const GROUP_BURGER = "burger-extras";
 export const GROUP_VEGGIES = "veggies";
+export const GROUP_BURGER_VEGGIES = "burger-veggies";
 export const GROUP_SAUCES = "sauces";
 export const GROUP_SPICE = "spice";
 export const GROUP_MEAL_FRIES = "meal-fries";
@@ -43,17 +44,34 @@ const option = (
 
 export const seedOptionGroups: OptionGroup[] = [
   {
+    // Owner's Excel (2026-12-26): salads & extras for pitas/baguettes.
     id: GROUP_VEGGIES,
-    name: "ירקות וסלטים",
+    name: "סלטים ותוספות",
+    description: "הכול בפנים. אפשר להוריד מה שלא בא לך.",
+    minSelect: 0,
+    maxSelect: null,
+    options: [
+      option("hummus", "חומוס", { included: true }),
+      option("tahini", "טחינה", { included: true }),
+      option("amba", "עמבה", { included: true }),
+      option("chimichurri", "צמצורי", { included: true }),
+      option("red-cabbage", "כרוב אדום", { included: true }),
+      option("white-cabbage", "כרוב לבן", { included: true }),
+      option("spicy-salad", "סלט חריף", { included: true }),
+    ],
+  },
+  {
+    // Owner's Excel: extras for hamburger & crispy chicken.
+    id: GROUP_BURGER_VEGGIES,
+    name: "ירקות ותוספות",
     description: "הכול בפנים. אפשר להוריד מה שלא בא לך.",
     minSelect: 0,
     maxSelect: null,
     options: [
       option("lettuce", "חסה", { included: true }),
-      option("tomato", "עגבנייה", { included: true }),
-      option("pickles", "מלפפון חמוץ", { included: true }),
-      option("onion", "בצל", { included: true }),
-      option("cabbage", "כרוב", { included: true }),
+      option("purple-onion", "בצל סגול", { included: true }),
+      option("onion-jam", "ריבת בצל", { included: true }),
+      option("pickles", "חמוצים", { included: true }),
     ],
   },
   {
@@ -62,7 +80,16 @@ export const seedOptionGroups: OptionGroup[] = [
     description: null,
     minSelect: 0,
     maxSelect: null,
-    options: [option("tahini", "טחינה"), option("amba", "עמבה")],
+    options: [
+      option("aioli", "איולי"),
+      option("mint-aioli", "איולי נענע"),
+      option("plum-sauce", "שזיפים"),
+      option("chimichurri-sauce", "צמצורי"),
+      option("sweet-chili", "צ'ילי מתוק"),
+      option("hot-chili", "צ'ילי חריף"),
+      option("thousand-islands", "אלף האיים"),
+      option("mayo", "מיונז"),
+    ],
   },
   {
     id: GROUP_SPICE,
@@ -78,7 +105,7 @@ export const seedOptionGroups: OptionGroup[] = [
   },
   {
     id: GROUP_BURGER,
-    name: "תוספות בשר",
+    name: "תוספות המבורגר",
     description: null,
     minSelect: 0,
     maxSelect: null,
@@ -105,23 +132,26 @@ export const seedOptionGroups: OptionGroup[] = [
   {
     id: GROUP_MEAL_DRINK,
     name: "שתייה",
-    description: "פחית כלולה. אפשר לשדרג.",
+    description: "פחית כלולה, בטעם לבחירה. אפשר לשדרג לבקבוק.",
     minSelect: 1,
     maxSelect: 1,
     options: [
-      option("meal-can", "פחית", { included: true, referenceDishId: "can" }),
+      option("meal-can-cola", "פחית קולה", { included: true, referenceDishId: "can-cola" }),
+      option("meal-can-zero", "פחית זירו", { included: true, referenceDishId: "can-zero" }),
+      option("meal-can-fanta", "פחית פנטה", { included: true, referenceDishId: "can-fanta" }),
+      option("meal-can-sprite", "פחית ספרייט", { included: true, referenceDishId: "can-sprite" }),
       option("meal-water", "מים", { referenceDishId: "water" }),
       option("meal-soda", "סודה", { referenceDishId: "soda" }),
-      option("meal-bottle", "בקבוק", { price: 2, referenceDishId: "bottle" }),
-      option("meal-large-bottle", "בקבוק גדול", {
-        price: 5,
-        referenceDishId: "large-bottle",
-      }),
+      // Bottle price was blank in the owner's Excel; +2 keeps the existing
+      // site bottle price (12) until the owner confirms.
+      option("meal-bottle-cola", "בקבוק קולה", { price: 2, referenceDishId: "bottle-cola" }),
+      option("meal-bottle-zero", "בקבוק זירו", { price: 2, referenceDishId: "bottle-zero" }),
     ],
   },
 ];
 
 const SANDWICH_GROUPS = [GROUP_VEGGIES, GROUP_SAUCES, GROUP_SPICE];
+const BURGER_GROUPS = [GROUP_BURGER_VEGGIES, GROUP_SAUCES, GROUP_SPICE];
 
 /** URLs already indexed by search engines — kept as they were. */
 const PUBLISHED_SLUGS: Record<string, string> = {
@@ -184,8 +214,8 @@ export const seedDishes: Dish[] = [
     name: "שניצל",
     description: "שניצל טרי, בלחם לפי הבחירה שלך.",
     variants: [
-      { id: "pita", label: "פיתה", price: 42 },
-      { id: "challah", label: "חלה", price: 46 },
+      { id: "pita", label: "פיתה", price: 46 },
+      { id: "challah", label: "חלה", price: 42 },
       { id: "baguette", label: "בגט", price: 50 },
       { id: "frena", label: "פרנה", price: 50 },
       { id: "gabata", label: "גבטה", price: 50 },
@@ -229,6 +259,8 @@ export const seedDishes: Dish[] = [
     variants: [
       { id: "pita", label: "פיתה", price: 46 },
       { id: "baguette", label: "בגט", price: 54 },
+      { id: "frena", label: "פרנה", price: 54 },
+      { id: "gabata", label: "גבטה", price: 54 },
     ],
     imageUrl: "/images/dish-merguez.jpg",
     badges: [],
@@ -240,6 +272,7 @@ export const seedDishes: Dish[] = [
     description: "אסאדו בבישול ארוך.",
     variants: [
       { id: "pita", label: "פיתה", price: 52 },
+      { id: "baguette", label: "בגט", price: 58 },
       { id: "frena", label: "פרנה", price: 58 },
       { id: "gabata", label: "גבטה", price: 58 },
     ],
@@ -253,6 +286,7 @@ export const seedDishes: Dish[] = [
     description: "אנטריקוט על הגריל.",
     variants: [
       { id: "pita", label: "פיתה", price: 52 },
+      { id: "baguette", label: "בגט", price: 60 },
       { id: "frena", label: "פרנה", price: 60 },
       { id: "gabata", label: "גבטה", price: 60 },
     ],
@@ -265,6 +299,7 @@ export const seedDishes: Dish[] = [
     name: "קריספי צ'יקן",
     description: "עוף בציפוי קריספי.",
     variants: [{ id: "plate", label: "מנה", price: 52 }],
+    optionGroupIds: BURGER_GROUPS,
     imageUrl: "/images/dish-crispy-chicken.jpg",
     badges: [],
     sortOrder: 8,
@@ -274,20 +309,23 @@ export const seedDishes: Dish[] = [
     name: "המבורגר",
     description: "קציצת בשר טרייה.",
     variants: [{ id: "plate", label: "מנה", price: 54 }],
-    optionGroupIds: [...SANDWICH_GROUPS, GROUP_BURGER],
+    optionGroupIds: [...BURGER_GROUPS, GROUP_BURGER],
     imageUrl: "/images/dish-hamburger.jpg",
     badges: ["bestseller"],
     sortOrder: 9,
   }),
-  main({
+  {
+    ...main({
     id: "arayes",
     name: "ערייס",
     description: "פיתה ממולאת בשר, צרובה על האש.",
     variants: [{ id: "plate", label: "מנה", price: 44 }],
     imageUrl: "/images/dish-arayes.jpg",
     badges: [],
-    sortOrder: 10,
-  }),
+    sortOrder: 6,
+    }),
+    categoryId: CATEGORY_SIDES,
+  },
 
   simple("crispy-fries", "צ'יפס קריספי", CATEGORY_SIDES, 16, "/images/side-fries.jpg", 1),
   simple("crispy-wings", "כנפיים קריספי", CATEGORY_SIDES, 36, "/images/side-wings.jpg", 2),
@@ -295,11 +333,22 @@ export const seedDishes: Dish[] = [
   simple("mashed-balls", "כדורי פירה", CATEGORY_SIDES, 18, "/images/side-mashed-balls.jpg", 4),
   simple("onion-rings", "טבעות בצל", CATEGORY_SIDES, 18, "/images/side-onion-rings.jpg", 5),
 
-  simple("water", "מים", CATEGORY_DRINKS, 8, "/images/drink-water.jpg", 1),
-  simple("soda", "סודה", CATEGORY_DRINKS, 8, "/images/drink-soda.jpg", 2),
-  simple("can", "פחית", CATEGORY_DRINKS, 10, "/images/drink-can.jpg", 3),
-  simple("bottle", "בקבוק", CATEGORY_DRINKS, 12, "/images/drink-bottle.jpg", 4),
-  simple("large-bottle", "בקבוק גדול", CATEGORY_DRINKS, 15, "/images/drink-large-bottle.jpg", 5),
+  simple("can-cola", "פחית קולה", CATEGORY_DRINKS, 10, "/images/drink-can.jpg", 1),
+  simple("can-zero", "פחית זירו", CATEGORY_DRINKS, 10, "/images/drink-can.jpg", 2),
+  simple("can-fanta", "פחית פנטה", CATEGORY_DRINKS, 10, "/images/drink-can.jpg", 3),
+  simple("can-sprite", "פחית ספרייט", CATEGORY_DRINKS, 10, "/images/drink-can.jpg", 4),
+  simple("water", "מים", CATEGORY_DRINKS, 8, "/images/drink-water.jpg", 5),
+  simple("soda", "סודה", CATEGORY_DRINKS, 8, "/images/drink-soda.jpg", 6),
+  // Bottle prices were blank in the owner's Excel; 12 is the existing site
+  // bottle price, kept until the owner confirms.
+  simple("bottle-cola", "בקבוק קולה", CATEGORY_DRINKS, 12, "/images/drink-bottle.jpg", 7),
+  simple("bottle-zero", "בקבוק זירו", CATEGORY_DRINKS, 12, "/images/drink-bottle.jpg", 8),
+  // Nestea price was blank in the Excel: listed in the admin, unavailable
+  // to order until the owner sets a price.
+  {
+    ...simple("nestea", "נסטי", CATEGORY_DRINKS, 12, "/images/drink-bottle.jpg", 9),
+    isAvailable: false,
+  },
 ];
 
 export const seedData: SeedData = {
