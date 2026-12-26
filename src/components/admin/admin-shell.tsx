@@ -19,9 +19,9 @@ type Permissions = {
 const LINKS: { href: string; label: string; needs?: keyof Permissions }[] = [
   { href: "/admin", label: "סקירה" },
   { href: "/admin/orders", label: "הזמנות" },
-  { href: "/admin/menu", label: "תפריט", needs: "menu" },
-  { href: "/admin/addons", label: "אפשרויות", needs: "menu" },
-  { href: "/admin/meals", label: "ארוחות", needs: "menu" },
+  { href: "/admin/menu", label: "מנות ושתייה", needs: "menu" },
+  { href: "/admin/addons", label: "סלטים ורטבים", needs: "menu" },
+  { href: "/admin/meals", label: "ארוחות ומבצעים", needs: "menu" },
   { href: "/admin/promotions", label: "מבצעים", needs: "menu" },
   { href: "/admin/reviews", label: "ביקורות", needs: "menu" },
   { href: "/admin/settings", label: "הגדרות", needs: "settings" },
@@ -43,7 +43,7 @@ export function AdminShell({
   const links = LINKS.filter((link) => !link.needs || permissions[link.needs]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <header className="border-bone/10 bg-ink/80 sticky top-0 z-40 border-b backdrop-blur-xl print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/admin" className="shrink-0">

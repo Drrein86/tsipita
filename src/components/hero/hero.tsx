@@ -55,8 +55,9 @@ export function Hero({
           </p>
 
           <p className="text-ash mt-4 max-w-md text-lg leading-relaxed sm:text-xl">
-            קציצה עסיסית, צריבה מושלמת וביס שאי אפשר לשכוח. בשר על האש, לחם
-            טרי — ומנה שמתאימים בדיוק לטעם שלך.
+            קציצה עסיסית, צריבה מושלמת וביס שאי אפשר לשכוח. מסעדה כשרה
+            בדימונה עם בשרים על האש, לחם טרי ומשלוחים — ומנה שמתאימים בדיוק
+            לטעם שלך.
           </p>
 
           {/* Desktop actions sit with the text; mobile gets them after the

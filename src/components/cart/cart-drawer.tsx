@@ -10,6 +10,7 @@ import { usePricedCart } from "@/components/cart/use-priced-cart";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { BagIcon, CloseIcon } from "@/components/ui/icons";
 import type { Promotion, SiteSettings } from "@/lib/types";
+import { useScrollLock } from "@/lib/scroll-lock";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -24,6 +25,7 @@ export function CartDrawer({
     usePricedCart();
   const reduceMotion = useReducedMotion();
   const router = useRouter();
+  useScrollLock(isOpen);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -34,11 +36,8 @@ export function CartDrawer({
     document.addEventListener("keydown", onKeyDown);
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previous;
       if (opener?.isConnected) opener.focus();
     };
   }, [isOpen, closeCart]);

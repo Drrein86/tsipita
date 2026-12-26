@@ -27,6 +27,7 @@ import {
 } from "@/lib/pricing";
 import type { CartLine, Dish, LineChoice, MenuData, OptionGroup, Selection } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useScrollLock } from "@/lib/scroll-lock";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -145,6 +146,7 @@ function DishDialogContent({
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  useScrollLock(true);
 
   const [state, setState] = useState(() =>
     initialState(dish, menu, editing, readDraft(dish.id), initialMealId),
@@ -213,12 +215,9 @@ function DishDialogContent({
       onClose();
     };
     document.addEventListener("keydown", onKeyDown, true);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     panelRef.current?.focus();
     return () => {
       document.removeEventListener("keydown", onKeyDown, true);
-      document.body.style.overflow = previousOverflow;
     };
   }, [onClose]);
 
@@ -268,7 +267,7 @@ function DishDialogContent({
 
   return (
     <motion.div
-      className="fixed inset-0 z-[95] overflow-y-auto overscroll-contain"
+      className="fixed inset-0 z-[95] overscroll-contain"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -276,7 +275,7 @@ function DishDialogContent({
     >
       {/* Click-away surface — the labelled close button and Escape are the
           accessible ways out, so this stays out of the a11y tree. */}
-      <div className="relative flex min-h-full items-end justify-center sm:items-center sm:p-4">
+      <div className="relative flex h-full items-end justify-center sm:items-center sm:p-4">
       <button
         type="button"
         tabIndex={-1}
@@ -295,7 +294,7 @@ function DishDialogContent({
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={reduceMotion ? { opacity: 0 } : { y: 50, opacity: 0, scale: 0.985 }}
         transition={{ duration: 0.42, ease: EASE }}
-        className="relative z-10 flex w-full flex-col overflow-hidden rounded-t-[2rem] border border-bone/12 bg-[linear-gradient(180deg,#1c1713,#100d0b_38%)] shadow-[0_-24px_70px_-20px_rgba(0,0,0,0.95)] outline-none sm:max-w-xl sm:rounded-[2rem]"
+        className="relative z-10 flex max-h-full w-full flex-col overflow-hidden rounded-t-[2rem] sm:max-h-[calc(100dvh-2rem)] border border-bone/12 bg-[linear-gradient(180deg,#1c1713,#100d0b_38%)] shadow-[0_-24px_70px_-20px_rgba(0,0,0,0.95)] outline-none sm:max-w-xl sm:rounded-[2rem]"
       >
         <button
           type="button"
@@ -306,7 +305,7 @@ function DishDialogContent({
           <CloseIcon className="h-5 w-5" />
         </button>
 
-        <div ref={bodyRef}>
+        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="relative aspect-[16/11] w-full shrink-0 overflow-hidden sm:aspect-[16/9]">
             <motion.div
               className="absolute inset-0"
@@ -536,7 +535,7 @@ function DishDialogContent({
           </div>
         </div>
 
-        <div className="border-bone/10 sticky bottom-0 z-10 border-t bg-[rgba(14,11,10,0.92)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
+        <div className="border-bone/10 z-10 shrink-0 border-t bg-[rgba(14,11,10,0.92)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
           {errors.general ? (
             <p role="alert" className="text-brand mb-2 text-[0.85rem] font-semibold">
               {errors.general}

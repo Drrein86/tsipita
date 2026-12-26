@@ -531,7 +531,7 @@ export function CheckoutForm({
         <h2 className="display-title mt-2 mb-4 text-3xl">ההזמנה</h2>
 
         {step === "details" ? (
-          <ul className="divide-bone/10 mb-5 max-h-72 divide-y overflow-y-auto">
+          <ul className="divide-bone/10 mb-5 divide-y lg:max-h-72 lg:overflow-y-auto">
             {priced.map(({ line, status }) => (
               <li key={line.key} className="flex gap-3 py-3">
                 <span className="num text-ash shrink-0 text-sm font-bold">{line.quantity}×</span>

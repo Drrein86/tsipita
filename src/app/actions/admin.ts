@@ -23,6 +23,7 @@ import { SITE_URL } from "@/lib/brand";
 import { isReservedSlug } from "@/lib/seo-routes";
 import {
   archiveDish,
+  deleteCategory,
   deleteMeal,
   deleteOptionGroup,
   deletePromotion,
@@ -31,6 +32,7 @@ import {
   getMenu,
   getSettings,
   isSlugTaken,
+  saveCategory,
   saveDish,
   saveMeal,
   saveOptionGroup,
@@ -43,6 +45,7 @@ import {
 import type { Order, OrderStatus, PaymentStatus } from "@/lib/types";
 import {
   adminUserSchema,
+  categoryFormSchema,
   dishFormSchema,
   loginSchema,
   mealFormSchema,
@@ -187,6 +190,35 @@ export async function toggleDishAction(id: string, isAvailable: boolean): Promis
     revalidatePublic();
     revalidatePath("/admin/menu");
     return { ok: true };
+  });
+}
+
+export async function saveCategoryAction(payload: unknown): Promise<ActionResult> {
+  const auth = await assertAdmin("menu.edit");
+  if (!auth.ok) return auth;
+  const parsed = categoryFormSchema.safeParse(payload);
+  if (!parsed.success) return invalid(parsed.error.issues);
+  return guarded("category.save", async () => {
+    await saveCategory(parsed.data);
+    await audit(auth.user, "category.save", "Category", parsed.data.id, { name: parsed.data.name });
+    revalidatePublic();
+    revalidatePath("/admin/menu");
+    return { ok: true, message: "הקטגוריה נשמרה" };
+  });
+}
+
+export async function deleteCategoryAction(id: string): Promise<ActionResult> {
+  const auth = await assertAdmin("menu.edit");
+  if (!auth.ok) return auth;
+  return guarded("category.delete", async () => {
+    const deleted = await deleteCategory(String(id));
+    if (!deleted) {
+      return { ok: false, error: "אי אפשר למחוק קטגוריה שיש בה מנות. העבירו או הסירו את המנות קודם." };
+    }
+    await audit(auth.user, "category.delete", "Category", String(id));
+    revalidatePublic();
+    revalidatePath("/admin/menu");
+    return { ok: true, message: "הקטגוריה נמחקה" };
   });
 }
 

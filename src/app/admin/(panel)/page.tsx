@@ -32,6 +32,27 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
 
       <OrderingSwitch accepting={settings.acceptingOrders} canEdit={can(user.role, "settings.edit")} />
 
+
+      <section aria-labelledby="manage-heading" className="border-bone/12 bg-ink/60 rounded-[var(--radius-card)] border p-5 sm:p-6">
+        <h2 id="manage-heading" className="text-bone text-2xl leading-none">ניהול המסעדה</h2>
+        <p className="text-ash mt-2 text-[0.92rem]">כל מה שצריך במקום אחד — לחיצה מגיעה ישר למסך הנכון.</p>
+        <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {MANAGE_LINKS.filter(
+            (link) => !link.permission || can(user.role, link.permission),
+          ).map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className="border-bone/10 bg-coal/50 hover:border-brand/60 block rounded-2xl border p-4 transition-colors"
+              >
+                <span className="text-bone block font-black">{link.label}</span>
+                <span className="text-ash mt-1 block text-[0.85rem] leading-relaxed">{link.note}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="הזמנות פתוחות" value={data.openTotal} href="/admin/orders" />
         <Stat
@@ -174,3 +195,23 @@ function Stat({
     <div className={className}>{body}</div>
   );
 }
+
+const MANAGE_LINKS: {
+  href: string;
+  label: string;
+  note: string;
+  permission?: Parameters<typeof can>[1];
+}[] = [
+  { href: "/admin/orders", label: "הזמנות", note: "צפייה, חיפוש, שינוי סטטוס והדפסה" },
+  { href: "/admin/menu?category=mains", label: "מנות", note: "מחירים, לחמים, תמונות, זמינות והסתרה", permission: "menu.edit" },
+  { href: "/admin/menu?category=drinks", label: "שתייה", note: "פחיות, בקבוקים ומחירים", permission: "menu.edit" },
+  { href: "/admin/menu?category=sides", label: "תוספות בצד", note: "צ'יפס, כנפיים ועוד", permission: "menu.edit" },
+  { href: "/admin/addons?group=veggies", label: "סלטים וירקות", note: "מה נכנס למנה ומה אפשר להוריד", permission: "menu.edit" },
+  { href: "/admin/addons?group=sauces", label: "רטבים וחריף", note: "טחינה, עמבה, חריף בצד או בפנים", permission: "menu.edit" },
+  { href: "/admin/addons?group=burger-extras", label: "תוספות בתשלום", note: "קציצה נוספת, ביצת עין ועוד", permission: "menu.edit" },
+  { href: "/admin/menu", label: "קטגוריות", note: "שמות, סדר תצוגה וקטגוריות חדשות", permission: "menu.edit" },
+  { href: "/admin/meals", label: "ארוחות", note: "מנה + צ'יפס + שתייה ומחיר הארוחה", permission: "menu.edit" },
+  { href: "/admin/promotions", label: "מבצעים", note: "אחוזי הנחה והפעלה או כיבוי", permission: "menu.edit" },
+  { href: "/admin/settings", label: "הגדרות", note: "שעות פתיחה, משלוחים, טלפון, פתוח או סגור", permission: "settings.edit" },
+  { href: "/admin/users", label: "משתמשים", note: "מי יכול להיכנס לניהול ומה מותר לו", permission: "users.manage" },
+];

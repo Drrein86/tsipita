@@ -28,13 +28,24 @@ export function RestaurantSchema({ settings }: { settings: SiteSettings }) {
       `${SITE_URL}/images/hero-burger.jpg`,
       `${SITE_URL}/images/hero-sandwich.jpg`,
     ],
-    servesCuisine: ["Middle Eastern", "Grill", "Street Food"],
+    description:
+      "מסעדה כשרה בדימונה במרכז המסחרי, מול בנק הפועלים: המבורגר, בשרים על האש, פרגית, קבב, שניצל וסביח, עם משלוחי אוכל בדימונה.",
+    servesCuisine: ["Middle Eastern", "Grill", "Street Food", "Kosher"],
+    keywords:
+      "מסעדות בדימונה, אוכל בדימונה, בשרים בדימונה, המבורגר בדימונה, מסעדה כשרה בדימונה, משלוחי אוכל בדימונה",
     hasMenu: `${SITE_URL}/menu`,
     acceptsReservations: false,
+    currenciesAccepted: "ILS",
   };
 
   if (settings.phone) restaurant.telephone = settings.phone;
   if (settings.city) restaurant.areaServed = settings.city;
+  if (settings.mapsUrl) restaurant.hasMap = settings.mapsUrl;
+  const payment = [
+    settings.cashEnabled ? "Cash" : null,
+    settings.onlinePaymentEnabled ? "Credit Card" : null,
+  ].filter(Boolean);
+  if (payment.length > 0) restaurant.paymentAccepted = payment.join(", ");
 
   if (settings.street || settings.city) {
     restaurant.address = {
