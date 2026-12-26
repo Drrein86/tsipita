@@ -17,6 +17,17 @@ const PRIVATE = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    return {
+      // No-cheese hamburger photo served from base64 data until the binary
+      // image can be uploaded to the repo (see src/lib/dish-hamburger-data.ts).
+      beforeFiles: [
+        { source: "/images/dish-hamburger.jpg", destination: "/dish-hamburger-image" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
