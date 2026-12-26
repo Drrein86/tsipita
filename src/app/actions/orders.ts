@@ -10,7 +10,7 @@ import { placeOrder, type SubmitOrderResult } from "@/lib/orders/place-order";
 import { findOrderByToken, toPublicOrder } from "@/lib/orders/repo";
 import { getPaymentProvider, getProviderByName } from "@/lib/payments";
 import { reconcilePayment, startOnlinePayment } from "@/lib/payments/service";
-import { getPrisma } from "@/lib/prisma";
+import { getPrisma, isPreviewDemoMode } from "@/lib/prisma";
 import { publicBaseUrl } from "@/lib/site-url";
 import type { PublicOrder } from "@/lib/types";
 
@@ -18,6 +18,13 @@ export type { SubmitOrderResult };
 
 /** Places an order. The order is saved before this returns `ok: true` — never sooner. */
 export async function submitOrder(payload: unknown): Promise<SubmitOrderResult> {
+  if (isPreviewDemoMode()) {
+    return {
+      ok: false,
+      code: "server_error",
+      error: "זו תצוגה מקדימה לבדיקה בלבד — ההזמנה לא נשלחה למסעדה.",
+    };
+  }
   let result: SubmitOrderResult;
   try {
     result = await placeOrder(payload, {

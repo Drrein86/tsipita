@@ -15,7 +15,8 @@ import {
   writeSettings,
   type SettingsPatch,
 } from "@/lib/db/menu-repo";
-import { getPrisma } from "@/lib/prisma";
+import { getPrisma, isPreviewDemoMode } from "@/lib/prisma";
+import { seedData } from "@/lib/seed";
 import type {
   Dish,
   Meal,
@@ -34,11 +35,22 @@ import type {
 
 /* ---------- Reads ---------- */
 
-export const getMenu = cache(async (): Promise<MenuData> => readMenu(getPrisma()));
+export const getMenu = cache(async (): Promise<MenuData> => {
+  if (isPreviewDemoMode()) return seedData;
+  return readMenu(getPrisma());
+});
 
 export const getPublicMenu = cache(async (): Promise<MenuData> => publicMenuFrom(await getMenu()));
 
-export const getSettings = cache(async (): Promise<SiteSettings> => readSettings(getPrisma()));
+export const getSettings = cache(async (): Promise<SiteSettings> => {
+  if (isPreviewDemoMode()) {
+    return {
+      ...seedData.settings,
+      announcement: "תצוגה מקדימה לבדיקה בלבד — הזמנות לא נשלחות למסעדה",
+    };
+  }
+  return readSettings(getPrisma());
+});
 
 export async function getDish(id: string): Promise<Dish | null> {
   const menu = await getMenu();
@@ -46,10 +58,12 @@ export async function getDish(id: string): Promise<Dish | null> {
 }
 
 export async function listReviews(): Promise<Review[]> {
+  if (isPreviewDemoMode()) return seedData.reviews;
   return readReviews(getPrisma(), false);
 }
 
 export async function listPublishedReviews(): Promise<Review[]> {
+  if (isPreviewDemoMode()) return seedData.reviews.filter((review) => review.isPublished);
   return readReviews(getPrisma(), true);
 }
 

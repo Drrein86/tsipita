@@ -64,6 +64,20 @@ export function previewDatabaseProblem(
   return null;
 }
 
+/**
+ * Preview without a safe, separate database runs as a read-only demo:
+ * pages render from the seed data in code and orders are refused, so a
+ * preview link can be shared for review without ever touching production.
+ */
+export function isPreviewDemoMode(env?: DatabaseEnv): boolean {
+  const resolved = env ?? {
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    DATABASE_URL: process.env.DATABASE_URL,
+    PRODUCTION_DATABASE_SHA256: process.env.PRODUCTION_DATABASE_SHA256,
+  };
+  return resolved.VERCEL_ENV === "preview" && previewDatabaseProblem(resolved) !== null;
+}
+
 export function getPrisma(): PrismaClient {
   const url = process.env.DATABASE_URL;
   if (!url) {
