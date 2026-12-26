@@ -650,3 +650,18 @@ export async function changeOwnPasswordAction(payload: { current: string; next: 
     return { ok: true, message: "הסיסמה עודכנה. התחברויות אחרות נותקו." };
   });
 }
+
+/** Owner-approved base menu (Excel) into the live database. No deletions. */
+export async function syncMenuFromExcelAction(): Promise<ActionResult> {
+  const auth = await assertAdmin("menu.edit");
+  if (!auth.ok) return auth;
+  return guarded("menu.sync_excel", async () => {
+    const { syncMenuFromSeed } = await import("@/lib/db/menu-sync");
+    const result = await syncMenuFromSeed(getPrisma());
+    await audit(auth.user, "menu.sync_excel", "Menu", "seed", result);
+    revalidatePath("/menu");
+    revalidatePath("/");
+    revalidatePath("/admin");
+    return { ok: true, message: `התפריט סונכרן: ${result.dishes} מנות, ${result.groups} קבוצות אפשרויות` };
+  });
+}
