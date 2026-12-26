@@ -24,7 +24,10 @@ export function StickyCartBar() {
   const visible = hydrated && itemCount > 0 && !isOpen && !onOrderFlow;
 
   return (
-    <AnimatePresence>
+    <>
+      {/* In-flow room so the floating bar never covers the footer's end. */}
+      {visible ? <div aria-hidden="true" className="h-24 sm:hidden" /> : null}
+      <AnimatePresence>
       {visible ? (
         <motion.div
           initial={reduceMotion ? { opacity: 0 } : { y: 90, opacity: 0 }}
@@ -52,6 +55,7 @@ export function StickyCartBar() {
           </button>
         </motion.div>
       ) : null}
-    </AnimatePresence>
+      </AnimatePresence>
+    </>
   );
 }

@@ -352,7 +352,7 @@ export const seedData: SeedData = {
     phone: "08-637-3323",
     whatsapp: null,
     publicEmail: null,
-    street: "המרכז המסחרי",
+    street: "המרכז המסחרי, מול בנק הפועלים",
     city: "דימונה",
     mapsUrl: null,
     wazeUrl: null,

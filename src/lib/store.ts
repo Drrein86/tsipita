@@ -18,6 +18,7 @@ import {
 import { getPrisma, isPreviewDemoMode } from "@/lib/prisma";
 import { seedData } from "@/lib/seed";
 import type {
+  Category,
   Dish,
   Meal,
   MenuData,
@@ -68,6 +69,23 @@ export async function listPublishedReviews(): Promise<Review[]> {
 }
 
 /* ---------- Writes ---------- */
+
+export async function saveCategory(category: Category): Promise<void> {
+  const data = { name: category.name, tagline: category.tagline, sortOrder: category.sortOrder };
+  await getPrisma().category.upsert({
+    where: { id: category.id },
+    create: { id: category.id, ...data },
+    update: data,
+  });
+}
+
+/** Only an empty category can go; dishes must be moved or removed first. */
+export async function deleteCategory(id: string): Promise<boolean> {
+  const dishes = await getPrisma().dish.count({ where: { categoryId: id } });
+  if (dishes > 0) return false;
+  await getPrisma().category.delete({ where: { id } });
+  return true;
+}
 
 export async function saveDish(dish: Dish): Promise<Dish> {
   await getPrisma().$transaction((tx) => writeDish(tx, dish));

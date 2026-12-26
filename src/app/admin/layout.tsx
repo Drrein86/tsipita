@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
-  return <div className="bg-coal min-h-screen">{children}</div>;
+  return <div className="bg-coal min-h-dvh">{children}</div>;
 }

@@ -10,7 +10,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <div className="bg-grain flex min-h-screen flex-col items-center justify-center gap-6 px-5 text-center">
+    <div className="bg-grain flex min-h-dvh flex-col items-center justify-center gap-6 px-5 text-center">
       <Logo withSlogan />
       <div>
         <h1 className="text-bone text-3xl">משהו נשרף בדרך</h1>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 
 import { DishImage } from "@/components/menu/dish-image";
@@ -228,3 +229,63 @@ export function TrustBand({ address }: { address: string | null }) {
   );
 }
 
+
+const DIMONA_LINKS = [
+  { href: "/menu/burger", label: "המבורגר בדימונה" },
+  { href: "/menu/grilled-meat", label: "בשרים בדימונה" },
+  { href: "/menu/pargit", label: "פרגית בדימונה" },
+  { href: "/menu/kebab", label: "קבב בדימונה" },
+  { href: "/menu/schnitzel", label: "שניצל בדימונה" },
+  { href: "/menu/sabich", label: "סביח בדימונה" },
+] as const;
+
+/**
+ * The plain-words section: what Tsipita is, where it is, and what people in
+ * Dimona actually search for — written as copy a customer would read, with
+ * links into the dish pages. Only facts stated elsewhere on the site.
+ */
+export function DimonaFoodSection() {
+  return (
+    <section
+      aria-labelledby="dimona-food-heading"
+      className="relative isolate overflow-hidden py-14 sm:py-20"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_15%_20%,rgba(205,169,110,0.09),transparent_65%)]"
+      />
+      <div className="section-shell">
+        <p className="eyebrow">אוכל בדימונה</p>
+        <h2 id="dimona-food-heading" className="section-title mt-3 max-w-3xl">
+          מסעדה כשרה בדימונה, בשרים על האש עד שתיים בלילה
+        </h2>
+        <div className="text-ash mt-5 grid max-w-4xl gap-4 text-[1.05rem] leading-relaxed sm:grid-cols-2">
+          <p>
+            בין המסעדות בדימונה, ציפיתה היא המקום של הבשר: המבורגר עסיסי,
+            פרגית וקבב מהגריל, שניצל טרי, סביח בפיתה, אסאדו בבישול ארוך
+            ואנטריקוט על האש. כל מנה נבנית לפי הטעם שלך — פיתה, בגט, פרנה,
+            גבטה או חלה, עם סלטים ורטבים שאתה בוחר.
+          </p>
+          <p>
+            אנחנו במרכז המסחרי בדימונה, מול בנק הפועלים, פתוחים מ-11:00
+            בבוקר עד 02:00 בלילה. אפשר לאכול אצלנו, לאסוף הביתה או להזמין
+            משלוחי אוכל בדימונה מהאתר או בטלפון{" "}
+            <a href="tel:+97286373323" className="text-bone num font-bold underline-offset-4 hover:underline">
+              08-6373323
+            </a>
+            . כשר, חם, ויוצא מהגריל ישר ללחם.
+          </p>
+        </div>
+        <ul aria-label="מנות מבוקשות בדימונה" className="mt-7 flex flex-wrap gap-2">
+          {DIMONA_LINKS.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} className="chip hover:border-brand/60">
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

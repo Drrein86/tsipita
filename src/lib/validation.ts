@@ -139,6 +139,21 @@ export const dishFormSchema = z.object({
 
 export type DishFormInput = z.infer<typeof dishFormSchema>;
 
+export const categoryFormSchema = z.object({
+  id: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, "נא להזין מזהה")
+    .max(40)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "מזהה באנגלית קטנה, ספרות ומקפים"),
+  name: z.string().trim().min(1, "נא להזין שם קטגוריה").max(60),
+  tagline: optionalField(120),
+  sortOrder: z.number().int().min(0).max(999),
+});
+
+export type CategoryFormInput = z.infer<typeof categoryFormSchema>;
+
 export const optionGroupFormSchema = z
   .object({
     id: z

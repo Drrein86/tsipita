@@ -85,12 +85,20 @@ export function MenuManager({
   dishes,
   categories,
   optionGroups,
+  initialCategory = "all",
 }: {
   dishes: Dish[];
   categories: Category[];
   optionGroups: OptionGroup[];
+  initialCategory?: string;
 }) {
   const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState(
+    categories.some((category) => category.id === initialCategory)
+      ? initialCategory
+      : "all",
+  );
   const [draft, setDraft] = useState<DraftDish | null>(null);
   const [state, setState] = useState<ActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -160,9 +168,46 @@ export function MenuManager({
           }
         >
           <div className="space-y-8">
-            {categories.map((category) => {
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="חיפוש מנה, שתייה או תוספת…"
+                aria-label="חיפוש בתפריט"
+                className="border-bone/12 bg-coal/60 text-bone focus:border-brand h-11 min-w-52 flex-1 rounded-full border px-4 text-sm outline-none"
+              />
+              {[{ id: "all", name: "הכול" }, ...categories].map((category) => (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => setCategoryFilter(category.id)}
+                  aria-pressed={categoryFilter === category.id}
+                  className={cn(
+                    "min-h-11 rounded-full border px-4 text-sm font-bold transition-colors",
+                    categoryFilter === category.id
+                      ? "bg-brand text-bone border-transparent"
+                      : "border-bone/20 text-ash hover:text-bone",
+                  )}
+                >
+                  {category.name}
+                </button>
+              ))}
+            </div>
+            {categories
+              .filter(
+                (category) =>
+                  categoryFilter === "all" || category.id === categoryFilter,
+              )
+              .map((category) => {
               const items = dishes.filter(
-                (dish) => dish.categoryId === category.id,
+                (dish) =>
+                  dish.categoryId === category.id &&
+                  (query.trim() === "" ||
+                    dish.name.includes(query.trim()) ||
+                    dish.variants.some((variant) =>
+                      variant.label.includes(query.trim()),
+                    )),
               );
               if (items.length === 0) return null;
 

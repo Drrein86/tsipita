@@ -6,6 +6,7 @@ import { MealsSection } from "@/components/menu/meals-section";
 import { MenuSection } from "@/components/menu/menu-section";
 import { CategoryNav } from "@/components/seo/category-nav";
 import {
+  DimonaFoodSection,
   FeaturedDishes,
   HowToOrder,
   TrustBand,
@@ -21,21 +22,21 @@ import { dishFromPrice, isDeliveryAvailable } from "@/lib/pricing";
 import { getPublicMenu, getSettings, listPublishedReviews } from "@/lib/store";
 
 export const metadata: Metadata = {
-  title: { absolute: "ציפיתה דימונה | מסעדת בשרים, המבורגרים וכריכים" },
+  title: { absolute: "ציפיתה | מסעדות בדימונה — בשרים, המבורגר ואוכל כשר" },
   description:
-    "מסעדת בשרים בדימונה — המבורגר, כריכים ובשר על האש בציפיתה, במרכז המסחרי. מזמינים מהתפריט לאיסוף עצמי.",
+    "מחפשים אוכל בדימונה? ציפיתה היא מסעדה כשרה במרכז המסחרי מול בנק הפועלים: המבורגר, בשרים על האש, פרגית, קבב, שניצל וסביח. משלוחים והזמנה מהאתר, פתוח 11:00–02:00. 08-6373323.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "ציפיתה דימונה | מסעדת בשרים, המבורגרים וכריכים",
+    title: "ציפיתה | מסעדות בדימונה — בשרים, המבורגר ואוכל כשר",
     description:
-      "מחפשים המבורגר או כריך בשרי בדימונה? הכירו את ציפיתה — בשר, לחם טרי ומנות שאפשר להתאים בדיוק לטעם שלכם.",
+      "מחפשים המבורגר בדימונה או בשרים על האש? ציפיתה במרכז המסחרי — מסעדה כשרה עם משלוחים, פתוחה עד 02:00 בלילה.",
     url: "/",
     images: [
       {
         url: "/images/hero-burger.jpg",
         width: 1024,
         height: 935,
-        alt: "המבורגר על האש של ציפיתה",
+        alt: "המבורגר בדימונה — ההמבורגר של ציפיתה",
       },
     ],
   },
@@ -90,6 +91,7 @@ export default async function HomePage() {
       </div>
 
       <CategoryNav />
+      <DimonaFoodSection />
       <MealsSection />
       <ExtrasSection categories={extraCategories} dishes={menu.dishes} />
       <StorySection />

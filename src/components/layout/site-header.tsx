@@ -13,6 +13,7 @@ import { BagIcon, CloseIcon, MenuIcon, PhoneIcon } from "@/components/ui/icons";
 import { toInternationalPhone } from "@/lib/utils";
 import { CATEGORY_ROUTES, categoryPublicPath } from "@/lib/seo-routes";
 import { cn } from "@/lib/utils";
+import { useScrollLock } from "@/lib/scroll-lock";
 
 export type NavPreview = {
   id: string;
@@ -49,12 +50,15 @@ export function SiteHeader({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [mobileOpen]);
+  useScrollLock(mobileOpen);
+
+  // Navigating (back button, a link elsewhere) must never leave the menu
+  // open over the new page with scroll locked.
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setMobileOpen(false);
+  }
 
   useEffect(() => {
     if (!mobileOpen) return;

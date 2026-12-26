@@ -48,11 +48,16 @@ function emptyGroup(): Draft {
 export function AddonsManager({
   groups,
   dishes,
+  initialGroup = "all",
 }: {
   groups: OptionGroup[];
   dishes: Dish[];
+  initialGroup?: string;
 }) {
   const router = useRouter();
+  const [groupFilter, setGroupFilter] = useState(
+    groups.some((group) => group.id === initialGroup) ? initialGroup : "all",
+  );
   const [draft, setDraft] = useState<Draft | null>(null);
   const [state, setState] = useState<ActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -355,11 +360,32 @@ export function AddonsManager({
             </Button>
           }
         >
+          <div className="mb-4 flex flex-wrap gap-2">
+            {[{ id: "all", name: "הכול" }, ...groups].map((group) => (
+              <button
+                key={group.id}
+                type="button"
+                onClick={() => setGroupFilter(group.id)}
+                aria-pressed={groupFilter === group.id}
+                className={
+                  groupFilter === group.id
+                    ? "bg-brand text-bone min-h-11 rounded-full border border-transparent px-4 text-sm font-bold"
+                    : "border-bone/20 text-ash hover:text-bone min-h-11 rounded-full border px-4 text-sm font-bold transition-colors"
+                }
+              >
+                {group.name}
+              </button>
+            ))}
+          </div>
           {groups.length === 0 ? (
             <p className="text-ash">עוד אין קבוצות.</p>
           ) : (
             <ul className="space-y-2">
-              {groups.map((group) => (
+              {groups
+                .filter(
+                  (group) => groupFilter === "all" || group.id === groupFilter,
+                )
+                .map((group) => (
                 <li
                   key={group.id}
                   className="border-bone/10 bg-coal/50 flex flex-wrap items-center gap-3 rounded-2xl border p-3"
