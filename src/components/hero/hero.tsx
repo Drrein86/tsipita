@@ -22,7 +22,7 @@ export function Hero({ dishId }: { dishId: string }) {
 
       <div className="relative z-[1] lg:contents">
         <img
-          src="/images/hero-burger.webp"
+          src="/images/hero-burger.jpg"
           alt="המבורגר על האש"
           width={1024}
           height={935}
