@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { Amatic_SC, Gveret_Levin, Heebo, Rubik_Dirt, Rubik_Wet_Paint, Suez_One } from "next/font/google";
+import { Amatic_SC, Gveret_Levin, Heebo, Suez_One } from "next/font/google";
 
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { CartProvider } from "@/components/cart/cart-provider";
@@ -27,20 +27,6 @@ const amatic = Amatic_SC({
   variable: "--font-amatic",
   display: "swap",
   preload: false,
-});
-
-const rubikDirt = Rubik_Dirt({
-  subsets: ["hebrew", "latin"],
-  weight: "400",
-  variable: "--font-rubik-dirt",
-  display: "swap",
-});
-
-const rubikWetPaint = Rubik_Wet_Paint({
-  subsets: ["hebrew", "latin"],
-  weight: "400",
-  variable: "--font-graffiti",
-  display: "swap",
 });
 
 const gveret = Gveret_Levin({
@@ -110,7 +96,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="he"
       dir="rtl"
-      className={`${heebo.variable} ${suez.variable} ${amatic.variable} ${rubikDirt.variable} ${rubikWetPaint.variable} ${gveret.variable} h-full antialiased`}
+      className={`${heebo.variable} ${suez.variable} ${amatic.variable} ${gveret.variable} h-full antialiased`}
     >
       <body className="bg-coal text-bone flex min-h-full flex-col">
         <CartProvider>

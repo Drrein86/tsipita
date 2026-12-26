@@ -1,31 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  /* ---- Brand palette ---- */
-  --color-coal: #0b0a09;
-  --color-ink: #151311;
-  --color-ink-soft: #1d1a17;
+  /* ---- Brand palette: coal, smoke, ember red, warm gold ---- */
+  --color-coal: #0a0908;
+  --color-ink: #141110;
+  --color-ink-soft: #201b17;
   --color-brand: #f51e32;
   --color-brand-dark: #a80e1e;
-  --color-bone: #f5f0e7;
-  --color-ash: #c6c0b7;
-  --color-smoke-gold: #a88b5c;
+  --color-bone: #f8f2e7;
+  --color-ash: #d3cabd;
+  --color-gold: #cda96e;
+  --color-smoke-gold: #cda96e;
 
-  /* ---- Fonts (wired in layout.tsx) ---- */
+  /* ---- Fonts (wired in layout.tsx) ----
+     Clean, heavy display type carries the headlines; the handwriting face is
+     kept as a small accent for the slogan only. No distressed/graffiti type:
+     it read as noise at menu sizes. */
   --font-display: var(--font-suez), ui-serif, Georgia, serif;
-  /* Distressed heavy Hebrew — only for large headlines, never body or forms */
-  --font-rough: var(--font-rubik-dirt), var(--font-suez), ui-serif, serif;
-  /* Wet paint / spray letters for the hero only */
-  --font-spray: var(--font-graffiti), var(--font-rubik-dirt), var(--font-suez), sans-serif;
+  --font-rough: var(--font-suez), ui-serif, Georgia, serif;
+  --font-spray: var(--font-suez), ui-serif, Georgia, serif;
   --font-sans: var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
-  /* Brush handwriting for red slogans */
   --font-script: var(--font-gveret), var(--font-amatic), var(--font-heebo), cursive;
 
   /* ---- Easing ---- */
   --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* ---- Radii ---- */
-  --radius-card: 1.25rem;
+  --radius-card: 1.5rem;
 }
 
 @layer base {
@@ -35,7 +36,7 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 6rem;
     background-color: var(--color-coal);
     color-scheme: dark;
   }
@@ -48,8 +49,15 @@
 
   body {
     background-color: var(--color-coal);
+    /* A faint warm wash at the top of every page, so black never reads flat */
+    background-image:
+      radial-gradient(90rem 42rem at 85% -10%, rgba(245, 30, 50, 0.09), transparent 60%),
+      radial-gradient(70rem 36rem at 0% 0%, rgba(205, 169, 110, 0.06), transparent 55%);
+    background-repeat: no-repeat;
     color: var(--color-bone);
     font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: hidden;
@@ -61,8 +69,16 @@
   h4 {
     font-family: var(--font-display);
     font-weight: 400;
-    line-height: 1.1;
+    line-height: 1.08;
     letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* 16px minimum keeps iOS from zooming the page on focus */
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
   }
 
   /* Keep latin numerals and prices LTR-correct inside RTL text */
@@ -79,9 +95,9 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-gold);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   /* Dark, restrained scrollbar */
@@ -93,11 +109,200 @@
     background: var(--color-coal);
   }
   ::-webkit-scrollbar-thumb {
-    background: #2a2521;
+    background: #2e2822;
     border-radius: 999px;
+    border: 2px solid var(--color-coal);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a332c;
+    background: #453b31;
+  }
+}
+
+@layer components {
+  /* ---- Layout shells ---- */
+  .section-shell {
+    position: relative;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 40rem) {
+    .section-shell {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .section-shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Small caps label above a heading, with a gold tick */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--color-gold);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-brand), var(--color-gold));
+  }
+
+  .display-title {
+    font-family: var(--font-display);
+    color: var(--color-bone);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    color: var(--color-bone);
+    font-size: clamp(2.1rem, 6vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .section-lead {
+    color: var(--color-ash);
+    font-size: 1.075rem;
+    line-height: 1.65;
+    text-wrap: balance;
+  }
+
+  /* ---- Surfaces ---- */
+  .card-surface {
+    border: 1px solid rgba(248, 242, 231, 0.1);
+    border-radius: var(--radius-card);
+    background:
+      linear-gradient(160deg, rgba(248, 242, 231, 0.055), rgba(248, 242, 231, 0.012) 45%),
+      linear-gradient(180deg, #1a1613, #12100e);
+    box-shadow:
+      inset 0 1px 0 rgba(248, 242, 231, 0.07),
+      0 24px 48px -28px rgba(0, 0, 0, 0.9);
+  }
+
+  .glass-bar {
+    border: 1px solid rgba(248, 242, 231, 0.12);
+    background: rgba(16, 13, 11, 0.82);
+    backdrop-filter: blur(18px) saturate(1.25);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    box-shadow:
+      inset 0 1px 0 rgba(248, 242, 231, 0.08),
+      0 24px 50px -24px rgba(0, 0, 0, 0.95);
+  }
+
+  /* ---- Small elements ---- */
+  .chip {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid rgba(248, 242, 231, 0.16);
+    border-radius: 999px;
+    padding: 0.55rem 1.15rem;
+    color: var(--color-ash);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.2;
+    transition:
+      border-color 0.2s var(--ease-brand),
+      background-color 0.2s var(--ease-brand),
+      color 0.2s var(--ease-brand),
+      transform 0.15s var(--ease-brand);
+  }
+  .chip:hover {
+    border-color: rgba(205, 169, 110, 0.55);
+    color: var(--color-bone);
+  }
+  .chip:active {
+    transform: scale(0.97);
+  }
+  .chip-active {
+    border-color: transparent;
+    background: linear-gradient(135deg, #ff2a3d, #c40f22 60%, #960b1b);
+    color: var(--color-bone);
+    box-shadow: 0 12px 28px -12px rgba(245, 30, 50, 0.75);
+  }
+  .chip-active:hover {
+    border-color: transparent;
+    color: var(--color-bone);
+  }
+
+  .price-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    border: 1px solid rgba(205, 169, 110, 0.45);
+    border-radius: 999px;
+    background: rgba(10, 9, 8, 0.78);
+    padding: 0.4rem 0.9rem;
+    color: var(--color-bone);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.95);
+  }
+
+  .field-input {
+    min-height: 3.5rem;
+    width: 100%;
+    border: 1px solid rgba(248, 242, 231, 0.14);
+    border-radius: 1rem;
+    background: rgba(10, 9, 8, 0.55);
+    padding: 0.8rem 1.1rem;
+    color: var(--color-bone);
+    font-size: 1rem;
+    outline: none;
+    transition:
+      border-color 0.2s var(--ease-brand),
+      box-shadow 0.2s var(--ease-brand),
+      background-color 0.2s var(--ease-brand);
+  }
+  .field-input::placeholder {
+    color: rgba(211, 202, 189, 0.55);
+  }
+  .field-input:hover {
+    border-color: rgba(248, 242, 231, 0.28);
+  }
+  .field-input:focus {
+    border-color: var(--color-brand);
+    background: rgba(10, 9, 8, 0.8);
+    box-shadow: 0 0 0 4px rgba(245, 30, 50, 0.16);
+  }
+  .field-input[aria-invalid="true"] {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 4px rgba(245, 30, 50, 0.14);
+  }
+
+  .icon-circle {
+    display: inline-flex;
+    height: 2.75rem;
+    width: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(248, 242, 231, 0.14);
+    border-radius: 999px;
+    background: rgba(248, 242, 231, 0.05);
+    color: var(--color-bone);
+    transition:
+      border-color 0.2s var(--ease-brand),
+      background-color 0.2s var(--ease-brand),
+      color 0.2s var(--ease-brand);
+  }
+  .icon-circle:hover {
+    border-color: rgba(245, 30, 50, 0.65);
+    background: rgba(245, 30, 50, 0.12);
   }
 }
 
@@ -111,11 +316,9 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.045;
+    opacity: 0.04;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
     mix-blend-mode: overlay;
-    /* Its own layer, so repainting the grain over a photo that has just decoded
-       isn't attributed to the page as layout shift. */
     transform: translateZ(0);
   }
 
@@ -123,16 +326,8 @@
   .surface-stone {
     background-color: var(--color-ink);
     background-image:
-      radial-gradient(
-        120% 80% at 15% 0%,
-        rgba(168, 139, 92, 0.07) 0%,
-        transparent 55%
-      ),
-      radial-gradient(
-        90% 70% at 100% 100%,
-        rgba(245, 30, 50, 0.06) 0%,
-        transparent 60%
-      ),
+      radial-gradient(120% 80% at 15% 0%, rgba(205, 169, 110, 0.08) 0%, transparent 55%),
+      radial-gradient(90% 70% at 100% 100%, rgba(245, 30, 50, 0.07) 0%, transparent 60%),
       repeating-linear-gradient(
         92deg,
         rgba(255, 255, 255, 0.014) 0px,
@@ -179,7 +374,7 @@
       90deg,
       transparent,
       rgba(245, 30, 50, 0.55),
-      rgba(168, 139, 92, 0.3),
+      rgba(205, 169, 110, 0.4),
       transparent
     );
   }
@@ -247,59 +442,22 @@
 }
 .ken-burns { animation: ken-burns 18s ease-in-out infinite alternate; }
 
-/* Slow push on the hero still. Origin stays on the left so the bun never slides inward. */
-@keyframes hero-drift {
-  0% { transform: scale(0.975); }
-  100% { transform: scale(1); }
+/* The hero burger floats in the grill light: a slow, small rise and settle. */
+@keyframes hero-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -0.65rem, 0); }
 }
-.hero-drift {
-  animation: hero-drift 28s ease-in-out infinite alternate;
-  transform-origin: left center;
+.hero-float {
+  animation: hero-float 7s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* Transparent cutout sitting in the grill light: warm rim glow and a soft
    ground shadow tie the burger into the smoky backdrop, no black box. */
 .hero-burger-cutout {
   filter:
-    drop-shadow(0 1.5rem 2.5rem rgba(0, 0, 0, 0.55))
-    drop-shadow(0 0 2.75rem rgba(245, 30, 50, 0.22));
-}
-
-.graffiti-title {
-  font-family: var(--font-spray);
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.055em #f51e32;
-  filter: url("#hero-spray");
-  text-shadow:
-    0.055em 0.06em 0 #a80e1e,
-    0.1em 0.11em 0 rgba(11, 10, 9, 0.88);
-  animation: graffiti-in 0.55s var(--ease-brand) both;
-}
-
-.graffiti-accent {
-  color: #f51e32;
-  -webkit-text-stroke: 0.035em #f5f0e7;
-  text-shadow:
-    0.045em 0.05em 0 #a80e1e,
-    0.09em 0.1em 0 rgba(11, 10, 9, 0.8);
-}
-
-.graffiti-slogan {
-  text-shadow:
-    0 0.06em 0 rgba(0, 0, 0, 0.65),
-    0 0 0.35em rgba(245, 30, 50, 0.28);
-  animation: graffiti-in 0.5s var(--ease-brand) 0.12s both;
-}
-
-@keyframes graffiti-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 0.45rem, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+    drop-shadow(0 2rem 2.75rem rgba(0, 0, 0, 0.6))
+    drop-shadow(0 0 3.25rem rgba(245, 30, 50, 0.26));
 }
 
 /* Feather grill-light gradients so they never clip into a visible box */
@@ -323,7 +481,6 @@
 .hero-smoke-up {
   animation: hero-smoke-up 16s ease-in-out infinite alternate;
   will-change: transform, opacity;
-  /* Feather the plate edges so the smoke never reads as a pasted rectangle */
   mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 52%, transparent 98%);
 }
 .hero-smoke-side {
@@ -342,12 +499,11 @@
 @media (max-width: 640px) {
   /* Lighter ambience on phones: slower, fewer moving layers, and smoke
      capped well below the dish dialog / cart so it never washes over text */
-  .hero-smoke-up, .hero-smoke-side { opacity: 0.18 !important; }
+  .hero-smoke-up, .hero-smoke-side { opacity: 0.16 !important; }
   .smoke-rise { animation-duration: 40s; }
   .hero-smoke-up { animation-duration: 24s; }
   .hero-smoke-side { animation-duration: 30s; }
-  .ken-burns,
-  .hero-drift { animation: none; }
+  .ken-burns { animation: none; }
 }
 
 /* Honour the user's motion preference across every animated element */

@@ -21,16 +21,16 @@ export function LineDetails({
 }) {
   const description = describeLine(line);
   return (
-    <dl className={cn("text-[0.82rem] leading-snug", className)}>
+    <dl className={cn("space-y-1 text-[0.88rem] leading-snug", className)}>
       {variantDisplayLabel(line.variantLabel) ? (
         <div className="flex gap-1.5">
-          <dt className="text-ash/70 shrink-0">לחם:</dt>
+          <dt className="text-gold shrink-0 font-bold">לחם:</dt>
           <dd className="text-ash">{variantDisplayLabel(line.variantLabel)}</dd>
         </div>
       ) : null}
       {description.with.length > 0 ? (
         <div className="flex gap-1.5">
-          <dt className="text-ash/70 shrink-0">עם:</dt>
+          <dt className="text-gold shrink-0 font-bold">עם:</dt>
           <dd className="text-bone/90">{description.with.join(", ")}</dd>
         </div>
       ) : null}
@@ -42,7 +42,7 @@ export function LineDetails({
       ) : null}
       {line.note ? (
         <div className="flex gap-1.5">
-          <dt className="text-ash/70 shrink-0">הערה:</dt>
+          <dt className="text-gold shrink-0 font-bold">הערה:</dt>
           <dd className="text-bone/90">{line.note}</dd>
         </div>
       ) : null}
@@ -73,18 +73,18 @@ export function CartLineRow({
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       data-testid="cart-line"
       className={cn(
-        "border-bone/10 bg-ink/60 relative flex gap-3 overflow-hidden rounded-2xl border p-3 transition-colors",
-        justAdded && "border-brand/70",
+        "card-surface relative flex gap-3.5 overflow-hidden !rounded-3xl p-3.5 transition-colors sm:p-4",
+        justAdded && "!border-brand/80 shadow-[0_0_0_4px_rgba(245,30,50,0.14)]",
         unavailable && "border-brand/50 opacity-80",
       )}
     >
-      <div className="bg-coal relative h-20 w-20 shrink-0 overflow-hidden rounded-xl">
-        <DishImage src={line.imageUrl} alt={line.dishName} sizes="80px" />
+      <div className="bg-coal relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl max-sm:h-20 max-sm:w-20">
+        <DishImage src={line.imageUrl} label={line.dishName} alt={line.dishName} sizes="96px" />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-bone text-lg leading-tight">
+          <h3 className="text-bone text-[1.35rem] leading-tight">
             {line.meal ? `${line.meal.name} ${line.dishName}` : line.dishName}
           </h3>
           <div className="-mt-1 flex shrink-0 items-center">
@@ -93,7 +93,7 @@ export function CartLineRow({
                 type="button"
                 onClick={() => openDish({ dishId: line.dishId, editing: line })}
                 aria-label={`עריכת ${line.dishName}`}
-                className="text-ash hover:text-bone flex h-9 w-9 items-center justify-center rounded-full transition-colors"
+                className="icon-circle !h-11 !w-11"
               >
                 <EditIcon className="h-4 w-4" />
               </button>
@@ -102,7 +102,7 @@ export function CartLineRow({
               type="button"
               onClick={() => removeLine(line.key)}
               aria-label={`הסרת ${line.dishName} מהסל`}
-              className="text-ash hover:text-brand flex h-9 w-9 items-center justify-center rounded-full transition-colors"
+              className="icon-circle !h-11 !w-11 hover:!text-brand"
             >
               <TrashIcon className="h-4 w-4" />
             </button>
@@ -125,12 +125,12 @@ export function CartLineRow({
 
         {!unavailable ? (
           <div className="mt-1 flex items-center justify-between gap-2">
-            <div className="border-bone/15 flex items-center gap-0.5 rounded-full border p-0.5">
+            <div className="border-bone/15 bg-bone/[0.04] flex items-center gap-0.5 rounded-full border p-1">
               <button
                 type="button"
                 onClick={() => setQuantity(line.key, line.quantity - 1)}
                 aria-label={`הפחתת כמות של ${line.dishName}`}
-                className="text-bone hover:bg-bone/10 flex h-9 w-9 items-center justify-center rounded-full"
+                className="text-bone hover:bg-bone/10 flex h-11 w-11 items-center justify-center rounded-full"
               >
                 <MinusIcon className="h-3.5 w-3.5" />
               </button>
@@ -142,7 +142,7 @@ export function CartLineRow({
                 onClick={() => setQuantity(line.key, line.quantity + 1)}
                 disabled={line.quantity >= 50}
                 aria-label={`הוספת כמות של ${line.dishName}`}
-                className="text-bone hover:bg-bone/10 flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-35"
+                className="text-bone hover:bg-bone/10 flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-35"
               >
                 <PlusIcon className="h-3.5 w-3.5" />
               </button>
@@ -151,7 +151,7 @@ export function CartLineRow({
             <div className="text-end">
               <Price
                 amount={lineTotal(line)}
-                className={cn("text-bone", compact ? "text-base" : "text-lg")}
+                className={cn("text-bone", compact ? "text-lg" : "text-xl")}
               />
               {line.quantity > 1 ? (
                 <p className="text-ash text-[0.72rem]">

@@ -5,7 +5,6 @@ import { motion, useReducedMotion } from "motion/react";
 
 import { DishImage } from "@/components/menu/dish-image";
 import { useMenu } from "@/components/menu/menu-provider";
-import { BrushStroke } from "@/components/ui/brush";
 import { PlusIcon } from "@/components/ui/icons";
 import { Price } from "@/components/ui/price";
 import { dishFromPrice, hasPriceRange, mealsForDish } from "@/lib/pricing";
@@ -46,7 +45,7 @@ export function DishCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.6, delay: (index % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      className="group border-bone/10 bg-ink/80 hover:border-brand/50 relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border shadow-[0_30px_60px_-35px_rgba(0,0,0,0.95)] transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_40px_70px_-30px_rgba(245,30,50,0.35)] motion-reduce:hover:translate-y-0"
+      className="card-surface group hover:border-brand/45 relative flex flex-col overflow-hidden transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-1.5 hover:shadow-[inset_0_1px_0_rgba(248,242,231,0.1),0_44px_80px_-36px_rgba(245,30,50,0.4)] motion-reduce:hover:translate-y-0"
     >
       <button
         type="button"
@@ -58,6 +57,7 @@ export function DishCard({
         <div className="absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07] motion-reduce:transform-none">
           <DishImage
             src={dish.imageUrl}
+            label={dish.name}
             alt={dish.description ? `${dish.name}. ${dish.description}` : dish.name}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             priority={priority}
@@ -70,11 +70,11 @@ export function DishCard({
         />
         <div
           aria-hidden="true"
-          className="from-ink via-ink/25 absolute inset-0 bg-gradient-to-t to-transparent"
+          className="absolute inset-0 bg-gradient-to-t from-[#12100e] via-transparent to-black/10"
         />
 
         {soldOut ? (
-          <span className="bg-coal/90 text-bone border-bone/20 absolute top-3 end-3 rounded-sm border px-2.5 py-1 text-[0.75rem] font-black">
+          <span className="glass-bar text-bone absolute top-3 end-3 rounded-full px-3 py-1.5 text-[0.78rem] font-black">
             אזל כרגע
           </span>
         ) : null}
@@ -84,7 +84,7 @@ export function DishCard({
             {dish.badges.map((badge) => (
               <span
                 key={badge}
-                className="bg-brand text-bone -rotate-2 rounded-sm px-2.5 py-1 text-[0.7rem] font-black shadow-[0_6px_18px_-6px_rgba(245,30,50,0.9)]"
+                className="text-bone rounded-full bg-[linear-gradient(135deg,#ff2a3d,#a80e1e)] px-3 py-1.5 text-[0.72rem] font-black shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]"
               >
                 {BADGE_LABELS[badge]}
               </span>
@@ -92,18 +92,17 @@ export function DishCard({
           </div>
         ) : null}
 
-        <span className="absolute end-3 bottom-3 px-3 py-1">
-          <BrushStroke className="text-brand absolute inset-0 h-full w-full" />
+        <span className="price-pill absolute end-3 bottom-3">
           <Price
             amount={fromPrice}
             prefix={ranged ? "החל מ-" : undefined}
-            className="text-bone relative text-xl [&_.text-ash]:text-bone/85"
+            className="text-bone text-xl [&_.text-ash]:text-gold"
           />
         </span>
       </button>
 
-      <div className="flex flex-1 flex-col gap-2.5 p-4 pt-3 sm:p-5 sm:pt-3">
-        <h3 className="text-bone text-[1.45rem] leading-tight sm:text-[1.7rem]">
+      <div className="flex flex-1 flex-col gap-2.5 p-5 pt-4">
+        <h3 className="text-bone text-[1.55rem] leading-tight sm:text-[1.75rem]">
           {href ? (
             <Link href={href} className="hover:text-brand">
               {dish.name}
@@ -120,29 +119,38 @@ export function DishCard({
         ) : null}
 
         {dish.variants.length > 1 || hasMeal ? (
-          <p className="text-smoke-gold text-[0.8rem] font-semibold">
-            {[
-              dish.variants.length > 1
-                ? dish.variants.map((variant) => variant.label).join(" · ")
-                : null,
-              hasMeal ? "אפשר כארוחה" : null,
-            ]
-              .filter(Boolean)
-              .join(" | ")}
-          </p>
+          <ul aria-label="אפשרויות" className="flex flex-wrap gap-1.5">
+            {dish.variants.length > 1
+              ? dish.variants.map((variant) => (
+                  <li
+                    key={variant.id}
+                    className="border-bone/12 bg-bone/[0.04] text-ash rounded-full border px-2.5 py-1 text-[0.78rem] font-bold"
+                  >
+                    {variant.label}
+                  </li>
+                ))
+              : null}
+            {hasMeal ? (
+              <li className="border-gold/35 bg-gold/10 text-gold rounded-full border px-2.5 py-1 text-[0.78rem] font-bold">
+                אפשר כארוחה
+              </li>
+            ) : null}
+          </ul>
         ) : null}
 
         {soldOut ? (
-          <p className="border-bone/15 text-ash mt-auto flex h-12 w-full items-center justify-center rounded-full border text-[0.95rem] font-bold">
+          <p className="border-bone/15 text-ash mt-auto flex h-12 w-full items-center justify-center rounded-full border border-dashed text-[0.95rem] font-bold">
             אזל זמנית — נחזור בקרוב
           </p>
         ) : (
           <button
             type="button"
             onClick={open}
-            className="bg-brand text-bone hover:bg-brand-dark mt-auto flex h-12 w-full items-center justify-center gap-2 rounded-full text-[0.98rem] font-bold shadow-[0_10px_24px_-12px_rgba(245,30,50,0.8)] transition-[background-color,transform] active:scale-[0.97]"
+            className="text-bone mt-auto flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#ff2a3d,#c40f22_60%,#960b1b)] text-base font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_16px_32px_-14px_rgba(245,30,50,0.85)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:hover:translate-y-0"
           >
-            <PlusIcon className="h-4 w-4" />
+            <span className="bg-bone/20 flex h-6 w-6 items-center justify-center rounded-full">
+              <PlusIcon className="h-3.5 w-3.5" />
+            </span>
             הוספה להזמנה
           </button>
         )}

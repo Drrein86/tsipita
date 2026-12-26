@@ -5,7 +5,6 @@ import { MenuSection } from "@/components/menu/menu-section";
 import { CategoryNav } from "@/components/seo/category-nav";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PromoStrip } from "@/components/sections/promo-strip";
-import { BrushUnderline } from "@/components/ui/brush";
 import { Smoke } from "@/components/ui/smoke";
 import { SITE_URL } from "@/lib/brand";
 import { dishFromPrice, hasPriceRange } from "@/lib/pricing";
@@ -74,23 +73,32 @@ export default async function MenuPage() {
           })),
         }}
       />
-      <div className="bg-grain surface-stone relative isolate overflow-hidden pt-28 pb-10 sm:pt-32">
+      <div className="bg-grain relative isolate overflow-hidden pt-12 pb-4 sm:pt-16">
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 -z-10 h-64 bg-[radial-gradient(70%_100%_at_50%_0%,rgba(245,30,50,0.16),transparent_70%)]"
+          className="absolute inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(70%_100%_at_50%_0%,rgba(245,30,50,0.18),transparent_70%)]"
         />
-        <Smoke className="-z-10" intensity={0.4} layers={2} />
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <p className="text-brand mb-2 text-[0.72rem] font-black tracking-[0.3em] uppercase">
-            Full Menu
-          </p>
-          <h1 className="font-rough text-bone relative inline-block text-[clamp(2.75rem,10vw,5.5rem)] leading-none">
-            התפריט המלא
-            <BrushUnderline className="text-brand absolute -bottom-3 start-0 h-4 w-full" />
+        <Smoke className="-z-10" intensity={0.35} layers={2} />
+        <div className="section-shell relative">
+          <p className="eyebrow">ציפיתה דימונה · כשר</p>
+          <h1 className="display-title mt-4 text-[clamp(3rem,11vw,5.25rem)]">
+            התפריט{" "}
+            <span className="bg-[linear-gradient(100deg,#ff4657,#f51e32_55%,#cda96e_120%)] bg-clip-text text-transparent">
+              המלא
+            </span>
           </h1>
-          <p className="text-ash text-balance-rtl mt-7 max-w-xl text-lg">
-            בוחרים מנה, בוחרים לחם, מוסיפים תוספות — והסל מתעדכן מיד.
+          <p className="section-lead mt-4 max-w-xl">
+            בוחרים מנה, בוחרים לחם, מוסיפים מה שאוהבים — והסל מתעדכן מיד.
           </p>
+          <ul aria-label="פרטי התפריט" className="mt-6 flex flex-wrap gap-2">
+            <li className="chip !min-h-10 !py-2 text-sm">
+              <span className="num text-gold font-black">{menu.dishes.length}</span> מנות
+            </li>
+            <li className="chip !min-h-10 !py-2 text-sm">
+              <span className="num text-gold font-black">{menu.categories.length}</span> קטגוריות
+            </li>
+            <li className="chip !min-h-10 !py-2 text-sm">כשר</li>
+          </ul>
         </div>
       </div>
 

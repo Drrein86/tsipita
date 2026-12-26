@@ -37,7 +37,7 @@ export function StickyCartBar() {
             type="button"
             onClick={openCart}
             aria-label={`צפייה בהזמנה, ${itemCount} פריטים`}
-            className="bg-brand text-bone flex h-14 w-full items-center justify-between rounded-full px-5 font-black shadow-[0_18px_40px_-12px_rgba(245,30,50,0.75)] transition-transform active:scale-[0.98]"
+            className="text-bone flex h-16 w-full items-center justify-between rounded-[1.4rem] border border-white/15 bg-[linear-gradient(135deg,#ff2a3d,#c40f22_60%,#960b1b)] px-5 font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_22px_48px_-16px_rgba(245,30,50,0.85)] transition-transform active:scale-[0.98]"
           >
             <span className="flex items-center gap-2">
               <span className="relative">

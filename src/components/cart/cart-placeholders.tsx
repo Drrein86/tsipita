@@ -9,7 +9,7 @@ const PANEL_HEIGHT = "min-h-[21rem]";
 export function CartSkeleton({ label }: { label: string }) {
   return (
     <div
-      className={`border-bone/10 bg-ink/50 animate-pulse rounded-[var(--radius-card)] border ${PANEL_HEIGHT}`}
+      className={`card-surface animate-pulse ${PANEL_HEIGHT}`}
       aria-busy="true"
       aria-label={label}
     />
@@ -25,11 +25,13 @@ export function EmptyCartPanel({
 }) {
   return (
     <div
-      className={`border-bone/10 bg-ink/50 flex flex-col items-center justify-center gap-5 rounded-[var(--radius-card)] border px-6 py-16 text-center ${PANEL_HEIGHT}`}
+      className={`card-surface flex flex-col items-center justify-center gap-5 px-6 py-16 text-center ${PANEL_HEIGHT}`}
     >
-      <BagIcon className="text-ash/40 h-16 w-16" />
+      <span className="border-bone/12 bg-bone/[0.04] text-gold flex h-24 w-24 items-center justify-center rounded-full border">
+        <BagIcon className="h-11 w-11" />
+      </span>
       <div>
-        <h2 className="text-bone text-2xl">{title}</h2>
+        <h2 className="font-display text-bone text-3xl">{title}</h2>
         <p className="text-ash mt-2">{body}</p>
       </div>
       <ButtonLink href="/menu" size="lg">

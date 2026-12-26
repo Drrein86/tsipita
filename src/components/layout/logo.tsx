@@ -37,17 +37,23 @@ export function Logo({
   withSlogan?: boolean;
 }) {
   return (
-    <span className={cn("flex items-center gap-2.5", className)}>
-      <EmberMark className="h-7 w-7 shrink-0 drop-shadow-[0_0_10px_rgba(245,30,50,0.45)]" />
+    <span className={cn("flex items-center gap-3", className)}>
+      <span className="border-brand/35 bg-brand/10 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border shadow-[inset_0_1px_0_rgba(248,242,231,0.12),0_10px_24px_-12px_rgba(245,30,50,0.8)]">
+        <EmberMark className="h-6 w-6 drop-shadow-[0_0_10px_rgba(245,30,50,0.55)]" />
+      </span>
       <span className="flex flex-col leading-none">
-        <span className="font-display text-bone text-2xl tracking-tight">
+        <span className="font-display text-bone text-[1.7rem] tracking-tight">
           {BRAND.name}
         </span>
         {withSlogan ? (
-          <span className="text-smoke-gold font-script mt-0.5 text-sm leading-none">
+          <span className="text-gold font-script mt-1 text-[0.95rem] leading-none">
             {BRAND.slogan}
           </span>
-        ) : null}
+        ) : (
+          <span className="text-gold mt-1 text-[0.68rem] font-bold tracking-[0.18em]">
+            דימונה · כשר
+          </span>
+        )}
       </span>
     </span>
   );

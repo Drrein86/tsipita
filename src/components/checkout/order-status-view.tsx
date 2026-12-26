@@ -79,14 +79,14 @@ export function OrderStatusView({
   const currentIndex = ORDER.indexOf(order.status);
 
   return (
-    <div className="border-bone/12 bg-ink/70 rounded-[var(--radius-card)] border p-7 sm:p-10" data-testid="order-status">
+    <div className="card-surface p-7 sm:p-10" data-testid="order-status">
       <div className="text-center">
         {placed ? (
-          <span className="bg-brand text-bone mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full shadow-[0_12px_40px_-10px_rgba(245,30,50,0.9)]">
-            <CheckIcon className="h-8 w-8" />
+          <span className="text-bone mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[linear-gradient(135deg,#ff2a3d,#a80e1e)] shadow-[0_18px_44px_-12px_rgba(245,30,50,0.9)]">
+            <CheckIcon className="h-10 w-10" />
           </span>
         ) : null}
-        <h1 className="text-bone text-[clamp(2rem,7vw,3rem)] leading-none" aria-live="polite">
+        <h1 className="display-title text-[clamp(2.2rem,7vw,3.25rem)]" aria-live="polite">
           {paymentFailed ? "התשלום לא הושלם" : HEADLINE[order.status]}
         </h1>
         <p className="text-ash mt-4">
@@ -110,7 +110,7 @@ export function OrderStatusView({
       </div>
 
       {awaitingPayment ? (
-        <div className="border-bone/12 mt-7 rounded-2xl border p-5 text-center">
+        <div className="border-gold/30 bg-gold/[0.06] mt-7 rounded-3xl border p-5 text-center">
           {paymentFailed ? (
             <>
               <p className="text-bone font-semibold">
@@ -181,7 +181,7 @@ export function OrderStatusView({
         </p>
       ) : null}
 
-      <div className="border-bone/10 mt-8 rounded-2xl border p-5">
+      <div className="border-bone/10 bg-bone/[0.025] mt-8 rounded-3xl border p-5">
         <ul className="divide-bone/10 divide-y">
           {order.lines.map((line) => (
             <li key={line.key} className="flex gap-3 py-2.5">

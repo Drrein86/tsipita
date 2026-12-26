@@ -28,7 +28,7 @@ export function CartSummary({
   const totals = computeTotals(lines, { promotion: live, deliveryFee });
 
   return (
-    <dl className={cn("space-y-1.5", compact ? "text-[0.9rem]" : "text-base")}>
+    <dl className={cn("space-y-2.5", compact ? "text-[0.95rem]" : "text-base")}>
       <div className="flex items-baseline justify-between">
         <dt className="text-ash">סכום ביניים</dt>
         <dd>
@@ -59,12 +59,13 @@ export function CartSummary({
           בהזמנת משלוח, דמי המשלוח נקבעים לפי העיר בשלב הבא.
         </p>
       ) : null}
-      <div className="border-bone/10 flex items-baseline justify-between border-t pt-2">
-        <dt className="text-bone font-bold">סה״כ</dt>
+      <div aria-hidden="true" className="rule-ember !mt-4" />
+      <div className="flex items-baseline justify-between pt-1">
+        <dt className="font-display text-bone text-xl">סה״כ לתשלום</dt>
         <dd>
           <Price
             amount={totals.total}
-            className={cn("text-bone", compact ? "text-2xl" : "text-3xl")}
+            className={cn("text-bone", compact ? "text-[1.7rem]" : "text-[2rem]")}
           />
         </dd>
       </div>

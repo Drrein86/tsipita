@@ -6,13 +6,13 @@ export function PromoStrip({ promotions }: { promotions: Promotion[] }) {
   return (
     <section
       aria-label="מבצעים"
-      className="border-brand/25 bg-brand/10 border-y"
+      className="border-y border-brand/30 bg-[linear-gradient(90deg,rgba(150,11,27,0.55),rgba(245,30,50,0.22)_50%,rgba(150,11,27,0.55))]"
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-6 lg:px-8">
+      <div className="section-shell flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-6">
         {promotions.map((promotion) => (
-          <div key={promotion.id} className="flex items-baseline gap-2">
-            <span className="bg-brand text-bone num rounded-full px-2.5 py-1 text-[0.8rem] font-black">
-              {promotion.percentOff}%
+          <div key={promotion.id} className="flex flex-wrap items-center gap-2.5">
+            <span className="bg-bone text-brand-dark num rounded-full px-3 py-1 text-[0.85rem] font-black">
+              {promotion.percentOff}% הנחה
             </span>
             <span className="text-bone font-bold">{promotion.title}</span>
             {promotion.description ? (

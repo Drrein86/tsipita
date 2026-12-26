@@ -14,20 +14,22 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    "relative isolate overflow-hidden bg-brand text-bone shadow-[0_10px_30px_-10px_rgba(245,30,50,0.65)] " +
-    "hover:bg-brand-dark hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-12px_rgba(245,30,50,0.8)] " +
+    "relative isolate overflow-hidden text-bone " +
+    "bg-[linear-gradient(135deg,#ff2a3d_0%,#d8112a_52%,#960b1b_100%)] " +
+    "shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_16px_36px_-14px_rgba(245,30,50,0.8)] " +
+    "hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_22px_44px_-14px_rgba(245,30,50,0.9)] " +
     // Light sweep across the button on hover, like flame catching the edge
     "before:absolute before:inset-0 before:-z-10 before:-translate-x-full before:bg-[linear-gradient(110deg,transparent_30%,rgba(255,236,220,0.22)_50%,transparent_70%)] " +
     "before:transition-transform before:duration-700 hover:before:translate-x-full motion-reduce:before:hidden motion-reduce:hover:translate-y-0",
   outline:
-    "border border-bone/25 text-bone hover:border-brand hover:bg-brand/10 hover:text-bone",
+    "border border-bone/20 bg-bone/[0.04] text-bone backdrop-blur hover:border-gold/60 hover:bg-bone/[0.08]",
   ghost: "text-ash hover:text-bone hover:bg-bone/5",
-  gold: "border border-smoke-gold/50 text-smoke-gold hover:bg-smoke-gold/10",
+  gold: "border border-gold/50 text-gold hover:bg-gold/10",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-sm",
-  md: "h-11 px-6 text-[0.95rem]",
+  sm: "h-11 px-5 text-[0.95rem]",
+  md: "h-12 px-6 text-base",
   lg: "h-14 px-8 text-base sm:text-lg",
 };
 

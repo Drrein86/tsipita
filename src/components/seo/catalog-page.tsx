@@ -3,7 +3,6 @@ import Link from "next/link";
 import { DishImage } from "@/components/menu/dish-image";
 import { JsonLd } from "@/components/seo/json-ld";
 import { OrderDishButton } from "@/components/seo/order-dish-button";
-import { BrushUnderline } from "@/components/ui/brush";
 import { ButtonLink } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { BRAND, SITE_URL } from "@/lib/brand";
@@ -81,8 +80,8 @@ function ContactBlock({ settings }: { settings: SiteSettings }) {
   if (!address && !settings.phone) return null;
 
   return (
-    <section className="border-bone/10 mt-12 border-t pt-8">
-      <h2 className="font-rough text-bone text-3xl">איפה מוצאים אותנו</h2>
+    <section className="card-surface mt-12 p-6 sm:p-8">
+      <h2 className="display-title text-3xl sm:text-4xl">איפה מוצאים אותנו</h2>
       {address ? <p className="text-ash mt-3 text-lg">{address}</p> : null}
       {settings.phone ? (
         <p className="mt-2">
@@ -132,7 +131,7 @@ function DishFacts({ dish, menu }: { dish: Dish; menu: MenuData }) {
   return (
     <div className="mt-8 space-y-8">
       <section>
-        <h2 className="font-rough text-bone text-3xl">מחיר</h2>
+        <h2 className="display-title text-3xl sm:text-4xl">מחיר</h2>
         <p className="text-ash mt-3">
           {ranged ? "המחיר משתנה לפי הבחירה." : "מחיר המנה כפי שהוא שמור בתפריט."}
         </p>
@@ -148,7 +147,7 @@ function DishFacts({ dish, menu }: { dish: Dish; menu: MenuData }) {
 
       {groups.length > 0 ? (
         <section>
-          <h2 className="font-rough text-bone text-3xl">אפשר להתאים</h2>
+          <h2 className="display-title text-3xl sm:text-4xl">אפשר להתאים</h2>
           <div className="mt-4 space-y-5">
             {groups.map((group) => (
               <div key={group.id}>
@@ -160,7 +159,7 @@ function DishFacts({ dish, menu }: { dish: Dish; menu: MenuData }) {
                   {group.options.map((option) => (
                     <li
                       key={option.id}
-                      className="border-bone/15 rounded-full border px-3 py-1 text-sm"
+                      className="border-bone/15 bg-bone/[0.04] rounded-full border px-3.5 py-1.5 text-sm font-semibold"
                     >
                       {option.label}
                       {option.price > 0 ? (
@@ -180,7 +179,7 @@ function DishFacts({ dish, menu }: { dish: Dish; menu: MenuData }) {
 
       {meals.length > 0 ? (
         <section>
-          <h2 className="font-rough text-bone text-3xl">ארוחה</h2>
+          <h2 className="display-title text-3xl sm:text-4xl">ארוחה</h2>
           <ul className="mt-3 space-y-2">
             {meals.map((meal) => (
               <li key={meal.id} className="text-ash">
@@ -247,7 +246,7 @@ function CategoryView({
   ];
 
   return (
-    <article className="bg-coal mx-auto max-w-7xl px-5 pt-28 pb-20 sm:px-6 sm:pt-32 lg:px-8">
+    <article className="section-shell pt-12 pb-20 sm:pt-16">
       <JsonLd data={crumbs(trail)} />
       <JsonLd
         data={{
@@ -270,11 +269,11 @@ function CategoryView({
         }}
       />
       <CrumbNav items={trail} />
-      <h1 className="font-rough text-bone relative inline-block max-w-4xl text-[clamp(2.4rem,7vw,4.6rem)] leading-none">
+      <p className="eyebrow">ציפיתה דימונה · כשר</p>
+      <h1 className="display-title mt-3 max-w-4xl text-[clamp(2.6rem,8vw,4.6rem)]">
         {copy.h1}
-        <BrushUnderline className="text-brand absolute -bottom-3 start-0 h-4 w-full" />
       </h1>
-      <p className="text-bone mt-8 max-w-2xl text-lg leading-relaxed">{copy.intro}</p>
+      <p className="text-bone mt-6 max-w-2xl text-lg leading-relaxed">{copy.intro}</p>
       <p className="text-ash mt-4 max-w-2xl leading-relaxed">{copy.detail}</p>
 
       <div className="mt-8 flex flex-wrap gap-3">
@@ -287,7 +286,7 @@ function CategoryView({
       </div>
 
       <section className="mt-12">
-        <h2 className="font-rough text-bone text-3xl">מה יש בקטגוריה</h2>
+        <h2 className="display-title text-3xl sm:text-4xl">מה יש בקטגוריה</h2>
         <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {dishes.map((dish) => {
             const href = dishPath(dish);
@@ -295,7 +294,7 @@ function CategoryView({
             return (
               <li
                 key={dish.id}
-                className="border-bone/10 bg-ink/80 flex flex-col overflow-hidden rounded-[var(--radius-card)] border"
+                className="card-surface flex flex-col overflow-hidden"
               >
                 <div className="relative aspect-[4/3]">
                   <DishImage
@@ -349,7 +348,7 @@ function CategoryView({
       </section>
 
       <section className="mt-12">
-        <h2 className="font-rough text-bone text-3xl">שאלות קצרות</h2>
+        <h2 className="display-title text-3xl sm:text-4xl">שאלות קצרות</h2>
         <dl className="mt-4 space-y-4">
           {faqs.map((faq) => (
             <div key={faq.q}>
@@ -408,7 +407,7 @@ function DishView({
     .slice(0, 4);
 
   return (
-    <article className="bg-coal mx-auto max-w-7xl px-5 pt-28 pb-20 sm:px-6 sm:pt-32 lg:px-8">
+    <article className="section-shell pt-12 pb-20 sm:pt-16">
       <JsonLd data={crumbs(trail)} />
       <JsonLd data={{ "@context": "https://schema.org", ...menuItem(dish, `/menu/${match.slug}`) }} />
       <CrumbNav items={trail} />
@@ -423,7 +422,7 @@ function DishView({
         </div>
         <div>
           <p className="text-brand text-sm font-black tracking-[0.25em] uppercase">{BRAND.name}</p>
-          <h1 className="font-rough text-bone mt-2 text-[clamp(2.8rem,8vw,5rem)] leading-none">
+          <h1 className="display-title mt-2 text-[clamp(2.8rem,8vw,5rem)]">
             {dish.name}
           </h1>
           <p className="text-bone mt-5 text-lg leading-relaxed">{copy.intro}</p>
@@ -457,7 +456,7 @@ function DishView({
 
       {similar.length > 0 ? (
         <section className="mt-12">
-          <h2 className="font-rough text-bone text-3xl">מנות קרובות</h2>
+          <h2 className="display-title text-3xl sm:text-4xl">מנות קרובות</h2>
           <ul className="mt-4 flex flex-wrap gap-3">
             {similar.map((item) => {
               const href = dishPath(item);

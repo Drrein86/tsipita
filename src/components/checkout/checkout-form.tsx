@@ -14,6 +14,13 @@ import {
 import { CartSummary } from "@/components/cart/cart-summary";
 import { usePricedCart } from "@/components/cart/use-priced-cart";
 import { Button } from "@/components/ui/button";
+import {
+  CardIcon,
+  CashIcon,
+  CheckIcon,
+  DeliveryIcon,
+  PinIcon,
+} from "@/components/ui/icons";
 import { Price } from "@/components/ui/price";
 import {
   activePromotion,
@@ -229,9 +236,9 @@ export function CheckoutForm({
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
       <div>
-        <ol className="mb-6 flex items-center gap-3 text-sm font-bold" aria-label="שלבי ההזמנה">
+        <ol className="glass-bar mb-6 flex items-center gap-3 rounded-full p-2 ps-4 text-sm font-bold" aria-label="שלבי ההזמנה">
           <StepPill index={1} label="פרטים" active={step === "details"} done={step === "review"} />
-          <span aria-hidden="true" className="bg-bone/15 h-px w-8" />
+          <span aria-hidden="true" className="bg-bone/15 h-px flex-1" />
           <StepPill index={2} label="אישור ושליחה" active={step === "review"} done={false} />
         </ol>
 
@@ -239,12 +246,12 @@ export function CheckoutForm({
           <p
             role="alert"
             data-testid="ordering-closed"
-            className="border-brand/40 bg-brand/10 text-bone mb-6 rounded-2xl border px-5 py-4 font-semibold"
+            className="border-brand/45 text-bone mb-6 rounded-3xl border bg-[linear-gradient(135deg,rgba(245,30,50,0.16),rgba(205,169,110,0.06))] px-5 py-4 font-semibold"
           >
             {ordering.message}
           </p>
         ) : noPayment ? (
-          <p role="alert" className="border-brand/40 bg-brand/10 text-bone mb-6 rounded-2xl border px-5 py-4 font-semibold">
+          <p role="alert" className="border-brand/45 text-bone mb-6 rounded-3xl border bg-[linear-gradient(135deg,rgba(245,30,50,0.16),rgba(205,169,110,0.06))] px-5 py-4 font-semibold">
             לא ניתן להזמין כרגע באתר. אפשר להתקשר אלינו.
           </p>
         ) : null}
@@ -262,9 +269,9 @@ export function CheckoutForm({
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-6"
             >
-              <fieldset className="border-bone/12 bg-ink/60 rounded-[var(--radius-card)] border p-5 sm:p-6">
-                <legend className="text-bone px-2 text-xl">הפרטים שלך</legend>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <fieldset className="card-surface p-5 sm:p-6">
+                <legend className="font-display text-bone float-start mb-1 w-full text-[1.6rem] leading-tight">הפרטים שלך</legend>
+                <div className="clear-both mt-4 grid gap-4 sm:grid-cols-2">
                   <Field
                     id="customerName"
                     label="שם מלא"
@@ -302,12 +309,13 @@ export function CheckoutForm({
                 </div>
               </fieldset>
 
-              <fieldset className="border-bone/12 bg-ink/60 rounded-[var(--radius-card)] border p-5 sm:p-6">
-                <legend className="text-bone px-2 text-xl">איך לקבל</legend>
-                <div role="radiogroup" aria-label="אופן קבלת ההזמנה" className="mt-4 grid gap-3 sm:grid-cols-2">
+              <fieldset className="card-surface p-5 sm:p-6">
+                <legend className="font-display text-bone float-start mb-1 w-full text-[1.6rem] leading-tight">איך לקבל</legend>
+                <div role="radiogroup" aria-label="אופן קבלת ההזמנה" className="clear-both mt-4 grid gap-3 sm:grid-cols-2">
                   {canPickup ? (
                     <OrderTypeOption
                       active={!delivering}
+                      icon={<PinIcon className="h-6 w-6" />}
                       title="איסוף עצמי"
                       description={
                         settings.street && settings.city
@@ -320,6 +328,7 @@ export function CheckoutForm({
                   {canDeliver ? (
                     <OrderTypeOption
                       active={delivering}
+                      icon={<DeliveryIcon className="h-6 w-6" />}
                       title="משלוח"
                       description={settings.deliveryNote ?? "לערים שבהן אנחנו מבצעים משלוחים."}
                       onSelect={() => setOrderType("delivery")}
@@ -335,7 +344,7 @@ export function CheckoutForm({
                 {delivering ? (
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <label htmlFor="address-city" className="text-bone mb-2 block text-sm font-bold">
+                      <label htmlFor="address-city" className="text-bone mb-2 block text-[0.95rem] font-bold">
                         עיר <span className="text-brand">*</span>
                       </label>
                       <select
@@ -344,10 +353,8 @@ export function CheckoutForm({
                         onChange={(event) => setField("city", event.target.value)}
                         aria-invalid={fieldErrors["address.city"] ? true : undefined}
                         aria-describedby={fieldErrors["address.city"] ? "address-city-error" : "address-city-hint"}
-                        className={cn(
-                          "bg-coal/60 text-bone focus:border-brand h-12 w-full rounded-xl border px-4 outline-none transition-colors",
-                          fieldErrors["address.city"] ? "border-brand" : "border-bone/12",
-                        )}
+                        aria-required="true"
+                        className="field-input"
                       >
                         <option value="">בחירת עיר</option>
                         {zones.map((item) => (
@@ -419,7 +426,7 @@ export function CheckoutForm({
                 ) : null}
 
                 <div className="mt-5">
-                  <label htmlFor="note" className="text-bone mb-2 block text-sm font-bold">
+                  <label htmlFor="note" className="text-bone mb-2 block text-[0.95rem] font-bold">
                     הערות להזמנה
                   </label>
                   <textarea
@@ -428,7 +435,7 @@ export function CheckoutForm({
                     onChange={(event) => setNote(event.target.value.slice(0, 300))}
                     rows={3}
                     placeholder="לדוגמה: להתקשר כשמגיעים"
-                    className="border-bone/12 bg-coal/60 text-bone placeholder:text-ash/60 focus:border-brand w-full resize-none rounded-xl border px-4 py-3 outline-none transition-colors"
+                    className="field-input resize-none"
                   />
                 </div>
               </fieldset>
@@ -457,22 +464,22 @@ export function CheckoutForm({
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="border-bone/12 bg-ink/60 space-y-6 rounded-[var(--radius-card)] border p-5 sm:p-6"
+              className="card-surface space-y-6 p-5 sm:p-6"
             >
               <div className="flex items-center justify-between gap-3">
-                <h2 id="review-heading" className="text-bone text-2xl">
+                <h2 id="review-heading" className="font-display text-bone text-3xl leading-tight">
                   בדיקה אחרונה לפני שליחה
                 </h2>
                 <button
                   type="button"
                   onClick={() => setStep("details")}
-                  className="text-ash hover:text-bone text-sm font-bold underline underline-offset-4"
+                  className="chip !min-h-11 shrink-0"
                 >
                   עריכת הפרטים
                 </button>
               </div>
 
-              <dl className="grid gap-4 sm:grid-cols-2">
+              <dl className="grid gap-3 sm:grid-cols-2">
                 <ReviewItem label="שם">{customerName}</ReviewItem>
                 <ReviewItem label="טלפון">
                   <span dir="ltr">{phone}</span>
@@ -519,8 +526,9 @@ export function CheckoutForm({
         </AnimatePresence>
       </div>
 
-      <aside className="border-bone/12 bg-ink/70 rounded-[var(--radius-card)] border p-6 lg:sticky lg:top-24">
-        <h2 className="text-bone mb-4 text-2xl leading-none">ההזמנה</h2>
+      <aside className="card-surface p-6 lg:sticky lg:top-24">
+        <p className="eyebrow">סיכום</p>
+        <h2 className="display-title mt-2 mb-4 text-3xl">ההזמנה</h2>
 
         {step === "details" ? (
           <ul className="divide-bone/10 mb-5 max-h-72 divide-y overflow-y-auto">
@@ -565,7 +573,7 @@ export function CheckoutForm({
         {notice ? (
           <p
             role="status"
-            className="border-smoke-gold/50 bg-smoke-gold/10 text-bone mt-4 rounded-xl border px-4 py-3 text-[0.9rem] font-semibold"
+            className="border-gold/50 bg-gold/10 text-bone mt-4 rounded-2xl border px-4 py-3 text-[0.9rem] font-semibold"
           >
             {notice}
           </p>
@@ -575,7 +583,7 @@ export function CheckoutForm({
           <p
             role="alert"
             data-testid="checkout-error"
-            className="border-brand/50 bg-brand/10 text-bone mt-4 rounded-xl border px-4 py-3 text-[0.9rem] font-semibold"
+            className="border-brand/50 bg-brand/10 text-bone mt-4 rounded-2xl border px-4 py-3 text-[0.9rem] font-semibold"
           >
             {error}
           </p>
@@ -656,11 +664,15 @@ function StepPill({
     >
       <span
         className={cn(
-          "num flex h-7 w-7 items-center justify-center rounded-full border text-xs",
-          active ? "bg-brand border-brand" : done ? "border-brand text-brand" : "border-bone/20",
+          "num flex h-9 w-9 items-center justify-center rounded-full border text-sm font-black",
+          active
+            ? "bg-brand border-brand text-bone shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]"
+            : done
+              ? "border-brand bg-brand/15 text-brand"
+              : "border-bone/20 text-ash",
         )}
       >
-        {index}
+        {done ? <CheckIcon className="h-4 w-4" /> : index}
       </span>
       {label}
     </li>
@@ -669,9 +681,9 @@ function StepPill({
 
 function ReviewItem({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <dt className="text-ash text-[0.8rem]">{label}</dt>
-      <dd className="text-bone font-semibold">{children}</dd>
+    <div className="border-bone/[0.08] bg-bone/[0.03] rounded-2xl border p-4">
+      <dt className="text-gold text-[0.8rem] font-bold">{label}</dt>
+      <dd className="text-bone mt-1 font-bold">{children}</dd>
     </div>
   );
 }
@@ -692,10 +704,10 @@ function PaymentChoice({
   error?: string;
 }) {
   return (
-    <fieldset className="border-bone/12 bg-ink/60 rounded-[var(--radius-card)] border p-5 sm:p-6">
-      <legend className="text-bone px-2 text-xl">תשלום</legend>
+    <fieldset className="card-surface p-5 sm:p-6">
+      <legend className="font-display text-bone float-start mb-1 w-full text-[1.6rem] leading-tight">תשלום</legend>
       {methods.length === 0 ? (
-        <p className="text-ash mt-4">אין כרגע אמצעי תשלום זמין באתר.</p>
+        <p className="text-ash clear-both mt-4">אין כרגע אמצעי תשלום זמין באתר.</p>
       ) : (
         <div
           role="radiogroup"
@@ -703,11 +715,12 @@ function PaymentChoice({
           tabIndex={-1}
           aria-label="אמצעי תשלום"
           aria-describedby={error ? "paymentMethod-error" : undefined}
-          className="mt-4 grid gap-3 sm:grid-cols-2"
+          className="clear-both mt-4 grid gap-3 sm:grid-cols-2"
         >
           {methods.includes("cash") ? (
             <OrderTypeOption
               active={value === "cash"}
+              icon={<CashIcon className="h-6 w-6" />}
               title="תשלום בעת הקבלה"
               description={delivering ? "משלמים לשליח כשההזמנה מגיעה." : "משלמים במסעדה בעת האיסוף."}
               onSelect={() => onChange("cash")}
@@ -716,6 +729,7 @@ function PaymentChoice({
           {methods.includes("online") ? (
             <OrderTypeOption
               active={value === "online"}
+              icon={<CardIcon className="h-6 w-6" />}
               title="אשראי עכשיו"
               description="תשלום בעמוד מאובטח של ספק הסליקה. איננו שומרים פרטי כרטיס."
               onSelect={() => onChange("online")}
@@ -757,7 +771,7 @@ function Field({
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="text-bone mb-2 block text-sm font-bold">
+      <label htmlFor={id} className="text-bone mb-2 block text-[0.95rem] font-bold">
         {label}
         {required ? <span className="text-brand"> *</span> : null}
       </label>
@@ -769,10 +783,7 @@ function Field({
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={cn(
-          "bg-coal/60 text-bone placeholder:text-ash/60 focus:border-brand h-12 w-full rounded-xl border px-4 text-base outline-none transition-colors",
-          error ? "border-brand" : "border-bone/12",
-        )}
+        className="field-input"
         {...rest}
       />
       {error ? (
@@ -788,11 +799,13 @@ function OrderTypeOption({
   active,
   title,
   description,
+  icon,
   onSelect,
 }: {
   active: boolean;
   title: string;
   description: string;
+  icon?: React.ReactNode;
   onSelect: () => void;
 }) {
   return (
@@ -802,12 +815,33 @@ function OrderTypeOption({
       aria-checked={active}
       onClick={onSelect}
       className={cn(
-        "rounded-xl border p-4 text-start transition-colors",
-        active ? "border-brand bg-brand/12" : "border-bone/12 hover:border-bone/30",
+        "relative min-h-28 rounded-3xl border p-5 text-start transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.99]",
+        active
+          ? "border-brand/80 bg-[linear-gradient(145deg,rgba(245,30,50,0.18),rgba(205,169,110,0.07))] shadow-[inset_0_1px_0_rgba(248,242,231,0.1),0_18px_36px_-22px_rgba(245,30,50,0.7)]"
+          : "border-bone/12 bg-bone/[0.025] hover:border-bone/30",
       )}
     >
-      <span className="text-bone block font-bold">{title}</span>
-      <span className="text-ash mt-1 block text-[0.85rem] leading-snug">{description}</span>
+      {active ? (
+        <span className="bg-brand text-bone absolute top-3 end-3 flex h-7 w-7 items-center justify-center rounded-full shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]">
+          <CheckIcon className="h-4 w-4" />
+        </span>
+      ) : null}
+      {icon ? (
+        <span
+          className={cn(
+            "mb-3 flex h-12 w-12 items-center justify-center rounded-2xl",
+            active ? "bg-brand text-bone" : "bg-bone/[0.06] text-gold",
+          )}
+        >
+          {icon}
+        </span>
+      ) : null}
+      <span className="font-display text-bone block text-[1.35rem] leading-tight">
+        {title}
+      </span>
+      <span className="text-ash mt-1.5 block text-[0.9rem] leading-snug">
+        {description}
+      </span>
     </button>
   );
 }

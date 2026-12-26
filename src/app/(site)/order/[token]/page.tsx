@@ -43,7 +43,7 @@ export default async function OrderStatusPage({ params, searchParams }: PageProp
   const settings = await getSettings();
 
   return (
-    <div className="bg-grain relative min-h-[70svh] pt-28 pb-20 sm:pt-32">
+    <div className="bg-grain relative min-h-[70svh] pt-12 pb-20 sm:pt-16">
       <div className="relative mx-auto max-w-2xl px-5 sm:px-6">
         <OrderStatusView
           token={token}

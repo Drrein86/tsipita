@@ -5,7 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
 import { DishCard } from "@/components/menu/dish-card";
-import { BrushUnderline, SectionMark } from "@/components/ui/brush";
+import { SectionMark } from "@/components/ui/brush";
+import { SearchIcon } from "@/components/ui/icons";
 import { EmberLight, Smoke } from "@/components/ui/smoke";
 import { categoryLinksFor, categoryPublicPath, storeCategoryPath } from "@/lib/seo-routes";
 import type { Dish, MenuData } from "@/lib/types";
@@ -76,8 +77,8 @@ export function MenuSection({
       aria-labelledby={showHeading ? `${id}-heading` : undefined}
       aria-label={showHeading ? undefined : heading}
       className={cn(
-        "bg-grain relative isolate scroll-mt-24 overflow-hidden pb-20 sm:pb-28",
-        hasHeaderBlock ? "pt-20 sm:pt-28" : "pt-12",
+        "bg-grain relative isolate scroll-mt-24 overflow-hidden pb-16 sm:pb-24",
+        hasHeaderBlock ? "pt-14 sm:pt-20" : "pt-8 sm:pt-10",
       )}
     >
       {/* Ambience sits behind the cards and stays faint, so dishes stay sharp */}
@@ -87,11 +88,11 @@ export function MenuSection({
         <div className="from-coal absolute inset-x-0 top-0 h-40 bg-gradient-to-b to-transparent" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div className="section-shell relative">
         <div
           className={cn(
             "flex flex-col gap-5",
-            hasHeaderBlock && "mb-10 sm:mb-14",
+            hasHeaderBlock && "mb-8 sm:mb-12",
           )}
         >
           {showHeading ? (
@@ -101,18 +102,12 @@ export function MenuSection({
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              <SectionMark label="Menu" />
-              <h2
-                id={`${id}-heading`}
-                className="font-rough text-bone relative inline-block text-[clamp(2.75rem,9vw,5.5rem)] leading-[0.95]"
-              >
+              <SectionMark label="ציפיתה · דימונה" />
+              <h2 id={`${id}-heading`} className="section-title">
                 {heading}
-                <BrushUnderline className="text-brand absolute -bottom-3 start-0 h-4 w-[110%]" />
               </h2>
               {subheading ? (
-                <p className="text-ash text-balance-rtl mt-6 max-w-xl text-lg">
-                  {subheading}
-                </p>
+                <p className="section-lead mt-4 max-w-xl">{subheading}</p>
               ) : null}
             </motion.div>
           ) : null}
@@ -124,7 +119,7 @@ export function MenuSection({
                   <li key={route.slug} className="shrink-0">
                     <Link
                       href={categoryPublicPath(route.slug)}
-                      className="border-bone/15 text-bone hover:border-brand hover:bg-brand inline-flex min-h-11 items-center rounded-full border px-5 py-2.5 text-[0.95rem] font-bold transition-colors"
+                      className="chip"
                     >
                       {route.label}
                     </Link>
@@ -135,20 +130,23 @@ export function MenuSection({
           ) : null}
 
           {searchable ? (
-            <div className="border-bone/10 bg-coal/85 sticky top-16 z-30 -mx-2 flex flex-col gap-3 rounded-3xl border p-3 backdrop-blur-xl sm:top-[4.5rem] sm:p-4" role="search">
+            <div className="glass-bar sticky top-[4.75rem] z-30 -mx-2 flex flex-col gap-3 rounded-[1.75rem] p-3 sm:top-[5.25rem] sm:p-4" role="search">
               <label htmlFor={`${id}-search`} className="sr-only">
                 חיפוש בתפריט
               </label>
-              <input
-                id={`${id}-search`}
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="חיפוש מנה, למשל: שניצל, בגט, צ'יפס"
-                autoComplete="off"
-                enterKeyHint="search"
-                className="border-bone/15 bg-ink/80 text-bone placeholder:text-ash/70 focus-visible:border-brand h-13 w-full max-w-xl rounded-full border px-6 text-base outline-none"
-              />
+              <div className="relative max-w-xl">
+                <SearchIcon className="text-gold pointer-events-none absolute top-1/2 start-5 h-5 w-5 -translate-y-1/2" />
+                <input
+                  id={`${id}-search`}
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="חיפוש מנה, למשל: שניצל, בגט, צ'יפס"
+                  autoComplete="off"
+                  enterKeyHint="search"
+                  className="field-input !rounded-full ps-13"
+                />
+              </div>
               <div
                 role="group"
                 aria-label="סינון לפי קטגוריה"
@@ -162,20 +160,21 @@ export function MenuSection({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setFilterCategory(category.id)}
-                      className={cn(
-                        "min-h-11 shrink-0 rounded-full border px-5 py-2.5 text-[0.95rem] font-bold transition-colors",
-                        active
-                          ? "border-brand bg-brand text-bone"
-                          : "border-bone/15 text-ash hover:border-bone/35 hover:text-bone",
-                      )}
+                      className={cn("chip shrink-0", active && "chip-active")}
                     >
                       {category.name}
                     </button>
                   );
                 })}
               </div>
-              <p className="sr-only" aria-live="polite">
-                {needle || filterCategory ? `נמצאו ${resultCount} מנות` : ""}
+              <p aria-live="polite" className="text-ash px-2 text-[0.85rem] font-semibold">
+                {needle || filterCategory ? (
+                  <>
+                    נמצאו <span className="num text-bone font-black">{resultCount}</span> מנות
+                  </>
+                ) : (
+                  "בוחרים קטגוריה או מחפשים מנה"
+                )}
               </p>
             </div>
           ) : null}
@@ -205,7 +204,7 @@ export function MenuSection({
                     {active ? (
                       <motion.span
                         layoutId={`${id}-tab`}
-                        className="bg-brand absolute inset-0 -z-10 rounded-full"
+                        className="absolute inset-0 -z-10 rounded-full bg-[linear-gradient(135deg,#ff2a3d,#c40f22_60%,#960b1b)]"
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                       />
                     ) : null}
@@ -218,15 +217,16 @@ export function MenuSection({
         </div>
 
         {searchable && resultCount === 0 ? (
-          <div className="border-bone/12 rounded-[var(--radius-card)] border p-8 text-center">
-            <p className="text-bone text-lg font-bold">לא מצאנו מנה שמתאימה לחיפוש.</p>
+          <div className="card-surface p-10 text-center">
+            <p className="font-display text-bone text-2xl">לא מצאנו מנה שמתאימה לחיפוש.</p>
+            <p className="text-ash mt-2">אפשר לנסות שם אחר, או להציג את כל התפריט.</p>
             <button
               type="button"
               onClick={() => {
                 setQuery("");
                 setFilterCategory(null);
               }}
-              className="text-brand mt-3 font-bold underline underline-offset-4"
+              className="chip chip-active mt-5"
             >
               להציג את כל התפריט
             </button>
@@ -240,7 +240,7 @@ export function MenuSection({
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={reduceMotion ? undefined : { opacity: 0, y: -12 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-16"
+            className="space-y-14 sm:space-y-20"
           >
             {visibleCategories.map((category) => {
               const dishes = dishesOf(category.id);
@@ -249,14 +249,15 @@ export function MenuSection({
               return (
                 <div key={category.id} id={`category-${category.id}`} className="scroll-mt-28">
                   {showCategoryHeadings ? (
-                    <div className="mb-7">
+                    <div className="mb-7 flex flex-wrap items-end gap-x-5 gap-y-2">
                       <CategoryHeading categoryId={category.id} name={category.name} />
                       {category.tagline ? (
-                        <p className="text-brand font-script mt-1 text-2xl">{category.tagline}</p>
+                        <p className="text-gold pb-1.5 font-semibold">{category.tagline}</p>
                       ) : null}
+                      <span aria-hidden="true" className="rule-ember mb-3 hidden min-w-16 flex-1 sm:block" />
                     </div>
                   ) : category.tagline ? (
-                    <p className="text-brand font-script mb-7 text-3xl">
+                    <p className="text-gold mb-7 text-lg font-semibold">
                       {category.tagline}
                     </p>
                   ) : null}
@@ -283,11 +284,12 @@ export function MenuSection({
 
 function CategoryHeading({ categoryId, name }: { categoryId: string; name: string }) {
   const href = storeCategoryPath(categoryId);
-  if (!href) return <h3 className="font-rough text-bone text-4xl">{name}</h3>;
+  if (!href)
+    return <h3 className="display-title text-4xl sm:text-[2.75rem]">{name}</h3>;
 
   return (
-    <h3 className="font-rough text-bone text-4xl">
-      <Link href={href} className="hover:text-brand underline-offset-8 hover:underline">
+    <h3 className="display-title text-4xl sm:text-[2.75rem]">
+      <Link href={href} className="transition-colors hover:text-brand">
         {name}
       </Link>
     </h3>

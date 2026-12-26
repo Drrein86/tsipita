@@ -121,3 +121,33 @@ export const WazeIcon = (props: IconProps) => (
     <path d="M9.5 10h.01M14.5 10h.01" strokeWidth="2.2" />
   </svg>
 );
+
+export const SearchIcon = (props: IconProps) => (
+  <svg {...defaults} {...props}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4.5 4.5" />
+  </svg>
+);
+
+export const CardIcon = (props: IconProps) => (
+  <svg {...defaults} {...props}>
+    <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+    <path d="M3 10h18M6.5 15h4" />
+  </svg>
+);
+
+export const CashIcon = (props: IconProps) => (
+  <svg {...defaults} {...props}>
+    <rect x="3" y="6" width="18" height="12" rx="2" />
+    <circle cx="12" cy="12" r="2.8" />
+    <path d="M6.2 9.2h.01M17.8 14.8h.01" strokeWidth="2.2" />
+  </svg>
+);
+
+export const DeliveryIcon = (props: IconProps) => (
+  <svg {...defaults} {...props}>
+    <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
+    <circle cx="7" cy="18" r="1.8" />
+    <circle cx="17" cy="18" r="1.8" />
+  </svg>
+);
