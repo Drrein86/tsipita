@@ -22,14 +22,14 @@ export function Hero({ dishId }: { dishId: string }) {
 
       <div className="relative z-[1] lg:contents">
         <img
-          src="/images/hero-burger.jpg"
+          src="/images/hero-burger.png"
           alt="המבורגר על האש"
           width={1024}
           height={935}
           draggable={false}
           decoding="sync"
           fetchPriority="high"
-          className="hero-drift pointer-events-none relative block h-auto w-full object-contain object-left lg:absolute lg:top-[2%] lg:left-[2%] lg:h-[96%] lg:w-auto"
+          className="hero-drift hero-burger-cutout pointer-events-none relative block h-auto w-full object-contain object-left lg:absolute lg:top-[2%] lg:left-[2%] lg:h-[96%] lg:w-auto"
         />
       </div>
 
@@ -120,9 +120,9 @@ function SprayMarks() {
 function HeroAtmosphere() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <div className="ember-breathe absolute top-[6%] left-[4%] h-[82%] w-[min(56rem,62%)] rounded-full bg-[radial-gradient(circle,rgba(255,150,60,0.34)_0%,rgba(245,30,50,0.2)_36%,transparent_70%)]" />
-      <div className="ember-wander absolute -bottom-[28%] left-[-8%] h-[78%] w-[88%] rounded-full bg-[radial-gradient(circle,rgba(168,14,30,0.55)_0%,rgba(90,8,16,0.22)_42%,transparent_70%)]" />
-      <div className="absolute -right-[10%] bottom-[8%] h-[46%] w-[42%] rounded-full bg-[radial-gradient(circle,rgba(245,30,50,0.22)_0%,transparent_68%)]" />
+      <div className="ember-breathe hero-glow absolute top-[6%] left-[4%] h-[82%] w-[min(56rem,62%)] rounded-full bg-[radial-gradient(circle,rgba(255,150,60,0.34)_0%,rgba(245,30,50,0.2)_36%,transparent_70%)]" />
+      <div className="ember-wander hero-glow absolute -bottom-[28%] left-[-8%] h-[78%] w-[88%] rounded-full bg-[radial-gradient(circle,rgba(168,14,30,0.55)_0%,rgba(90,8,16,0.22)_42%,transparent_70%)]" />
+      <div className="hero-glow absolute -right-[10%] bottom-[8%] h-[46%] w-[42%] rounded-full bg-[radial-gradient(circle,rgba(245,30,50,0.22)_0%,transparent_68%)]" />
 
       <div className="absolute inset-0 mix-blend-screen">
         <img
