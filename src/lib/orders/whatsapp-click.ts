@@ -42,6 +42,8 @@ export function buildOrderWhatsAppMessage(order: WhatsAppOrderShare): string {
 }
 
 /** `https://wa.me/<number>?text=` with encodeURIComponent so Hebrew and newlines survive. */
-export function buildOrderWhatsAppUrl(order: WhatsAppOrderShare): string {
-  return `https://wa.me/${BUSINESS_WHATSAPP_CHAT_NUMBER}?text=${encodeURIComponent(buildOrderWhatsAppMessage(order))}`;
+export function buildOrderWhatsAppUrl(order: WhatsAppOrderShare, whatsapp?: string | null): string {
+  const digits = (whatsapp ?? "").replace(/[^\d]/g, "");
+  const number = digits.startsWith("972") ? digits : digits.startsWith("0") ? `972${digits.slice(1)}` : digits || BUSINESS_WHATSAPP_CHAT_NUMBER;
+  return `https://wa.me/${number}?text=${encodeURIComponent(buildOrderWhatsAppMessage(order))}`;
 }

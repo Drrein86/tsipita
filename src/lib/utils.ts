@@ -17,7 +17,8 @@ export const HEBREW_DAYS = [
 
 /** Israeli mobile/landline, with or without separators. */
 export function isValidIsraeliPhone(value: string): boolean {
-  const digits = value.replace(/[^\d]/g, "");
+  let digits = value.replace(/[^\d]/g, "");
+  if (digits.startsWith("972")) digits = `0${digits.slice(3)}`;
   return /^0(5\d{8}|[2-4,8-9]\d{7}|7\d{8})$/.test(digits);
 }
 

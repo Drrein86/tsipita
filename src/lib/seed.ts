@@ -54,7 +54,7 @@ export const seedOptionGroups: OptionGroup[] = [
       option("hummus", "חומוס", { included: true }),
       option("tahini", "טחינה", { included: true }),
       option("amba", "עמבה", { included: true }),
-      option("chimichurri", "צמצורי", { included: true }),
+      option("chimichurri", "צ'ימיצ'ורי", { included: true }),
       option("red-cabbage", "כרוב אדום", { included: true }),
       option("white-cabbage", "כרוב לבן", { included: true }),
       option("spicy-salad", "סלט חריף", { included: true }),
@@ -84,7 +84,6 @@ export const seedOptionGroups: OptionGroup[] = [
       option("aioli", "איולי"),
       option("mint-aioli", "איולי נענע"),
       option("plum-sauce", "שזיפים"),
-      option("chimichurri-sauce", "צמצורי"),
       option("sweet-chili", "צ'ילי מתוק"),
       option("hot-chili", "צ'ילי חריף"),
       option("thousand-islands", "אלף האיים"),
@@ -324,7 +323,7 @@ export const seedDishes: Dish[] = [
     badges: [],
     sortOrder: 6,
     }),
-    categoryId: CATEGORY_SIDES,
+    categoryId: CATEGORY_MAINS,
   },
 
   simple("crispy-fries", "צ'יפס קריספי", CATEGORY_SIDES, 16, "/images/side-fries.jpg", 1),
@@ -346,7 +345,7 @@ export const seedDishes: Dish[] = [
   // Nestea price was blank in the Excel: listed in the admin, unavailable
   // to order until the owner sets a price.
   {
-    ...simple("nestea", "נסטי", CATEGORY_DRINKS, 12, "/images/drink-bottle.jpg", 9),
+    ...simple("nestea", "נסטי", CATEGORY_DRINKS, 0, "/images/drink-bottle.jpg", 9),
     isAvailable: false,
   },
 ];
@@ -407,19 +406,27 @@ export const seedData: SeedData = {
     wazeUrl: null,
     instagramUrl: null,
     tiktokUrl: null,
+    // Default hours until the owner confirms exact Friday / Motzei Shabbat
+    // times in the admin: Sun-Thu 11:00-02:00, Friday before Shabbat,
+    // Saturday from Motzei Shabbat. Shabbat itself is closed (the Friday
+    // shift ends Friday afternoon; Saturday opens in the evening).
     openingHours: [
-      { day: 0, opens: null, closes: null },
-      { day: 1, opens: null, closes: null },
-      { day: 2, opens: null, closes: null },
-      { day: 3, opens: null, closes: null },
-      { day: 4, opens: null, closes: null },
-      { day: 5, opens: null, closes: null },
-      { day: 6, opens: null, closes: null },
+      { day: 0, opens: "11:00", closes: "02:00" },
+      { day: 1, opens: "11:00", closes: "02:00" },
+      { day: 2, opens: "11:00", closes: "02:00" },
+      { day: 3, opens: "11:00", closes: "02:00" },
+      { day: 4, opens: "11:00", closes: "02:00" },
+      { day: 5, opens: "11:00", closes: "16:00" },
+      { day: 6, opens: "19:00", closes: "02:00" },
     ],
     specialHours: [],
     pickupEnabled: true,
-    deliveryEnabled: false,
-    deliveryZones: [],
+    deliveryEnabled: true,
+    // Dimona delivery is on; fee/minimum are placeholders (0) until the
+    // owner sets the real fee and minimum in the admin.
+    deliveryZones: [
+      { id: "dimona", city: "דימונה", fee: 0, minOrder: 0, isActive: true },
+    ],
     deliveryNote: null,
     minOrder: 0,
     announcement: null,

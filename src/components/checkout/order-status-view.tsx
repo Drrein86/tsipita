@@ -47,11 +47,13 @@ export function OrderStatusView({
   initial,
   paymentReturn,
   phone,
+  whatsapp,
 }: {
   token: string;
   initial: PublicOrder;
   paymentReturn: "return" | "failed" | "cancelled" | null;
   phone: string | null;
+  whatsapp?: string | null;
 }) {
   const [order, setOrder] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -241,7 +243,7 @@ export function OrderStatusView({
       {placed ? (
         <div className="mt-8 space-y-3 text-center">
           <ButtonAnchor
-            href={buildOrderWhatsAppUrl(order)}
+            href={buildOrderWhatsAppUrl(order, whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             size="lg"

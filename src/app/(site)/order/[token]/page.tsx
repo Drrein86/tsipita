@@ -50,6 +50,7 @@ export default async function OrderStatusPage({ params, searchParams }: PageProp
           initial={toPublicOrder(found.order)}
           paymentReturn={paymentParam === "return" || paymentParam === "failed" || paymentParam === "cancelled" ? paymentParam : null}
           phone={settings.phone}
+          whatsapp={settings.whatsapp}
         />
       </div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMenu } from "@/components/menu/menu-provider";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { BagIcon, CheckIcon, ClockIcon, PinIcon } from "@/components/ui/icons";
@@ -97,14 +98,13 @@ export function Hero({
             className="ember-breathe hero-glow absolute inset-[6%] rounded-full bg-[radial-gradient(circle,rgba(255,150,60,0.3)_0%,rgba(245,30,50,0.2)_42%,transparent_72%)]"
           />
           <div className="hero-float relative">
-            <img
+            <Image
               src="/images/hero-burger.png"
               alt="המבורגר על האש"
               width={1024}
               height={935}
-              draggable={false}
-              decoding="sync"
-              fetchPriority="high"
+              sizes="(max-width: 1024px) 90vw, 640px"
+              priority
               className="hero-burger-cutout pointer-events-none relative block h-auto w-full object-contain"
             />
           </div>

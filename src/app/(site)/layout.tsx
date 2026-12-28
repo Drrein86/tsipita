@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader, type NavPreview } from "@/components/layout/site-header";
 import { MenuProvider } from "@/components/menu/menu-provider";
 import { RestaurantSchema } from "@/components/seo/restaurant-schema";
+import { activePromotion } from "@/lib/pricing";
 import { getPublicMenu, getSettings } from "@/lib/store";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
@@ -26,7 +27,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter settings={settings} />
-      <CartDrawer settings={settings} promotion={menu.promotions[0] ?? null} />
+      <CartDrawer settings={settings} promotion={activePromotion(menu.promotions)} />
       <StickyCartBar />
       <RestaurantSchema settings={settings} />
     </MenuProvider>

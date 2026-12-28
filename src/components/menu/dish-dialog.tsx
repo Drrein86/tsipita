@@ -28,6 +28,7 @@ import {
 import type { CartLine, Dish, LineChoice, MenuData, OptionGroup, Selection } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useScrollLock } from "@/lib/scroll-lock";
+import { useFocusTrap } from "@/lib/focus-trap";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -147,6 +148,7 @@ function DishDialogContent({
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   useScrollLock(true);
+  useFocusTrap(panelRef);
 
   const [state, setState] = useState(() =>
     initialState(dish, menu, editing, readDraft(dish.id), initialMealId),
@@ -263,7 +265,16 @@ function DishDialogContent({
     }, 650);
   }
 
-  const summary = line ? describeLine(line) : null;
+  const summary = line
+    ? describeLine(line)
+    : {
+        with: dishGroups.flatMap((group) =>
+          group.options
+            .filter((option) => (state.picks[group.id]?.[option.id] ?? 0) > 0 && option.label !== "ללא חריף")
+            .map((option) => option.label),
+        ),
+        meal: meal ? meal.name : null,
+      };
 
   return (
     <motion.div
@@ -337,7 +348,7 @@ function DishDialogContent({
               </div>
               <span className="price-pill shrink-0">
                 <Price
-                  amount={showFrom ? dishFromPrice(dish.variants) : unitEstimate}
+                  amount={unitEstimate}
                   prefix={showFrom ? "החל מ-" : undefined}
                   className="text-bone text-2xl [&_.text-ash]:text-gold"
                 />

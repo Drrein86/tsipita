@@ -506,7 +506,8 @@ export function describeLine(
   const withItems: string[] = [];
   for (const option of line.options) {
     if (NEGATIVE_SPICE.has(option.label.trim())) continue;
-    withItems.push(describeOption(option));
+    const label = describeOption(option);
+    if (!withItems.includes(label)) withItems.push(label);
   }
   return {
     with: withItems,

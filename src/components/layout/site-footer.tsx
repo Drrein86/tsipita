@@ -74,7 +74,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
             <p className="text-ash mt-4 max-w-sm leading-relaxed">
               {BRAND.heroSubtitle} ציפיתה היא מסעדה כשרה בדימונה: המבורגר,
               בשרים על האש וכריכים בלחם טרי, עם משלוחי אוכל בדימונה —
-              ב{address || "מרכז המסחרי, מול בנק הפועלים, דימונה"}.
+              {address || "המרכז המסחרי, מול בנק הפועלים, דימונה"}.
             </p>
           </div>
 

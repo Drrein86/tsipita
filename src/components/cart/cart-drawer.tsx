@@ -11,6 +11,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { BagIcon, CloseIcon } from "@/components/ui/icons";
 import type { Promotion, SiteSettings } from "@/lib/types";
 import { useScrollLock } from "@/lib/scroll-lock";
+import { useFocusTrap } from "@/lib/focus-trap";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -27,6 +28,8 @@ export function CartDrawer({
   const router = useRouter();
   useScrollLock(isOpen);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  useFocusTrap(panelRef, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -63,6 +66,8 @@ export function CartDrawer({
           />
 
           <motion.aside
+            ref={panelRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="סל הקניות"
