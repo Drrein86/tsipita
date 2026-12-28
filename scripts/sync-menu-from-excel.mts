@@ -7,7 +7,7 @@
  *
  * Safe for existing orders: nothing is deleted. Dishes/options that are no
  * longer on the menu (generic can/bottle/large-bottle, old veggies) are
- * marked unavailable, order history keeps its own snapshots. Settings,
+ * archived (hidden), order history keeps its own snapshots. Settings,
  * hours and delivery config are untouched.
  */
 import { PrismaClient } from "@prisma/client";
@@ -46,7 +46,7 @@ async function main() {
     );
   }
   for (const id of OBSOLETE_DISHES) {
-    if (byId.has(id)) console.log(`retire dish ${id} (mark unavailable, keep history)`);
+    if (byId.has(id)) console.log(`retire dish ${id} (archive/hide, keep history)`);
   }
 
   if (!apply) {
@@ -62,7 +62,7 @@ async function main() {
       for (const meal of seedData.meals) await writeMeal(tx, meal);
       await tx.dish.updateMany({
         where: { id: { in: OBSOLETE_DISHES } },
-        data: { isAvailable: false },
+        data: { isAvailable: false, archivedAt: new Date() },
       });
     },
     { timeout: 60_000 },

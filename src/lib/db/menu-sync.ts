@@ -8,8 +8,8 @@ const OBSOLETE_DISHES = ["can", "bottle", "large-bottle"];
 
 /**
  * Syncs the live menu to the owner-approved base menu in src/lib/seed.ts
- * (Excel file, 2026-12-26). Nothing is deleted: obsolete dishes are marked
- * unavailable and order history keeps its snapshots. Settings untouched.
+ * (Excel file, 2026-12-26). Nothing is deleted: obsolete dishes are archived
+ * (hidden from the menu) and order history keeps its snapshots. Settings untouched.
  */
 export async function syncMenuFromSeed(prisma: PrismaClient): Promise<{ dishes: number; groups: number }> {
   await prisma.$transaction(
@@ -20,7 +20,7 @@ export async function syncMenuFromSeed(prisma: PrismaClient): Promise<{ dishes: 
       for (const meal of seedData.meals) await writeMeal(tx, meal);
       await tx.dish.updateMany({
         where: { id: { in: OBSOLETE_DISHES } },
-        data: { isAvailable: false },
+        data: { isAvailable: false, archivedAt: new Date() },
       });
     },
     { timeout: 60_000 },
