@@ -368,7 +368,7 @@ export const seedData: SeedData = {
     {
       id: CATEGORY_DRINKS,
       name: "שתייה",
-      tagline: "קר, מיד מהמקרר",
+      tagline: "פחית או בקבוק, בטעם לבחירה — קר, מיד מהמקרר",
       sortOrder: 3,
     },
   ],
