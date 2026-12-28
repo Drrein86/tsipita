@@ -342,12 +342,8 @@ export const seedDishes: Dish[] = [
   // bottle price, kept until the owner confirms.
   simple("bottle-cola", "בקבוק קולה", CATEGORY_DRINKS, 12, "/images/drink-bottle.jpg", 7),
   simple("bottle-zero", "בקבוק זירו", CATEGORY_DRINKS, 12, "/images/drink-bottle.jpg", 8),
-  // Nestea price was blank in the Excel: listed in the admin, unavailable
-  // to order until the owner sets a price.
-  {
-    ...simple("nestea", "נסטי", CATEGORY_DRINKS, 0, "/images/drink-bottle.jpg", 9),
-    isAvailable: false,
-  },
+  // Owner set Nestea at 12 on 2026-12-28.
+  simple("nestea", "נסטי", CATEGORY_DRINKS, 12, "/images/drink-bottle.jpg", 9),
 ];
 
 export const seedData: SeedData = {
@@ -379,14 +375,25 @@ export const seedData: SeedData = {
       id: MEAL_CLASSIC,
       name: "ארוחה",
       description: "המנה, צ'יפס קריספי ושתייה.",
-      // Fries 16 + can 10: the same as ordering them separately until the
-      // owner sets the real meal price in the admin.
+      // Regular meal add-on (owner, 2026-12-28): +26 on every main except
+      // the hamburger, which has its own promo meal below.
       price: 26,
       imageUrl: "/images/combo-meal.jpg",
       optionGroupIds: [GROUP_MEAL_FRIES, GROUP_MEAL_DRINK],
       dishIds: seedDishes
-        .filter((dish) => dish.categoryId === CATEGORY_MAINS)
+        .filter((dish) => dish.categoryId === CATEGORY_MAINS && dish.id !== "hamburger")
         .map((dish) => dish.id),
+      isActive: true,
+    },
+    {
+      id: "hamburger-meal-promo",
+      name: "ארוחת המבורגר במבצע",
+      description: "המבורגר, צ'יפס קריספי ושתייה ב־₪72 במקום ₪80.",
+      // Hamburger 54 + 18 = 72 promo total (owner, 2026-12-28).
+      price: 18,
+      imageUrl: "/images/combo-meal.jpg",
+      optionGroupIds: [GROUP_MEAL_FRIES, GROUP_MEAL_DRINK],
+      dishIds: ["hamburger"],
       isActive: true,
     },
   ],
@@ -422,13 +429,12 @@ export const seedData: SeedData = {
     specialHours: [],
     pickupEnabled: true,
     deliveryEnabled: true,
-    // Dimona delivery is on; fee/minimum are placeholders (0) until the
-    // owner sets the real fee and minimum in the admin.
+    // Owner set delivery fee 20 and minimum order 50 on 2026-12-28.
     deliveryZones: [
-      { id: "dimona", city: "דימונה", fee: 0, minOrder: 0, isActive: true },
+      { id: "dimona", city: "דימונה", fee: 20, minOrder: 50, isActive: true },
     ],
     deliveryNote: null,
-    minOrder: 0,
+    minOrder: 50,
     announcement: null,
     acceptingOrders: true,
     closedMessage: null,

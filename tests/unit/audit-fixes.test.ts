@@ -13,14 +13,14 @@ describe("audit fixes", () => {
     expect(seedData.settings.deliveryEnabled).toBe(true);
     expect(seedData.settings.deliveryZones[0].city).toBe("דימונה");
   });
-  it("drinks route lists every drink type, arayes is a main, nestea has no invented price", () => {
+  it("drinks route lists every drink type, arayes is a main, nestea is 12 and available", () => {
     const drinks = CATEGORY_ROUTES.find((r) => r.slug === "drinks");
     expect(drinks?.dishIds).toContain("can-cola");
     expect(drinks?.dishIds).toContain("bottle-zero");
     expect(seedData.dishes.find((d) => d.id === "arayes")?.categoryId).toBe("mains");
     const nestea = seedData.dishes.find((d) => d.id === "nestea");
-    expect(nestea?.isAvailable).toBe(false);
-    expect(nestea?.variants[0].price).toBe(0);
+    expect(nestea?.isAvailable).toBe(true);
+    expect(nestea?.variants[0].price).toBe(12);
   });
   it("accepts +972 phone and house 12/3א", () => {
     expect(isValidIsraeliPhone("+972-50-1234567")).toBe(true);
