@@ -42,7 +42,7 @@ export const CATEGORY_ROUTES = [
   {
     slug: "drinks",
     label: "שתייה",
-    dishIds: ["water", "soda", "can", "bottle", "large-bottle"],
+    dishIds: ["can-cola", "can-zero", "can-fanta", "can-sprite", "bottle-cola", "bottle-zero", "water", "soda"],
   },
 ] as const;
 

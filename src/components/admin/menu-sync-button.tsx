@@ -13,17 +13,25 @@ export function MenuSyncButton() {
       <h2 className="text-bone text-2xl leading-none">עדכון תפריט מהאקסל</h2>
       <p className="text-ash mt-2 text-[0.92rem] leading-relaxed">
         מסנכרן את המסד החי לתפריט הבסיס שאושר: מחירים, שתייה בטעמים, סלטים ורטבים.
-        שום דבר לא נמחק, היסטוריית הזמנות נשמרת.
+        שימו לב: הסנכרון דורס עריכות ידניות במחירים, זמינות, תמונות ותיאורים.
+        היסטוריית הזמנות נשמרת.
       </p>
       <button
         type="button"
         disabled={pending}
-        onClick={() =>
+        onClick={() => {
+          if (
+            !window.confirm(
+              "לסנכרן את התפריט מהאקסל?\n\nאזהרה: הסנכרון דורס עריכות ידניות — מחירים, זמינות, תמונות ותיאורים יחזרו לערכי האקסל. היסטוריית הזמנות לא נמחקת.",
+            )
+          ) {
+            return;
+          }
           startTransition(async () => {
             const result = await syncMenuFromExcelAction();
             setMessage(result.ok ? (result.message ?? "התפריט סונכרן") : result.error);
-          })
-        }
+          });
+        }}
         className="bg-brand text-bone mt-4 min-h-11 rounded-full px-6 font-black disabled:opacity-60"
       >
         {pending ? "מסנכרן…" : "סנכרן תפריט עכשיו"}

@@ -22,7 +22,12 @@ async function isDishSlug(slug: string): Promise<boolean> {
 async function isUnknownMenuUrl(pathname: string): Promise<boolean> {
   const match = pathname.match(/^\/menu\/([^/]+)\/?$/);
   if (!match) return false;
-  const slug = decodeURIComponent(match[1] ?? "");
+  let slug: string;
+  try {
+    slug = decodeURIComponent(match[1] ?? "");
+  } catch {
+    return true; // malformed percent-encoding is a 404, not a 500
+  }
   if (slugs.has(slug)) return false;
   try {
     return !(await isDishSlug(slug));

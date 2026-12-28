@@ -68,7 +68,7 @@ export function CheckoutForm({
 
   const zones = activeZones(settings);
   const canDeliver = zones.length > 0;
-  const canPickup = settings.pickupEnabled || !canDeliver;
+  const canPickup = settings.pickupEnabled;
   const payMethods: PayMethod[] = [
     ...(payment.cash ? (["cash"] as const) : []),
     ...(payment.online ? (["online"] as const) : []),
@@ -80,6 +80,7 @@ export function CheckoutForm({
   const [email, setEmail] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PayMethod | null>(payMethods.length === 1 ? payMethods[0] : null);
   const [orderType, setOrderType] = useState<OrderType>(canPickup ? "pickup" : "delivery");
+  const noFulfillment = !canPickup && !canDeliver;
   const [redirecting, setRedirecting] = useState(false);
   const [address, setAddress] = useState(EMPTY_ADDRESS);
   const [note, setNote] = useState("");
@@ -231,7 +232,7 @@ export function CheckoutForm({
 
   const closed = !ordering.ok;
   const noPayment = payMethods.length === 0;
-  const sendBlocked = isPending || redirecting || belowMinimum || hasUnavailable || closed || noPayment;
+  const sendBlocked = isPending || redirecting || belowMinimum || hasUnavailable || closed || noPayment || noFulfillment;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
@@ -319,7 +320,7 @@ export function CheckoutForm({
                       title="איסוף עצמי"
                       description={
                         settings.street && settings.city
-                          ? `מ${settings.street}, ${settings.city}`
+                          ? `${settings.street}, ${settings.city}`
                           : "מגיעים למסעדה ולוקחים חם."
                       }
                       onSelect={() => setOrderType("pickup")}
@@ -335,10 +336,14 @@ export function CheckoutForm({
                     />
                   ) : null}
                 </div>
-                {!canDeliver ? (
-                  <p className="text-ash mt-3 text-[0.85rem]">
-                    כרגע ניתן להזמין לאיסוף עצמי בלבד.
+                {noFulfillment ? (
+                  <p role="alert" className="text-brand mt-3 text-[0.9rem] font-semibold">
+                    כרגע אין אפשרות לקבל הזמנה באתר. אפשר להתקשר אלינו.
                   </p>
+                ) : !canDeliver ? (
+                  <p className="text-ash mt-3 text-[0.85rem]">כרגע ניתן להזמין לאיסוף עצמי בלבד.</p>
+                ) : !canPickup ? (
+                  <p className="text-ash mt-3 text-[0.85rem]">כרגע ניתן להזמין למשלוח בלבד.</p>
                 ) : null}
 
                 {delivering ? (
@@ -595,7 +600,7 @@ export function CheckoutForm({
             form="checkout-details"
             size="lg"
             className="mt-5 w-full"
-            disabled={belowMinimum || hasUnavailable || closed || noPayment}
+            disabled={belowMinimum || hasUnavailable || closed || noPayment || noFulfillment}
           >
             להמשך לאישור ההזמנה
           </Button>

@@ -39,7 +39,8 @@ function crumbs(items: { name: string; path?: string }[]) {
 }
 
 function offerFor(dish: Dish) {
-  const prices = dish.variants.map((variant) => variant.price);
+  const prices = dish.variants.map((variant) => variant.price).filter((price) => Number.isFinite(price) && price > 0);
+  if (prices.length === 0) return undefined;
   const low = Math.min(...prices);
   const high = Math.max(...prices);
   const availability = dish.isAvailable
@@ -71,7 +72,7 @@ function menuItem(dish: Dish, path: string | null) {
     ...(dish.description ? { description: dish.description } : {}),
     ...(dish.imageUrl ? { image: `${SITE_URL}${dish.imageUrl}` } : {}),
     ...(path ? { url: `${SITE_URL}${path}` } : {}),
-    offers: offerFor(dish),
+    ...(offerFor(dish) ? { offers: offerFor(dish) } : {}),
   };
 }
 
@@ -221,7 +222,7 @@ function CategoryView({
   if (!copy) return null;
   const dishes = match.dishIds
     .map((id) => menu.dishes.find((dish) => dish.id === id))
-    .filter((dish): dish is Dish => Boolean(dish));
+    .filter((dish): dish is Dish => Boolean(dish && dish.isAvailable && dish.variants.length > 0));
   const trail = [
     { name: BRAND.name, path: "/" },
     { name: "התפריט", path: "/menu" },

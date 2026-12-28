@@ -13,14 +13,24 @@ import type { Dish, MenuData } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** Case, niqqud, geresh and spacing don't matter when searching. */
+const SEARCH_SYNONYMS: Record<string, string> = {
+  "באגט": "בגט",
+  "צבטה": "גבטה",
+  "גבטה": "גבטה",
+  "צמצורי": "צימיצורי",
+};
 function normaliseSearch(value: string): string {
-  return value
+  const cleaned = value
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0591-\u05C7]/g, "")
     .replace(/[׳'"״`]/g, "")
     .replace(/\s+/g, " ")
     .trim();
+  return cleaned
+    .split(" ")
+    .map((word) => SEARCH_SYNONYMS[word] ?? word)
+    .join(" ");
 }
 
 export function MenuSection({

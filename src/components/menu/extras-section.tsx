@@ -98,9 +98,10 @@ function ExtraTile({ dish, index }: { dish: Dish; index: number }) {
     >
       <button
         type="button"
+        disabled={!dish.isAvailable}
         onClick={() => openDish({ dishId: dish.id })}
-        aria-label={`${dish.name} — הוספה להזמנה`}
-        className="card-surface group hover:border-brand/50 relative block w-full overflow-hidden text-start transition-[border-color,transform] duration-300 hover:-translate-y-1 active:scale-[0.98] motion-reduce:hover:translate-y-0"
+        aria-label={dish.isAvailable ? `${dish.name} — הוספה להזמנה` : `${dish.name} — אזל כרגע`}
+        className="card-surface group hover:border-brand/50 relative block w-full overflow-hidden text-start transition-[border-color,transform] duration-300 hover:-translate-y-1 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:hover:translate-y-0"
       >
         <div className="relative aspect-square overflow-hidden">
           <div className="absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08] motion-reduce:transform-none">
@@ -118,9 +119,11 @@ function ExtraTile({ dish, index }: { dish: Dish; index: number }) {
         </div>
         <div className="flex items-center justify-between gap-2 px-4 py-3.5">
           <span className="text-bone font-display truncate text-lg leading-tight">{dish.name}</span>
-          <span className="price-pill !px-3 !py-1">
-            <Price amount={dishFromPrice(dish.variants)} className="text-bone" />
-          </span>
+          {dish.isAvailable && dishFromPrice(dish.variants) > 0 ? (
+            <span className="price-pill !px-3 !py-1"><Price amount={dishFromPrice(dish.variants)} className="text-bone" /></span>
+          ) : (
+            <span className="text-ash text-sm font-bold">אזל כרגע</span>
+          )}
         </div>
       </button>
     </motion.li>

@@ -40,7 +40,7 @@ export const addressSchema = z.object({
     .trim()
     .min(1, "נא להזין מספר בית")
     .max(10, "מספר בית לא תקין")
-    .regex(/^[0-9]+[א-תa-zA-Z]?(\/[0-9]+)?$/, "מספר בית לא תקין"),
+    .regex(/^[0-9]+[א-תa-zA-Z]?(\/[0-9]+[א-תa-zA-Z]?)?$/, "מספר בית לא תקין"),
   apartment: optionalField(60),
   courierNote: optionalField(160),
 });

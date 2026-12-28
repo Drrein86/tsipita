@@ -15,7 +15,7 @@ const base =
 const variants: Record<Variant, string> = {
   primary:
     "relative isolate overflow-hidden text-bone " +
-    "bg-[linear-gradient(135deg,#ff2a3d_0%,#d8112a_52%,#960b1b_100%)] " +
+    "bg-[linear-gradient(135deg,#c40f22_0%,#a80e1e_52%,#7d0a16_100%)] " +
     "shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_16px_36px_-14px_rgba(245,30,50,0.8)] " +
     "hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_22px_44px_-14px_rgba(245,30,50,0.9)] " +
     // Light sweep across the button on hover, like flame catching the edge
