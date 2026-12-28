@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/icons";
 import { BRAND } from "@/lib/brand";
 import { hoursConfigured } from "@/lib/hours";
+import { DIMONA_PAGES, dimonaPath } from "@/lib/dimona-pages";
 import { CATEGORY_ROUTES, categoryPublicPath } from "@/lib/seo-routes";
 import { HEBREW_DAYS, toInternationalPhone } from "@/lib/utils";
 import type { SiteSettings } from "@/lib/types";
@@ -26,6 +27,10 @@ const FOOTER_LINKS = [
   ...CATEGORY_ROUTES.map((route) => ({
     href: categoryPublicPath(route.slug),
     label: route.label,
+  })),
+  ...DIMONA_PAGES.slice(0, 6).map((page) => ({
+    href: dimonaPath(page.slug),
+    label: page.h1.split(" — ")[0],
   })),
   { href: "/#story", label: "הסיפור שלנו" },
   { href: "/#location", label: "מיקום" },

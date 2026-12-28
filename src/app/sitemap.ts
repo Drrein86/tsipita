@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { SITE_URL } from "@/lib/brand";
+import { DIMONA_PAGES, dimonaPath } from "@/lib/dimona-pages";
 import { CATEGORY_ROUTES, categoryPublicPath, dishPath } from "@/lib/seo-routes";
 import { getMenu } from "@/lib/store";
 
@@ -31,6 +32,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/menu`, changeFrequency: "weekly", priority: 0.9 },
+    ...DIMONA_PAGES.map((page) => ({
+      url: `${SITE_URL}${dimonaPath(page.slug)}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
     ...categoryUrls,
     ...dishUrls,
     ...policyUrls,
