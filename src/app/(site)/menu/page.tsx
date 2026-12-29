@@ -80,15 +80,15 @@ export default async function MenuPage() {
         />
         <Smoke className="-z-10" intensity={0.35} layers={2} />
         <div className="section-shell relative">
-          <p className="eyebrow">ציפיתה דימונה · כשר</p>
-          <h1 className="display-title mt-4 text-[clamp(3rem,11vw,5.25rem)]">
+          <h1 className="eyebrow">תפריט ציפיתה דימונה — המבורגר, בשרים כשרים ומשלוחים</h1>
+          <h2 className="display-title mt-4 text-[clamp(3rem,11vw,5.25rem)]">
             התפריט{" "}
             <span className="bg-[linear-gradient(100deg,#ff4657,#f51e32_55%,#cda96e_120%)] bg-clip-text text-transparent">
               המלא
             </span>
-          </h1>
+          </h2>
           <p className="section-lead mt-4 max-w-xl">
-            כל האוכל של ציפיתה בדימונה במקום אחד: המבורגר ובשרים על האש,
+            כל המנות במקום אחד עם מחירים: המבורגר מהגריל,
             פרגית, קבב, שניצל וסביח — בוחרים לחם, מוסיפים סלטים ורטבים,
             והסל מתעדכן מיד.
           </p>

@@ -77,8 +77,8 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           <div className="lg:col-span-2">
             <Logo withSlogan />
             <p className="text-ash mt-4 max-w-sm leading-relaxed">
-              {BRAND.heroSubtitle} ציפיתה היא מסעדה כשרה בדימונה: המבורגר,
-              בשרים על האש וכריכים בלחם טרי, עם משלוחי אוכל בדימונה —
+              {BRAND.heroSubtitle} כריכים בלחם טרי, מנות מהגריל ושתייה קרה,
+              לאכול במקום, לקחת או להזמין הביתה —
               {address || "המרכז המסחרי, מול בנק הפועלים, דימונה"}.
             </p>
           </div>

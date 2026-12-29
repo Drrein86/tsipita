@@ -257,7 +257,7 @@ export function DimonaFoodSection() {
       <div className="section-shell">
         <p className="eyebrow">אוכל בדימונה</p>
         <h2 id="dimona-food-heading" className="section-title mt-3 max-w-3xl">
-          מסעדה כשרה בדימונה, בשרים על האש עד שתיים בלילה
+          מהגריל במרכז המסחרי — עד שתיים בלילה
         </h2>
         <div className="text-ash mt-5 grid max-w-4xl gap-4 text-[1.05rem] leading-relaxed sm:grid-cols-2">
           <p>
