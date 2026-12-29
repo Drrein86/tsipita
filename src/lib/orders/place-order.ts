@@ -23,6 +23,8 @@ export type SubmitOrderResult =
   | {
       ok: true;
       reference: string;
+      /** Server-decided order total in shekels (for analytics value). */
+      total: number;
       /** Guest's private status page. */
       statusUrl: string;
       /** Present for online payment: send the guest here next. */
@@ -94,6 +96,7 @@ export async function placeOrder(payload: unknown, ctx: PlaceOrderContext): Prom
     return {
       ok: true,
       reference: referenceOf(existing.number),
+      total: existing.totalAgorot / 100,
       statusUrl: `/order/${existing.publicToken}`,
       paymentUrl: pendingPayment?.paymentUrl ?? null,
     };
@@ -225,6 +228,7 @@ export async function placeOrder(payload: unknown, ctx: PlaceOrderContext): Prom
       return {
         ok: true,
         reference: order.reference,
+        total: totals.total,
         statusUrl: `/order/${publicToken}`,
         paymentUrl: null,
       };
@@ -232,5 +236,5 @@ export async function placeOrder(payload: unknown, ctx: PlaceOrderContext): Prom
     paymentUrl = started.paymentUrl;
   }
 
-  return { ok: true, reference: order.reference, statusUrl: `/order/${publicToken}`, paymentUrl };
+  return { ok: true, reference: order.reference, total: totals.total, statusUrl: `/order/${publicToken}`, paymentUrl };
 }

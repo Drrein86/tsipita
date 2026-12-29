@@ -1,6 +1,11 @@
 "use client";
 
-import { trackBeginCheckout, trackOrderPlaced } from "@/components/layout/google-analytics";
+import {
+  rememberPendingPurchase,
+  trackBeginCheckout,
+  trackOrderPlaced,
+  type AnalyticsItem,
+} from "@/components/layout/google-analytics";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,7 +37,7 @@ import {
   lineChoiceOf,
   lineTotal,
 } from "@/lib/pricing";
-import type { OrderType, Promotion, SiteSettings } from "@/lib/types";
+import type { CartLine, OrderType, Promotion, SiteSettings } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { addressSchema, checkoutSchema } from "@/lib/validation";
 
@@ -50,6 +55,17 @@ const EMPTY_ADDRESS = {
 
 export type PaymentOptions = { cash: boolean; online: boolean; sandbox: boolean };
 
+function analyticsItems(lines: CartLine[]): AnalyticsItem[] {
+  return lines.map((line) => ({
+    item_id: line.dishId,
+    item_name: line.dishName,
+    item_variant: line.variantLabel,
+    price: line.unitPrice,
+    quantity: line.quantity,
+  }));
+}
+
+
 export function CheckoutForm({
   settings,
   promotion,
@@ -65,9 +81,15 @@ export function CheckoutForm({
     usePricedCart();
   const router = useRouter();
   const reduceMotion = useReducedMotion();
+  const checkoutTracked = useRef(false);
   useEffect(() => {
-    trackBeginCheckout();
-  }, []);
+    if (!hydrated || orderable.length === 0 || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    trackBeginCheckout(
+      orderable.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0),
+      analyticsItems(orderable),
+    );
+  }, [hydrated, orderable]);
   const [isPending, startTransition] = useTransition();
 
   const zones = activeZones(settings);
@@ -204,13 +226,20 @@ export function CheckoutForm({
       }
 
       if (result.ok) {
+        const placed = {
+          transactionId: result.reference,
+          value: result.total,
+          items: analyticsItems(orderable),
+        };
         // The server has stored the order. Only now is the cart emptied.
         clear();
         setRedirecting(true);
         if (result.paymentUrl) {
+          // Report the purchase only after payment is confirmed on return.
+          rememberPendingPurchase(placed);
           window.location.assign(result.paymentUrl);
         } else {
-          trackOrderPlaced();
+          trackOrderPlaced(placed);
           router.push(result.statusUrl);
         }
         return;
