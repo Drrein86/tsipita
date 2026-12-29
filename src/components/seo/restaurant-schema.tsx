@@ -30,7 +30,7 @@ export function RestaurantSchema({ settings }: { settings: SiteSettings }) {
       `${SITE_URL}/images/hero-sandwich.jpg`,
     ],
     description:
-      "מסעדה כשרה בדימונה במרכז המסחרי, מול בנק הפועלים: המבורגר, בשרים על האש, פרגית, קבב, שניצל וסביח, עם משלוחי אוכל בדימונה.",
+      "ציפיתה במרכז המסחרי בדימונה, מול בנק הפועלים: כריכי גריל, המבורגר, שניצל וסביח בלחם טרי, כשר, לאיסוף או במשלוח.",
     servesCuisine: ["Middle Eastern", "Grill", "Street Food", "Kosher"],
     keywords:
       "מסעדות בדימונה, אוכל בדימונה, בשרים בדימונה, המבורגר בדימונה, מסעדה כשרה בדימונה, משלוחי אוכל בדימונה",
@@ -73,6 +73,9 @@ export function RestaurantSchema({ settings }: { settings: SiteSettings }) {
     };
   }
 
+  // Overnight shifts (e.g. Motzei Shabbat Saturday 19:00-02:00) keep
+  // closes < opens: schema.org defines that as closing the next day, which
+  // is how Google reads it. Do not split into two calendar days.
   const openingHours = settings.openingHours
     .filter((hour) => hour.opens && hour.closes)
     .map((hour) => ({

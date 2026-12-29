@@ -40,25 +40,25 @@ export function Hero({
 
       <div className="section-shell relative z-10 grid items-center gap-2 pt-10 pb-12 sm:pt-14 lg:min-h-[calc(100svh-4.5rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:py-16">
         <div className="relative max-w-2xl">
-          <p className="eyebrow">ציפיתה דימונה · כשר</p>
+          <h1 className="eyebrow">ציפיתה דימונה — מסעדת בשרים כשרה, המבורגר ומשלוחים</h1>
 
-          <h1 id="hero-title" className="display-title mt-4">
+          <h2 id="hero-title" className="display-title mt-4">
             <span className="block text-[clamp(3.4rem,14vw,5.75rem)]">
               ההמבורגר{" "}
             </span>
             <span className="block whitespace-nowrap bg-[linear-gradient(100deg,#ff4657_0%,#f51e32_45%,#cda96e_115%)] bg-clip-text text-[clamp(2rem,8.2vw,3.55rem)] text-transparent">
               שלא יוצא לך מהראש
             </span>
-          </h1>
+          </h2>
 
           <p className="font-script text-brand mt-4 inline-block -rotate-2 text-[clamp(1.9rem,6vw,2.6rem)] leading-none">
             {BRAND.slogan}
           </p>
 
           <p className="text-ash mt-4 max-w-md text-lg leading-relaxed sm:text-xl">
-            קציצה עסיסית, צריבה מושלמת וביס שאי אפשר לשכוח. מסעדה כשרה
-            בדימונה עם בשרים על האש, לחם טרי ומשלוחים — ומנה שמתאימים בדיוק
-            לטעם שלך.
+            קציצה עסיסית, צריבה מושלמת וביס שאי אפשר לשכוח. במרכז המסחרי
+            בדימונה צולים על הגריל, ממלאים לחם טרי, ושולחים גם הביתה —
+            בדיוק כמו שאתה אוהב.
           </p>
 
           {/* Desktop actions sit with the text; mobile gets them after the
