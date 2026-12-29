@@ -5,7 +5,7 @@ import { getSettings } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "הצהרת נגישות",
-  description: "מה עשינו כדי שהאתר של ציפיתה יהיה נוח לשימוש לכולם, ואיך לפנות אלינו בבעיית נגישות.",
+  description: "הצהרת הנגישות של ציפיתה דימונה: התאמות לקורא מסך, מקלדת והגדלת טקסט באתר ההזמנות, מגבלות ידועות, ואיך לפנות אלינו בבעיית נגישות או להזמין בטלפון.",
   alternates: { canonical: "/accessibility" },
 };
 

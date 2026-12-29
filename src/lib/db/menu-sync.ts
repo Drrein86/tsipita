@@ -14,6 +14,11 @@ const OBSOLETE_DISHES = ["can", "bottle", "large-bottle"];
 export async function syncMenuFromSeed(prisma: PrismaClient): Promise<{ dishes: number; groups: number }> {
   await prisma.$transaction(
     async (tx) => {
+      // Fix the Excel misspelling in the DB itself, not just in display.
+      await tx.optionItem.updateMany({
+        where: { label: { in: ["צמצורי", "צימיצורי", "צ׳ימיצ׳ורי"] } },
+        data: { label: "צ'ימיצ'ורי" },
+      });
       for (const category of seedData.categories) await writeCategory(tx, category);
       for (const group of seedData.optionGroups) await writeOptionGroup(tx, group);
       for (const dish of seedData.dishes) await writeDish(tx, dish);

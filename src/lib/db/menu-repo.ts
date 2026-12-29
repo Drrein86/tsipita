@@ -25,6 +25,27 @@ export type Db = PrismaClient | Prisma.TransactionClient;
 
 const BADGES = new Set<DishBadge>(["bestseller", "new", "signature"]);
 
+const OPTION_LABEL_FIXES: Record<string, string> = {
+  "צמצורי": "צ'ימיצ'ורי",
+  "צימיצורי": "צ'ימיצ'ורי",
+  "צ׳ימיצ׳ורי": "צ'ימיצ'ורי",
+  "צ'ימיצורי": "צ'ימיצ'ורי",
+  "צימיצ'ורי": "צ'ימיצ'ורי",
+};
+
+function normaliseOptionLabel(label: string): string {
+  return OPTION_LABEL_FIXES[label.trim()] ?? label;
+}
+
+/** Fix the misspelling anywhere it appears in DB text, at the source. */
+export function fixMenuText(text: string): string {
+  return text
+    .replaceAll("צמצורי", "צ'ימיצ'ורי")
+    .replaceAll("צ׳ימיצ׳ורי", "צ'ימיצ'ורי")
+    .replaceAll("צימיצורי", "צ'ימיצ'ורי");
+}
+
+
 /* ------------------------------------------------------------- Reads --- */
 
 const dishInclude = {
@@ -38,8 +59,8 @@ function toDish(row: DishRow): Dish {
   return {
     id: row.id,
     slug: row.slug,
-    name: row.name,
-    description: row.description,
+    name: fixMenuText(row.name),
+    description: fixMenuText(row.description),
     categoryId: row.categoryId,
     variants: splitBreadVariants(
       row.variants.map((variant) => ({
@@ -104,7 +125,7 @@ export async function readMenu(db: Db): Promise<MenuData> {
         maxSelect: group.maxSelect,
         options: group.options.map((option) => ({
           id: option.id,
-          label: option.label,
+          label: normaliseOptionLabel(option.label),
           price: fromAgorot(option.priceAgorot),
           included: option.included,
           maxQuantity: option.maxQuantity,
@@ -141,16 +162,6 @@ export async function readMenu(db: Db): Promise<MenuData> {
  * What a guest may see. Sold-out dishes stay listed (marked unavailable) so
  * the menu doesn't silently shrink; the pricing engine refuses to sell them.
  */
-const OPTION_LABEL_FIXES: Record<string, string> = {
-  "צמצורי": "צ'ימיצ'ורי",
-  "צימיצורי": "צ'ימיצ'ורי",
-  "צ׳ימיצ׳ורי": "צ'ימיצ'ורי",
-};
-
-function normaliseOptionLabel(label: string): string {
-  return OPTION_LABEL_FIXES[label.trim()] ?? label;
-}
-
 export function publicMenuFrom(menu: MenuData): MenuData {
   const dishes = menu.dishes.filter((dish) => dish.variants.length > 0);
   const orderableIds = new Set(dishes.filter((dish) => dish.isAvailable).map((dish) => dish.id));
@@ -345,7 +356,7 @@ export async function writeOptionGroup(db: Db, group: OptionGroup): Promise<void
     data: group.options.map((option, index) => ({
       groupId: group.id,
       id: option.id,
-      label: option.label,
+      label: normaliseOptionLabel(option.label),
       priceAgorot: toAgorot(option.price),
       included: option.included,
       maxQuantity: option.maxQuantity,
