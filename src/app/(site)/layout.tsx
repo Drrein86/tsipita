@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { StickyCartBar } from "@/components/cart/sticky-cart-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -8,7 +10,7 @@ import { activePromotion } from "@/lib/pricing";
 import { getPublicMenu, getSettings } from "@/lib/store";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
-  const [menu, settings] = await Promise.all([getPublicMenu(), getSettings()]);
+  const [menu, settings, requestHeaders] = await Promise.all([getPublicMenu(), getSettings(), headers()]);
 
   const previews: NavPreview[] = menu.dishes
     .filter((dish) => dish.badges.length > 0 && dish.imageUrl)
@@ -29,7 +31,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteFooter settings={settings} />
       <CartDrawer settings={settings} promotion={activePromotion(menu.promotions)} />
       <StickyCartBar />
-      <RestaurantSchema settings={settings} />
+      <RestaurantSchema settings={settings} pathname={requestHeaders.get("x-pathname") ?? "/"} />
     </MenuProvider>
   );
 }

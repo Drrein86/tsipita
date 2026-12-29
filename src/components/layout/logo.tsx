@@ -44,7 +44,7 @@ export function Logo({
       <span className="flex flex-col leading-none">
         <span className="font-display text-bone text-[1.7rem] tracking-tight">
           {BRAND.name}
-        </span>
+        </span>{" "}
         {withSlogan ? (
           <span className="text-gold font-script mt-1 text-[0.95rem] leading-none">
             {BRAND.slogan}
