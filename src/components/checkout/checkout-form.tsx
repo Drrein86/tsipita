@@ -1,10 +1,10 @@
 "use client";
 
-import { trackOrderPlaced } from "@/components/layout/google-analytics";
+import { trackBeginCheckout, trackOrderPlaced } from "@/components/layout/google-analytics";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { submitOrder } from "@/app/actions/orders";
 import { LineDetails } from "@/components/cart/cart-line-row";
@@ -65,6 +65,9 @@ export function CheckoutForm({
     usePricedCart();
   const router = useRouter();
   const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    trackBeginCheckout();
+  }, []);
   const [isPending, startTransition] = useTransition();
 
   const zones = activeZones(settings);
