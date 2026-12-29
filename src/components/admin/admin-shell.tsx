@@ -24,6 +24,7 @@ const LINKS: { href: string; label: string; needs?: keyof Permissions }[] = [
   { href: "/admin/meals", label: "ארוחות ומבצעים", needs: "menu" },
   { href: "/admin/promotions", label: "מבצעים", needs: "menu" },
   { href: "/admin/reviews", label: "ביקורות", needs: "menu" },
+  { href: "/admin/growth", label: "קידום אורגני" },
   { href: "/admin/settings", label: "הגדרות", needs: "settings" },
   { href: "/admin/notifications", label: "התראות", needs: "notifications" },
   { href: "/admin/users", label: "משתמשים", needs: "users" },

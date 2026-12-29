@@ -28,7 +28,11 @@ export function GoogleAnalytics() {
         ? "phone_click"
         : /wa\.me|api\.whatsapp\.com/.test(href)
           ? "whatsapp_click"
-          : null;
+          : href.startsWith("/checkout")
+            ? "begin_checkout_click"
+            : href.startsWith("/menu") || anchor.dataset.track === "order"
+              ? "order_click"
+              : null;
       if (!name) return;
       window.dataLayer = window.dataLayer ?? [];
       window.dataLayer.push({ event: name, link_url: href, page_path: location.pathname });
@@ -47,6 +51,14 @@ export function GoogleAnalytics() {
       </Script>
     </>
   );
+}
+
+/** Fire once when the checkout page is reached. */
+export function trackBeginCheckout() {
+  if (typeof window === "undefined") return;
+  window.dataLayer = window.dataLayer ?? [];
+  window.dataLayer.push({ event: "begin_checkout", page_path: location.pathname });
+  window.gtag?.("event", "begin_checkout");
 }
 
 /** Fire once when an order was placed (checkout success). */
