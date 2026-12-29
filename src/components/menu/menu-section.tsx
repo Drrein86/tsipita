@@ -278,7 +278,7 @@ export function MenuSection({
                         key={dish.id}
                         dish={dish}
                         index={index}
-                        priority={index < 3}
+                        priority={index < 1}
                       />
                     ))}
                   </div>

@@ -28,6 +28,18 @@ const nextConfig: NextConfig = {
       fallback: [],
     };
   },
+  async redirects() {
+    return [
+      { source: "/dimona", destination: "/dimona/restaurants", permanent: true },
+      { source: "/menu/hamburger", destination: "/menu/burger", permanent: true },
+      { source: "/menu/pargiyot", destination: "/menu/pargit", permanent: true },
+      { source: "/menu/arayes", destination: "/menu/arais", permanent: true },
+      { source: "/delivery", destination: "/dimona/food-delivery", permanent: true },
+      { source: "/mishlohim", destination: "/dimona/food-delivery", permanent: true },
+      { source: "/about", destination: "/dimona/tzifita", permanent: true },
+      { source: "/contact", destination: "/dimona/tzifita", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },

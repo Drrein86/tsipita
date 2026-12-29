@@ -44,7 +44,7 @@ export function Hero({
 
           <h1 id="hero-title" className="display-title mt-4">
             <span className="block text-[clamp(3.4rem,14vw,5.75rem)]">
-              ההמבורגר
+              ההמבורגר{" "}
             </span>
             <span className="block whitespace-nowrap bg-[linear-gradient(100deg,#ff4657_0%,#f51e32_45%,#cda96e_115%)] bg-clip-text text-[clamp(2rem,8.2vw,3.55rem)] text-transparent">
               שלא יוצא לך מהראש
@@ -100,7 +100,7 @@ export function Hero({
           <div className="hero-float relative">
             <Image
               src="/images/hero-burger.png"
-              alt="המבורגר על האש"
+              alt="המבורגר בדימונה — ההמבורגר של ציפיתה על האש"
               width={1024}
               height={935}
               sizes="(max-width: 1024px) 90vw, 640px"

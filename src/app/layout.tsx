@@ -5,6 +5,7 @@ import { Amatic_SC, Gveret_Levin, Heebo, Suez_One } from "next/font/google";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { SiteAnalytics } from "@/components/layout/site-analytics";
+import { GoogleAnalytics } from "@/components/layout/google-analytics";
 
 import "./globals.css";
 
@@ -57,6 +58,10 @@ export const metadata: Metadata = {
     "קבב בדימונה",
     "שניצל בדימונה",
     "סביח בדימונה",
+    "אסאדו בדימונה",
+    "אוכל מהיר בדימונה",
+    "בשר על האש בדימונה",
+    "הזמנת אוכל בדימונה",
     "ציפיתה",
   ],
   openGraph: {
@@ -81,6 +86,10 @@ export const metadata: Metadata = {
     images: ["/images/hero-sandwich.jpg"],
   },
   robots: { index: true, follow: true },
+  // Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in Vercel to verify Search Console.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
   formatDetection: { telephone: true },
 };
 
@@ -112,6 +121,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </CartProvider>
         {/* The collector only exists on Vercel; elsewhere the script would 404. */}
         {process.env.VERCEL ? <SiteAnalytics /> : null}
+        <GoogleAnalytics />
       </body>
     </html>
   );

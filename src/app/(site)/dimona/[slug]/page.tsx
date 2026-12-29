@@ -20,6 +20,14 @@ export function generateStaticParams() {
   return DIMONA_PAGES.map((page) => ({ slug: page.slug }));
 }
 
+
+/** Short descriptions get the real delivery/hours facts appended. */
+function withDeliveryFacts(description: string): string {
+  return description.length >= 130
+    ? description
+    : `${description} משלוחים בדימונה ₪20, מינימום ₪50. פתוח עד 02:00, שבת סגור.`;
+}
+
 export async function generateMetadata({ params }: PageProps<"/dimona/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const page = dimonaPage(slug);
@@ -27,18 +35,18 @@ export async function generateMetadata({ params }: PageProps<"/dimona/[slug]">):
   const path = dimonaPath(page.slug);
   return {
     title: { absolute: page.title },
-    description: page.description,
+    description: withDeliveryFacts(page.description),
     alternates: { canonical: path },
     openGraph: {
       type: "website",
       locale: "he_IL",
       siteName: BRAND.name,
       title: page.title,
-      description: page.description,
+      description: withDeliveryFacts(page.description),
       url: path,
       images: [{ url: "/images/hero-burger.jpg", alt: page.h1 }],
     },
-    twitter: { card: "summary_large_image", title: page.title, description: page.description, images: ["/images/hero-burger.jpg"] },
+    twitter: { card: "summary_large_image", title: page.title, description: withDeliveryFacts(page.description), images: ["/images/hero-burger.jpg"] },
     robots: { index: true, follow: true },
   };
 }
@@ -63,7 +71,7 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
         "@id": `${SITE_URL}${path}#webpage`,
         url: `${SITE_URL}${path}`,
         name: page.title,
-        description: page.description,
+        description: withDeliveryFacts(page.description),
         inLanguage: "he",
         about: { "@id": `${SITE_URL}/#restaurant` },
       },
