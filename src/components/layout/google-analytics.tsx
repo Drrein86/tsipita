@@ -65,10 +65,19 @@ export function GoogleAnalytics({ nonce }: { nonce?: string }) {
       push(name, {
         link_url: safeLinkUrl(href),
         page_path: safePagePath(location.pathname),
+        // Phone/WhatsApp clicks leave the page; beacon survives the unload.
+        transport_type: "beacon",
       });
+      // GA4 enhanced measurement also reports outbound clicks with the full
+      // link URL — for WhatsApp that URL carries the customer's order text.
+      // Stop the click here (navigation itself is untouched) so only the
+      // sanitised event above is ever sent.
+      if (name === "whatsapp_click" || name === "phone_click") {
+        event.stopPropagation();
+      }
     }
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, [pathname]);
 
   // Never measure the admin, even when reached by client-side navigation
