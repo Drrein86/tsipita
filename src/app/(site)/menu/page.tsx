@@ -8,6 +8,7 @@ import { PromoStrip } from "@/components/sections/promo-strip";
 import { Smoke } from "@/components/ui/smoke";
 import { SITE_URL } from "@/lib/brand";
 import { dishFromPrice, hasPriceRange } from "@/lib/pricing";
+import { categoryLinksFor } from "@/lib/seo-routes";
 import { getPublicMenu } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -97,7 +98,7 @@ export default async function MenuPage() {
               <span className="num text-gold font-black">{menu.dishes.length}</span> מנות
             </li>
             <li className="chip !min-h-10 !py-2 text-sm">
-              <span className="num text-gold font-black">{menu.categories.length}</span> קטגוריות
+              <span className="num text-gold font-black">{categoryLinksFor(menu.categories.map((category) => category.id)).length}</span> קטגוריות
             </li>
             <li className="chip !min-h-10 !py-2 text-sm">כשר</li>
           </ul>

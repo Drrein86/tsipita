@@ -126,7 +126,7 @@ export function DishCard({
                     key={variant.id}
                     className="border-bone/12 bg-bone/[0.04] text-ash rounded-full border px-2.5 py-1 text-[0.78rem] font-bold"
                   >
-                    {variant.label}
+                    {variant.label} · ₪{variant.price}
                   </li>
                 ))
               : null}

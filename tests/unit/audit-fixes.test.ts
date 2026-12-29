@@ -31,3 +31,37 @@ describe("audit fixes", () => {
     expect(buildOrderWhatsAppUrl(order, "050-9999999")).toContain("wa.me/972509999999");
   });
 });
+
+import { publicMenuFrom } from "@/lib/db/menu-repo";
+import { categoryLinksFor } from "@/lib/seo-routes";
+import type { MenuData } from "@/lib/types";
+
+describe("text findings fixes", () => {
+  it("normalises צמצורי to צ'ימיצ'ורי and drops the sauce duplicate, keeping the included salad", () => {
+    const menu = {
+      categories: [{ id: "mains", name: "עיקריות", tagline: null, sortOrder: 0 }],
+      dishes: [],
+      optionGroups: [
+        {
+          id: "sauces", name: "רטבים", description: null, minSelect: 0, maxSelect: null,
+          options: [{ id: "s1", label: "צמצורי", price: 0, included: false, maxQuantity: 1, isAvailable: true, referenceDishId: null }],
+        },
+        {
+          id: "veggies", name: "סלטים ותוספות", description: null, minSelect: 0, maxSelect: null,
+          options: [{ id: "v1", label: "צמצורי", price: 0, included: true, maxQuantity: 1, isAvailable: true, referenceDishId: null }],
+        },
+      ],
+      meals: [],
+      promotions: [],
+    } as unknown as MenuData;
+    const pub = publicMenuFrom(menu);
+    const labels = pub.optionGroups.flatMap((g) => g.options.map((o) => o.label));
+    expect(labels).toEqual(["צ'ימיצ'ורי"]);
+    expect(pub.optionGroups[1].options[0].included).toBe(true);
+  });
+
+  it("menu category count matches the sitemap category pages", () => {
+    expect(categoryLinksFor(["mains", "sides", "drinks"]).length).toBe(CATEGORY_ROUTES.length);
+    expect(CATEGORY_ROUTES.length).toBe(6);
+  });
+});

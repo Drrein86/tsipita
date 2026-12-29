@@ -141,6 +141,16 @@ export async function readMenu(db: Db): Promise<MenuData> {
  * What a guest may see. Sold-out dishes stay listed (marked unavailable) so
  * the menu doesn't silently shrink; the pricing engine refuses to sell them.
  */
+const OPTION_LABEL_FIXES: Record<string, string> = {
+  "צמצורי": "צ'ימיצ'ורי",
+  "צימיצורי": "צ'ימיצ'ורי",
+  "צ׳ימיצ׳ורי": "צ'ימיצ'ורי",
+};
+
+function normaliseOptionLabel(label: string): string {
+  return OPTION_LABEL_FIXES[label.trim()] ?? label;
+}
+
 export function publicMenuFrom(menu: MenuData): MenuData {
   const dishes = menu.dishes.filter((dish) => dish.variants.length > 0);
   const orderableIds = new Set(dishes.filter((dish) => dish.isAvailable).map((dish) => dish.id));
@@ -150,10 +160,35 @@ export function publicMenuFrom(menu: MenuData): MenuData {
       dishes.some((dish) => dish.categoryId === category.id),
     ),
     dishes,
-    optionGroups: menu.optionGroups.map((group) => ({
-      ...group,
-      options: group.options.filter((option) => option.isAvailable),
-    })),
+    // The live DB still carries the Excel spelling "צמצורי" in both the
+    // salads group (included) and the sauces group, so orders read
+    // "עם: צמצורי, צמצורי". Normalise the spelling and keep only the
+    // first group that offers each option.
+    optionGroups: (() => {
+      // An included option (salad) always wins over a same-named extra
+      // (sauce), whatever order the groups come back in.
+      const includedLabels = new Set(
+        menu.optionGroups.flatMap((group) =>
+          group.options
+            .filter((option) => option.isAvailable && option.included)
+            .map((option) => normaliseOptionLabel(option.label)),
+        ),
+      );
+      const seen = new Set<string>();
+      return menu.optionGroups.map((group) => ({
+        ...group,
+        options: group.options
+          .filter((option) => option.isAvailable)
+          .map((option) => ({ ...option, label: normaliseOptionLabel(option.label) }))
+          .filter((option) => {
+            if (!option.included && includedLabels.has(option.label)) return false;
+            const key = `${option.label}|${option.included}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          }),
+      }));
+    })(),
     meals: menu.meals
       .filter((meal) => meal.isActive)
       .map((meal) => ({ ...meal, dishIds: meal.dishIds.filter((id) => orderableIds.has(id)) }))
