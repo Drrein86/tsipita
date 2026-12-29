@@ -12,6 +12,7 @@ import { DIMONA_PAGES, dimonaPage, dimonaPath } from "@/lib/dimona-pages";
 import { dishFromPrice, hasPriceRange } from "@/lib/pricing";
 import { dishPublicPath } from "@/lib/seo-routes";
 import { getMenu, getSettings } from "@/lib/store";
+import { publishedSeoOverride } from "@/lib/growth/seo-overrides";
 import { toInternationalPhone } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -33,20 +34,23 @@ export async function generateMetadata({ params }: PageProps<"/dimona/[slug]">):
   const page = dimonaPage(slug);
   if (!page) return { robots: { index: false, follow: false } };
   const path = dimonaPath(page.slug);
+  const override = await publishedSeoOverride(path);
+  const title = override?.title ?? page.title;
+  const description = override?.description ?? withDeliveryFacts(page.description);
   return {
-    title: { absolute: page.title },
-    description: withDeliveryFacts(page.description),
+    title: { absolute: title },
+    description,
     alternates: { canonical: path },
     openGraph: {
       type: "website",
       locale: "he_IL",
       siteName: BRAND.name,
-      title: page.title,
-      description: withDeliveryFacts(page.description),
+      title,
+      description,
       url: path,
       images: [{ url: "/images/hero-burger.jpg", alt: page.h1 }],
     },
-    twitter: { card: "summary_large_image", title: page.title, description: withDeliveryFacts(page.description), images: ["/images/hero-burger.jpg"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/images/hero-burger.jpg"] },
     robots: { index: true, follow: true },
   };
 }
@@ -56,7 +60,7 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
   const page = dimonaPage(slug);
   if (!page) notFound();
 
-  const [menu, settings] = await Promise.all([getMenu(), getSettings()]);
+  const [menu, settings, override] = await Promise.all([getMenu(), getSettings(), publishedSeoOverride(dimonaPath(page.slug))]);
   const dishes = page.dishIds
     .map((id) => menu.dishes.find((dish) => dish.id === id && dish.isAvailable && dish.variants.length > 0))
     .filter((dish) => dish !== undefined);
@@ -131,8 +135,8 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
         </ol>
       </nav>
 
-      <h1 className="display-title text-4xl sm:text-6xl">{page.h1}</h1>
-      <p className="text-ash mt-4 max-w-3xl text-lg">{page.intro}</p>
+      <h1 className="display-title text-4xl sm:text-6xl">{override?.h1 ?? page.h1}</h1>
+      <p className="text-ash mt-4 max-w-3xl text-lg">{override?.intro ?? page.intro}</p>
 
       <div className="mt-6 flex flex-wrap gap-3">
         <ButtonLink href="/menu">לתפריט ולהזמנה</ButtonLink>
@@ -185,7 +189,7 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
       <section className="mt-12">
         <h2 className="display-title text-3xl sm:text-4xl">שאלות נפוצות</h2>
         <dl className="mt-5 space-y-5">
-          {page.faq.map((item) => (
+          {[...page.faq, ...(override?.faqQ && override?.faqA ? [{ q: override.faqQ, a: override.faqA }] : [])].map((item) => (
             <div key={item.q}>
               <dt className="text-bone text-lg font-bold">{item.q}</dt>
               <dd className="text-ash mt-1">{item.a}</dd>
@@ -197,7 +201,7 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
       <section className="mt-12">
         <h2 className="display-title text-3xl sm:text-4xl">עוד בדימונה</h2>
         <ul className="mt-5 flex flex-wrap gap-2">
-          {related.map((other) => (
+          {related.filter((other) => !override?.internalLinks || override.internalLinks.split(",").map((x) => x.trim()).includes(dimonaPath(other.slug))).map((other) => (
             <li key={other.slug}>
               <Link
                 href={dimonaPath(other.slug)}

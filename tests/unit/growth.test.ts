@@ -44,3 +44,27 @@ describe("organic growth analysis", () => {
     expect(TRACKED_KEYWORDS.every((item) => item.targetPath.startsWith("/"))).toBe(true);
   });
 });
+
+import { buildAlerts, buildRecommendations } from "@/lib/growth/recommendations";
+import { COMPETITORS } from "@/lib/growth/competitors";
+
+describe("growth recommendations and alerts", () => {
+  it("recommends only from real rows, with explanation and action", () => {
+    expect(buildRecommendations([], [], [], [])).toEqual([]);
+    const recs = buildRecommendations(
+      [row("המבורגר בדימונה", 2, 400, 8)],
+      [row("המבורגר בדימונה", 5, 300, 4)],
+      [row("https://www.tzipita.com/dimona/grill", 1, 600, 9)],
+      [],
+    );
+    expect(recs.length).toBeGreaterThan(0);
+    expect(recs.every((r) => r.explanation && r.action && r.importance)).toBe(true);
+  });
+  it("alerts on real drops and connection errors only", () => {
+    expect(buildAlerts({ impressions: 100, position: 5 }, { impressions: 110, position: 5 }, [])).toEqual([]);
+    expect(buildAlerts({ impressions: 50, position: 9 }, { impressions: 200, position: 5 }, ["GA4 403"]).length).toBe(3);
+  });
+  it("competitors carry no invented metrics", () => {
+    expect(COMPETITORS.every((c) => c.status === "not-collected")).toBe(true);
+  });
+});
