@@ -402,6 +402,21 @@ function DishView({
       (id) => id !== dish.id && !peerIds.includes(id),
     ),
   ];
+  const address = [settings.street, settings.city].filter(Boolean).join(", ");
+  const dishFaqs = [
+    {
+      q: `איפה מזמינים ${dish.name} בדימונה?`,
+      a: `בציפיתה${address ? `, ${address}` : ""}. אפשר להזמין מהאתר, לאסוף מהמסעדה או להזמין משלוח בדימונה${settings.phone ? `, וגם בטלפון ${settings.phone}` : ""}.`,
+    },
+    {
+      q: `כמה עולה ${dish.name} בציפיתה?`,
+      a: `המחיר מופיע בעמוד הזה ומתעדכן מהתפריט. משלוח בדימונה עולה ₪20 ומינימום ההזמנה למשלוח הוא ₪50.`,
+    },
+    {
+      q: "מתי ציפיתה פתוחה?",
+      a: "ראשון עד חמישי 11:00–02:00, שישי 11:00–16:00, שבת סגור ומוצאי שבת 19:00–02:00.",
+    },
+  ];
   const similar = similarIds
     .map((id) => menu.dishes.find((item) => item.id === id))
     .filter((item): item is Dish => Boolean(item))
@@ -424,7 +439,7 @@ function DishView({
         <div>
           <p className="text-brand text-sm font-black tracking-[0.25em] uppercase">{BRAND.name}</p>
           <h1 className="display-title mt-2 text-[clamp(2.8rem,8vw,5rem)]">
-            {dish.name}
+            {copy.h1}
           </h1>
           <p className="text-bone mt-5 text-lg leading-relaxed">{copy.intro}</p>
           {dish.description ? (
@@ -453,7 +468,37 @@ function DishView({
         </div>
       </div>
 
+
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: dishFaqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: { "@type": "Answer", text: faq.a },
+          })),
+        }}
+      />
       <DishFacts dish={dish} menu={menu} />
+
+      <section className="mt-12">
+        <h2 className="display-title text-3xl sm:text-4xl">שאלות על {dish.name}</h2>
+        <dl className="mt-4 space-y-4">
+          {dishFaqs.map((faq) => (
+            <div key={faq.q}>
+              <dt className="text-bone font-bold">{faq.q}</dt>
+              <dd className="text-ash mt-1">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul aria-label="עוד על אוכל בדימונה" className="mt-6 flex flex-wrap gap-2">
+          <li><Link href="/dimona/food-delivery" className="chip hover:border-brand/60">משלוחים בדימונה</Link></li>
+          <li><Link href="/dimona/restaurants" className="chip hover:border-brand/60">מסעדות בדימונה</Link></li>
+          <li><Link href="/dimona/open-late" className="chip hover:border-brand/60">אוכל פתוח עכשיו בדימונה</Link></li>
+          <li><Link href="/menu" className="chip hover:border-brand/60">התפריט המלא</Link></li>
+        </ul>
+      </section>
 
       {similar.length > 0 ? (
         <section className="mt-12">

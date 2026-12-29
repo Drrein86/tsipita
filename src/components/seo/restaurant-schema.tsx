@@ -19,9 +19,10 @@ const SCHEMA_DAYS = [
 export function RestaurantSchema({ settings }: { settings: SiteSettings }) {
   const restaurantId = `${SITE_URL}/#restaurant`;
   const restaurant: Record<string, unknown> = {
-    "@type": "Restaurant",
+    "@type": ["Restaurant", "FoodEstablishment", "LocalBusiness"],
     "@id": restaurantId,
-    name: settings.businessName || BRAND.name,
+    name: settings.businessName || "ציפיתה דימונה",
+    alternateName: BRAND.name,
     slogan: BRAND.slogan,
     url: SITE_URL,
     image: [
@@ -33,13 +34,29 @@ export function RestaurantSchema({ settings }: { settings: SiteSettings }) {
     servesCuisine: ["Middle Eastern", "Grill", "Street Food", "Kosher"],
     keywords:
       "מסעדות בדימונה, אוכל בדימונה, בשרים בדימונה, המבורגר בדימונה, מסעדה כשרה בדימונה, משלוחי אוכל בדימונה",
-    hasMenu: `${SITE_URL}/menu`,
+    hasMenu: {
+      "@type": "Menu",
+      "@id": `${SITE_URL}/menu#menu`,
+      name: "התפריט של ציפיתה דימונה",
+      url: `${SITE_URL}/menu`,
+      inLanguage: "he-IL",
+    },
+    priceRange: "₪",
     acceptsReservations: false,
     currenciesAccepted: "ILS",
   };
 
-  if (settings.phone) restaurant.telephone = settings.phone;
-  if (settings.city) restaurant.areaServed = settings.city;
+  if (settings.phone) {
+    restaurant.telephone = settings.phone;
+    restaurant.contactPoint = {
+      "@type": "ContactPoint",
+      telephone: settings.phone,
+      contactType: "ordering",
+      areaServed: "IL",
+      availableLanguage: ["he"],
+    };
+  }
+  restaurant.areaServed = { "@type": "City", name: settings.city || "דימונה" };
   if (settings.mapsUrl) restaurant.hasMap = settings.mapsUrl;
   const payment = [
     settings.cashEnabled ? "Cash" : null,
@@ -78,7 +95,7 @@ export function RestaurantSchema({ settings }: { settings: SiteSettings }) {
         "@id": `${SITE_URL}/#website`,
         name: settings.businessName || BRAND.name,
         url: SITE_URL,
-        inLanguage: "he",
+        inLanguage: "he-IL",
         publisher: { "@id": restaurantId },
       },
     ],

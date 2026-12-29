@@ -43,6 +43,14 @@ async function loadPage(slug: string) {
   };
 }
 
+
+/** Short descriptions get the real delivery/hours facts appended. */
+function withDeliveryFacts(description: string): string {
+  return description.length >= 130
+    ? description
+    : `${description} משלוחים בדימונה ₪20, מינימום ₪50. פתוח עד 02:00, שבת סגור.`;
+}
+
 export async function generateMetadata({ params }: PageProps<"/menu/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const loaded = await loadPage(slug);
@@ -53,21 +61,21 @@ export async function generateMetadata({ params }: PageProps<"/menu/[slug]">): P
 
   return {
     title: { absolute: copy.title },
-    description: copy.description,
+    description: withDeliveryFacts(copy.description),
     alternates: { canonical: path },
     openGraph: {
       type: "website",
       locale: "he_IL",
       siteName: BRAND.name,
       title: copy.title,
-      description: copy.description,
+      description: withDeliveryFacts(copy.description),
       url: path,
       images: [{ url: image, alt: copy.h1 }],
     },
     twitter: {
       card: "summary_large_image",
       title: copy.title,
-      description: copy.description,
+      description: withDeliveryFacts(copy.description),
       images: [image],
     },
     robots: { index: true, follow: true },

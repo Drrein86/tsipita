@@ -17,17 +17,18 @@ import { SocialSection } from "@/components/sections/social-section";
 import { StorySection } from "@/components/sections/story-section";
 import { ButtonLink } from "@/components/ui/button";
 import { BRAND } from "@/lib/brand";
+import { JsonLd } from "@/components/seo/json-ld";
 import { CATEGORY_MAINS } from "@/lib/seed";
 import { dishFromPrice, isDeliveryAvailable } from "@/lib/pricing";
 import { getPublicMenu, getSettings, listPublishedReviews } from "@/lib/store";
 
 export const metadata: Metadata = {
-  title: { absolute: "ציפיתה | מסעדות בדימונה — בשרים, המבורגר ואוכל כשר" },
+  title: { absolute: "ציפיתה דימונה | מסעדת בשרים, המבורגרים ומשלוחים" },
   description:
-    "מחפשים אוכל בדימונה? ציפיתה היא מסעדה כשרה במרכז המסחרי מול בנק הפועלים: המבורגר, בשרים על האש, פרגית, קבב, שניצל וסביח. משלוחים והזמנה מהאתר, פתוח 11:00–02:00. 08-6373323.",
+    "מחפשים מסעדה בדימונה? ציפיתה מציעה המבורגרים, אסאדו, אנטריקוט, שניצל ובשרים על האש. הזמינו אוכל ומשלוחים בדימונה.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "ציפיתה | מסעדות בדימונה — בשרים, המבורגר ואוכל כשר",
+    title: "ציפיתה דימונה | מסעדת בשרים, המבורגרים ומשלוחים",
     description:
       "מחפשים המבורגר בדימונה או בשרים על האש? ציפיתה במרכז המסחרי — מסעדה כשרה עם משלוחים, פתוחה עד 02:00 בלילה.",
     url: "/",
@@ -48,6 +49,30 @@ export const metadata: Metadata = {
   },
 };
 
+
+const HOME_FAQS = [
+  {
+    q: "איפה ציפיתה נמצאת בדימונה?",
+    a: "במרכז המסחרי בדימונה, מול בנק הפועלים. טלפון להזמנות: 08-6373323.",
+  },
+  {
+    q: "האם יש משלוחי אוכל בדימונה?",
+    a: "כן. משלוח בדימונה עולה ₪20 ומינימום ההזמנה למשלוח הוא ₪50. אפשר להזמין מהאתר או בטלפון, ואפשר גם איסוף עצמי.",
+  },
+  {
+    q: "מה שעות הפתיחה של ציפיתה?",
+    a: "ראשון עד חמישי 11:00–02:00, שישי 11:00–16:00, שבת סגור ומוצאי שבת 19:00–02:00.",
+  },
+  {
+    q: "האם ציפיתה כשרה?",
+    a: "כן, ציפיתה היא מסעדה כשרה בדימונה.",
+  },
+  {
+    q: "מה אפשר להזמין בציפיתה?",
+    a: "המבורגרים, אסאדו, אנטריקוט, שניצל, פרגית, קבב, מרגז וסביח בפיתה, בגט, פרנה או גבטה, עם סלטים, רטבים, תוספות ושתייה.",
+  },
+];
+
 export default async function HomePage() {
   const [menu, settings, reviews] = await Promise.all([
     getPublicMenu(),
@@ -67,7 +92,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <link rel="preload" as="image" href="/images/hero-burger.png" type="image/png" fetchPriority="high" />
       <Hero
         dishId={featured?.id ?? ""}
         dishName={featured?.name}
@@ -101,6 +125,28 @@ export default async function HomePage() {
         }
       />
       <SocialSection reviews={reviews} settings={settings} />
+      <section aria-labelledby="home-faq-heading" className="section-shell py-14 sm:py-20">
+        <h2 id="home-faq-heading" className="section-title">שאלות נפוצות על ציפיתה דימונה</h2>
+        <dl className="mt-6 grid max-w-4xl gap-5 sm:grid-cols-2">
+          {HOME_FAQS.map((faq) => (
+            <div key={faq.q}>
+              <dt className="text-bone font-bold">{faq.q}</dt>
+              <dd className="text-ash mt-1 leading-relaxed">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: HOME_FAQS.map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: { "@type": "Answer", text: faq.a },
+          })),
+        }}
+      />
       <LocationSection settings={settings} />
     </>
   );

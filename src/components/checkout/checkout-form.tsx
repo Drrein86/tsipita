@@ -1,5 +1,6 @@
 "use client";
 
+import { trackOrderPlaced } from "@/components/layout/google-analytics";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -206,6 +207,7 @@ export function CheckoutForm({
         if (result.paymentUrl) {
           window.location.assign(result.paymentUrl);
         } else {
+          trackOrderPlaced();
           router.push(result.statusUrl);
         }
         return;

@@ -18,10 +18,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const dishUrls = available
-    .map((dish) => dishPath(dish))
-    .filter((path): path is string => path !== null)
-    .map((path) => ({ url: `${SITE_URL}${path}`, changeFrequency: "weekly" as const, priority: 0.7 }));
+  const dishUrls = available.flatMap((dish) => {
+    const path = dishPath(dish);
+    if (!path) return [];
+    return [{
+      url: `${SITE_URL}${path}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+      ...(dish.imageUrl ? { images: [`${SITE_URL}${dish.imageUrl}`] } : {}),
+    }];
+  });
 
   const policyUrls = ["/privacy", "/accessibility", "/terms"].map((path) => ({
     url: `${SITE_URL}${path}`,
@@ -30,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   return [
-    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1, images: [`${SITE_URL}/images/hero-burger.jpg`] },
     { url: `${SITE_URL}/menu`, changeFrequency: "weekly", priority: 0.9 },
     ...DIMONA_PAGES.map((page) => ({
       url: `${SITE_URL}${dimonaPath(page.slug)}`,
