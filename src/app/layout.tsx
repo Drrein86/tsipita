@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Amatic_SC, Gveret_Levin, Heebo, Suez_One } from "next/font/google";
 
@@ -103,6 +104,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Every page carries this request's CSP nonce, so none can be prerendered.
   await connection();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html
       lang="he"
@@ -121,7 +123,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </CartProvider>
         {/* The collector only exists on Vercel; elsewhere the script would 404. */}
         {process.env.VERCEL ? <SiteAnalytics /> : null}
-        <GoogleAnalytics />
+        <GoogleAnalytics nonce={nonce} />
       </body>
     </html>
   );

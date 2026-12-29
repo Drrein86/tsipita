@@ -7,6 +7,7 @@ import { LineDetails } from "@/components/cart/cart-line-row";
 import { Button, ButtonAnchor, ButtonLink } from "@/components/ui/button";
 import { ChatIcon, CheckIcon, PhoneIcon } from "@/components/ui/icons";
 import { Price } from "@/components/ui/price";
+import { flushPendingPurchase } from "@/components/layout/google-analytics";
 import { buildOrderWhatsAppUrl } from "@/lib/orders/whatsapp-click";
 import { lineTotal } from "@/lib/pricing";
 import type { OrderStatus, PublicOrder } from "@/lib/types";
@@ -75,6 +76,14 @@ export function OrderStatusView({
   }, [order.status, token]);
 
   const awaitingPayment = order.status === "PENDING_PAYMENT";
+
+  // Back from online payment with the order placed: report the purchase
+  // once (the checkout stored it before redirecting to the provider).
+  useEffect(() => {
+    if (!awaitingPayment && order.status !== "CANCELLED") {
+      flushPendingPurchase(order.reference);
+    }
+  }, [awaitingPayment, order.status, order.reference]);
   const paymentFailed = awaitingPayment && (order.paymentStatus === "FAILED" || order.paymentStatus === "CANCELLED");
   const placed = !awaitingPayment && order.status !== "CANCELLED";
   const steps = order.orderType === "delivery" ? [...STEPS, { status: "OUT_FOR_DELIVERY" as const, label: "בדרך" }] : STEPS;

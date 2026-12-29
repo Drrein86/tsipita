@@ -14,11 +14,11 @@
 1. כניסה ל-Google Search Console עם חשבון הגוגל של העסק והוספת tzipita.com.
 2. קוד אימות לאתר או אישור אימות DNS.
 3. הרשאת קריאה: הוספת חשבון שירות כמשתמש בנכס, או אישור OAuth לקריאה בלבד.
-4. מזהה GA4 (`G-…`) ב-`NEXT_PUBLIC_GA_ID` כדי למדוד הזמנות מגוגל.
+4. מזהה GA4 (`G-…`) ב-`NEXT_PUBLIC_GA_MEASUREMENT_ID` כדי למדוד הזמנות מגוגל. מחובר: Property 571989942.
 
 ## משתני סביבה ב-Vercel
 - `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`
-- `NEXT_PUBLIC_GA_ID`
+- `NEXT_PUBLIC_GA_MEASUREMENT_ID`
 - `GSC_SITE_URL` (ברירת מחדל `sc-domain:tzipita.com`)
 - חשבון שירות: `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`
 - או OAuth: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN`

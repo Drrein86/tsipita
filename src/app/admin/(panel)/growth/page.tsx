@@ -17,7 +17,7 @@ export default async function GrowthPage() {
   const striking = strikingDistance(gsc.queries);
   const tracked = new Map(TRACKED_KEYWORDS.map((item) => [item.query, item.targetPath]));
   const trackedRows = gsc.queries.filter((row) => tracked.has(row.keys[0] ?? ""));
-  const gaConfigured = Boolean(process.env.NEXT_PUBLIC_GA_ID);
+  const gaConfigured = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GA_ID);
   const verificationConfigured = Boolean(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION);
 
   return (
