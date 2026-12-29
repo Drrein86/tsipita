@@ -5,13 +5,13 @@ import { CatalogPage } from "@/components/seo/catalog-page";
 import { BRAND } from "@/lib/brand";
 import { categoryCopy, dishCopyFor } from "@/lib/seo-copy";
 import { categoryPublicPath, dishPath, matchSeoSlug, type SeoMatch } from "@/lib/seo-routes";
-import { getMenu, getSettings } from "@/lib/store";
+import { getPublicMenu, getSettings } from "@/lib/store";
 import type { Dish } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 async function loadPage(slug: string) {
-  const [menu, settings] = await Promise.all([getMenu(), getSettings()]);
+  const [menu, settings] = await Promise.all([getPublicMenu(), getSettings()]);
 
   let match: SeoMatch | null = matchSeoSlug(slug);
   if (!match) {
