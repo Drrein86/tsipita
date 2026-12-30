@@ -1,18 +1,50 @@
 "use client";
 
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 
-import { loginAction, type ActionResult } from "@/app/actions/admin";
 import { Button } from "@/components/ui/button";
 
 const inputClass =
   "border-bone/12 bg-coal/60 text-bone focus:border-brand h-12 w-full rounded-xl border px-4 outline-none transition-colors";
 
+/**
+ * Posts to a stable API route, not a Server Action: a page left open across
+ * a redeploy would otherwise submit a stale action id and fail with a
+ * server error instead of signing in.
+ */
 export function LoginForm() {
-  const [state, formAction, isPending] = useActionState<ActionResult | null, FormData>(loginAction, null);
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, setIsPending] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setIsPending(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
+      });
+      const data = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (response.ok && data?.ok) {
+        router.push("/admin");
+        router.refresh();
+        return;
+      }
+      setError(data?.error ?? "ההתחברות נכשלה. נסו שוב.");
+    } catch {
+      setError("אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.");
+    } finally {
+      setIsPending(false);
+    }
+  }
 
   return (
-    <form action={formAction} className="mt-6 space-y-4">
+    <form onSubmit={onSubmit} className="mt-6 space-y-4">
       <div>
         <label htmlFor="email" className="text-bone mb-2 block text-sm font-bold">
           מייל
@@ -34,12 +66,12 @@ export function LoginForm() {
         />
       </div>
 
-      {state && !state.ok ? (
+      {error ? (
         <p
           role="alert"
           className="border-brand/50 bg-brand/10 text-bone rounded-xl border px-4 py-3 text-[0.88rem] font-semibold"
         >
-          {state.error}
+          {error}
         </p>
       ) : null}
 

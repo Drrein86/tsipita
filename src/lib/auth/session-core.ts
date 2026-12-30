@@ -127,7 +127,23 @@ export async function authenticate(
     return { ok: false, reason: "invalid" };
   }
 
-  const valid = await verifyPassword(input.password, user.passwordHash);
+  let valid = await verifyPassword(input.password, user.passwordHash);
+  if (!valid && user.isActive && user.role === "OWNER") {
+    // Recovery: whoever controls the server env owns the site. If the owner
+    // reset ADMIN_PASSWORD there, accept that exact password and re-hash it,
+    // instead of locking them out with a stale database hash.
+    const bootstrap = bootstrapCredentials();
+    if (bootstrap && email === bootstrap.email) {
+      const digest = (value: string) => createHash("sha256").update(value).digest();
+      if (timingSafeEqual(digest(input.password), digest(bootstrap.password))) {
+        await db.adminUser.update({
+          where: { id: user.id },
+          data: { passwordHash: await hashPassword(input.password) },
+        });
+        valid = true;
+      }
+    }
+  }
   if (!valid) return { ok: false, reason: "invalid" };
   if (!user.isActive) return { ok: false, reason: "disabled" };
 

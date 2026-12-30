@@ -85,6 +85,30 @@ describe("login", () => {
     expect(result).toEqual({ ok: false, reason: "rate_limited" });
   });
 
+  it("accepts the env password for the owner after an env reset and re-hashes it", async () => {
+    await user("OWNER");
+    vi.stubEnv("ADMIN_EMAIL", "owner@example.test");
+    vi.stubEnv("ADMIN_PASSWORD", "reset-pass-456");
+    expect(await authenticate(db, { email: "owner@example.test", password: "reset-pass-456", ip: "5.5.5.5" })).toMatchObject({
+      ok: true,
+      user: { role: "OWNER" },
+    });
+    vi.stubEnv("ADMIN_PASSWORD", "");
+    expect(await authenticate(db, { email: "owner@example.test", password: "reset-pass-456", ip: "5.5.5.6" })).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it("does not let the env password into a non-owner account", async () => {
+    await user("MANAGER");
+    vi.stubEnv("ADMIN_EMAIL", "manager@example.test");
+    vi.stubEnv("ADMIN_PASSWORD", "reset-pass-456");
+    expect(await authenticate(db, { email: "manager@example.test", password: "reset-pass-456", ip: "5.5.5.7" })).toEqual({
+      ok: false,
+      reason: "invalid",
+    });
+  });
+
   it("refuses a disabled user", async () => {
     await user("STAFF", false);
     expect(await authenticate(db, { email: "staff@example.test", password: "letters4and5digits", ip: "4.4.4.4" })).toEqual({
