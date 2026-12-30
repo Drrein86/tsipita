@@ -23,9 +23,21 @@ const NOTICE: Record<string, string> = {
     "עדיין לא נוצר משתמש ניהול. יש להגדיר בשרת ADMIN_EMAIL ו-ADMIN_PASSWORD (לפחות 10 תווים, אותיות וספרות) — ההתחברות הראשונה תיצור את חשבון הבעלים — או להריץ npm run admin:create.",
 };
 
-export default async function AdminLoginPage() {
+/** Shown after a stale login page post is bounced back here by the proxy. */
+const LOGIN_ERROR: Record<string, string> = {
+  invalid: "מייל או סיסמה שגויים",
+  rate: "יותר מדי ניסיונות. נא לנסות שוב בעוד 15 דקות.",
+  stale: "הדף התרענן לגרסה חדשה. הזינו את הפרטים שוב.",
+};
+
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   if (await getAdminUser()) redirect("/admin");
   const state = await setupState();
+  const loginError = LOGIN_ERROR[(await searchParams).error ?? ""];
 
   return (
     <div className="flex min-h-dvh items-center justify-center px-5 py-16">
@@ -43,6 +55,14 @@ export default async function AdminLoginPage() {
               {state === "bootstrap" ? (
                 <p className="text-ash mt-4 text-[0.82rem]">
                   התחברות ראשונה: הזינו את פרטי הבעלים שהוגדרו בשרת. החשבון ייווצר בכניסה.
+                </p>
+              ) : null}
+              {loginError ? (
+                <p
+                  role="alert"
+                  className="border-brand/50 bg-brand/10 text-bone mt-4 rounded-xl border px-4 py-3 text-[0.88rem] font-semibold"
+                >
+                  {loginError}
                 </p>
               ) : null}
               <LoginForm />
