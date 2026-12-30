@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { authenticate, createSession, SESSION_ABSOLUTE_SECONDS } from "@/lib/auth/session-core";
+import { extractStaleLoginCredentials } from "@/lib/auth/stale-login";
+import { log } from "@/lib/log";
 import { getPrisma, isDatabaseConfigured } from "@/lib/prisma";
 import { contentSecurityPolicy, newNonce } from "@/lib/security/csp";
 import { allSeoSlugs, isPageCategory } from "@/lib/seo-routes";
@@ -54,7 +57,77 @@ const NOT_FOUND_HTML = `<!doctype html>
 </body>
 </html>`;
 
+/**
+ * A login page left open across a redeploy still posts its old Server
+ * Action to /admin/login; this deployment does not know that action id
+ * and Next answers with a server error page. The current form never
+ * posts here (it calls /api/admin/login), so any POST to this path is a
+ * stale page: run the same credential check and redirect, instead of
+ * showing the admin an error page he cannot act on.
+ */
+async function staleLoginPost(request: NextRequest): Promise<NextResponse> {
+  const back = (error: string) =>
+    NextResponse.redirect(new URL(`/admin/login?error=${error}`, request.url), 303);
+
+  const origin = request.headers.get("origin");
+  if (origin && origin !== request.nextUrl.origin) return back("stale");
+  if (!isDatabaseConfigured()) return back("stale");
+
+  let credentials: { email: string; password: string } | null = null;
+  try {
+    credentials = extractStaleLoginCredentials(await request.formData());
+  } catch {
+    credentials = null;
+  }
+  if (!credentials) return back("stale");
+
+  const ip =
+    request.headers.get("x-real-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "unknown";
+  try {
+    const db = getPrisma();
+    const result = await authenticate(db, { ...credentials, ip });
+    if (!result.ok) {
+      log.warn("auth.login_rejected", { reason: result.reason, stalePage: true });
+      return back(result.reason === "rate_limited" ? "rate" : "invalid");
+    }
+    const { token } = await createSession(db, result.user.id, request.headers.get("user-agent"));
+    await db.auditLog
+      .create({
+        data: {
+          actorId: result.user.id,
+          actorEmail: result.user.email,
+          action: result.bootstrapped ? "auth.bootstrap_owner" : "auth.login",
+          entityType: "AdminUser",
+          entityId: result.user.id,
+        },
+      })
+      .catch(() => undefined);
+    const response = NextResponse.redirect(new URL("/admin", request.url), 303);
+    // Same cookie as startAdminSession in lib/auth (not imported here:
+    // it pulls next/headers, which the proxy must not depend on).
+    response.cookies.set(DEV ? "tsipita_admin" : "__Host-tsipita_admin", token, {
+      httpOnly: true,
+      secure: !DEV,
+      sameSite: "strict",
+      path: "/",
+      maxAge: SESSION_ABSOLUTE_SECONDS,
+    });
+    return response;
+  } catch (error) {
+    log.error("auth.stale_login_failed", {
+      error: error instanceof Error ? error : String(error),
+    });
+    return back("stale");
+  }
+}
+
 export async function proxy(request: NextRequest) {
+  if (request.method === "POST" && request.nextUrl.pathname === "/admin/login") {
+    return staleLoginPost(request);
+  }
+
   const nonce = newNonce();
   const https = request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
   const csp = contentSecurityPolicy(nonce, { dev: DEV, https });
