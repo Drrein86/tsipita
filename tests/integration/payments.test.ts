@@ -2,7 +2,13 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { placeOrder } from "@/lib/orders/place-order";
 import { transitionOrder } from "@/lib/orders/repo";
-import { applyPaymentUpdate, expireAbandonedPayments, refundOrderPayment } from "@/lib/payments/service";
+import {
+  applyPaymentUpdate,
+  DUPLICATE_CHARGE_REASON,
+  expireAbandonedPayments,
+  reconcilePayment,
+  refundOrderPayment,
+} from "@/lib/payments/service";
 import { signTestPayload, TestPaymentProvider } from "@/lib/payments/test-provider";
 import type { ProviderPaymentUpdate } from "@/lib/payments/types";
 
@@ -134,6 +140,148 @@ describe("online payment", () => {
     expect(outcome).toEqual({ ok: true });
     expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).paymentStatus).toBe("REFUNDED");
     expect(await db.notificationOutbox.count({ where: { template: "ORDER_REFUNDED" } })).toBe(1);
+  });
+
+  it("a second charge for a paid order is flagged for refund, not paid again", async () => {
+    await db.businessSettings.update({ where: { id: 1 }, data: { notificationEmail: "owner@example.test" } });
+    const { order, payment } = await onlineOrder();
+    await applyPaymentUpdate(db, provider, update(payment));
+
+    // A second payment page was opened and charged as well.
+    const second = await db.payment.create({
+      data: {
+        orderId: order.id,
+        provider: provider.name,
+        providerPaymentId: "test_second",
+        amountAgorot: payment.amountAgorot,
+        currency: "ILS",
+        status: "PENDING",
+      },
+    });
+    const result = await applyPaymentUpdate(
+      db,
+      provider,
+      update(second, { providerTransactionId: "txn_2" }),
+    );
+    expect(result).toMatchObject({ outcome: "applied" });
+
+    const row = await db.order.findUniqueOrThrow({ where: { id: order.id } });
+    expect(row.paymentStatus).toBe("REFUND_PENDING");
+    // Exactly one SUCCEEDED row; the duplicate keeps its transaction id.
+    expect(await db.payment.count({ where: { orderId: order.id, status: "SUCCEEDED" } })).toBe(1);
+    expect(await db.payment.findUniqueOrThrow({ where: { id: second.id } })).toMatchObject({
+      status: "FAILED",
+      failureReason: DUPLICATE_CHARGE_REASON,
+      providerTransactionId: "txn_2",
+    });
+    expect(
+      await db.notificationOutbox.count({
+        where: { orderId: order.id, template: "DELIVERY_ALERT" },
+      }),
+    ).toBe(1);
+
+    // Refunding returns the duplicate charge and the order is PAID again.
+    const refunded: string[] = [];
+    const refundingProvider = {
+      ...provider,
+      name: provider.name,
+      label: provider.label,
+      isConfigured: () => true,
+      mode: () => "sandbox" as const,
+      createPayment: provider.createPayment.bind(provider),
+      verifyWebhook: provider.verifyWebhook.bind(provider),
+      parseWebhook: provider.parseWebhook.bind(provider),
+      getPaymentStatus: provider.getPaymentStatus.bind(provider),
+      refundPayment: async (transactionId: string) => {
+        refunded.push(transactionId);
+        return { ok: true as const, reference: "r1" };
+      },
+    };
+    expect(await refundOrderPayment(db, refundingProvider, order.id, { type: "ADMIN" })).toEqual({ ok: true });
+    expect(refunded).toEqual(["txn_2"]);
+    expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).paymentStatus).toBe("PAID");
+  });
+
+  it("reprocesses a webhook event whose first delivery died before finishing", async () => {
+    const { order, payment } = await onlineOrder();
+    const event = update(payment);
+    // Simulate the crashed first delivery: event row exists, never processed.
+    await db.paymentEvent.create({
+      data: {
+        provider: provider.name,
+        eventKey: event.eventKey,
+        type: event.type,
+        status: event.state,
+        amountAgorot: event.amountAgorot,
+        payload: {},
+        processedAt: null,
+      },
+    });
+    expect(await applyPaymentUpdate(db, provider, event)).toMatchObject({ outcome: "applied" });
+    expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).paymentStatus).toBe("PAID");
+    // And a third delivery is a plain duplicate again.
+    expect(await applyPaymentUpdate(db, provider, event)).toEqual({ outcome: "duplicate" });
+  });
+
+  it("only one concurrent refund reaches the provider, and a failure releases the claim", async () => {
+    const { order, payment } = await onlineOrder();
+    await applyPaymentUpdate(db, provider, update(payment));
+
+    let calls = 0;
+    const slowProvider = {
+      ...provider,
+      name: provider.name,
+      label: provider.label,
+      isConfigured: () => true,
+      mode: () => "sandbox" as const,
+      createPayment: provider.createPayment.bind(provider),
+      verifyWebhook: provider.verifyWebhook.bind(provider),
+      parseWebhook: provider.parseWebhook.bind(provider),
+      getPaymentStatus: provider.getPaymentStatus.bind(provider),
+      refundPayment: async () => {
+        calls += 1;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return calls === 1
+          ? { ok: false as const, error: "provider down" }
+          : { ok: true as const, reference: "r2" };
+      },
+    };
+
+    const [a, b] = await Promise.all([
+      refundOrderPayment(db, slowProvider, order.id, { type: "ADMIN" }),
+      refundOrderPayment(db, slowProvider, order.id, { type: "ADMIN" }),
+    ]);
+    expect(calls).toBe(1);
+    expect([a.ok, b.ok].sort()).toEqual([false, false]);
+    // Claim released after the provider failure: a retry can go through.
+    expect((await db.payment.findUniqueOrThrow({ where: { id: payment.id } })).refundedAgorot).toBe(0);
+    expect(await refundOrderPayment(db, slowProvider, order.id, { type: "ADMIN" })).toEqual({ ok: true });
+    expect(calls).toBe(2);
+    expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).paymentStatus).toBe("REFUNDED");
+  });
+
+  it("throttles reconcile provider lookups per order", async () => {
+    const { order } = await onlineOrder();
+    let lookups = 0;
+    const countingProvider = {
+      ...provider,
+      name: provider.name,
+      label: provider.label,
+      isConfigured: () => true,
+      mode: () => "sandbox" as const,
+      createPayment: provider.createPayment.bind(provider),
+      verifyWebhook: provider.verifyWebhook.bind(provider),
+      parseWebhook: provider.parseWebhook.bind(provider),
+      refundPayment: provider.refundPayment.bind(provider),
+      getPaymentStatus: async () => {
+        lookups += 1;
+        return null;
+      },
+    };
+    await reconcilePayment(db, countingProvider, order.id);
+    await reconcilePayment(db, countingProvider, order.id);
+    await reconcilePayment(db, countingProvider, order.id);
+    expect(lookups).toBe(1);
   });
 });
 

@@ -10,7 +10,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <div className="bg-grain flex min-h-dvh flex-col items-center justify-center gap-6 px-5 text-center">
+    <main id="main" tabIndex={-1} className="bg-grain flex min-h-dvh flex-col items-center justify-center gap-6 px-5 text-center outline-none">
       <Logo withSlogan />
       <div>
         <h1 className="text-bone text-3xl">משהו נשרף בדרך</h1>
@@ -26,6 +26,6 @@ export default function GlobalError({
           לתפריט
         </ButtonLink>
       </div>
-    </div>
+    </main>
   );
 }

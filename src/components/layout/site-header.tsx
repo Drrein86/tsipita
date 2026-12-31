@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useCart } from "@/components/cart/cart-provider";
 import { Logo } from "@/components/layout/logo";
@@ -13,6 +13,7 @@ import { BagIcon, CloseIcon, MenuIcon, PhoneIcon } from "@/components/ui/icons";
 import { toInternationalPhone } from "@/lib/utils";
 import { CATEGORY_ROUTES, categoryPublicPath } from "@/lib/seo-routes";
 import { cn } from "@/lib/utils";
+import { useFocusTrap } from "@/lib/focus-trap";
 import { useScrollLock } from "@/lib/scroll-lock";
 
 export type NavPreview = {
@@ -52,6 +53,14 @@ export function SiteHeader({
 
   useScrollLock(mobileOpen);
 
+  // Keep Tab inside the open menu and return focus to the button that
+  // opened it when it closes (Escape, close button or a link).
+  const mobileNavRef = useRef<HTMLElement>(null);
+  useFocusTrap(mobileNavRef, mobileOpen);
+  useEffect(() => {
+    if (mobileOpen) mobileNavRef.current?.focus();
+  }, [mobileOpen]);
+
   // Navigating (back button, a link elsewhere) must never leave the menu
   // open over the new page with scroll locked.
   const [lastPathname, setLastPathname] = useState(pathname);
@@ -74,7 +83,7 @@ export function SiteHeader({
   return (
     <>
       {announcement ? (
-        <div className="text-bone relative z-50 bg-[linear-gradient(90deg,#960b1b,#d8112a_50%,#960b1b)] px-4 py-2 text-center text-[0.85rem] font-bold">
+        <div className="text-bone relative z-50 bg-[linear-gradient(90deg,#7d0a16,#b30d20_50%,#7d0a16)] px-4 py-2 text-center text-[0.85rem] font-bold">
           {announcement}
         </div>
       ) : null}
@@ -194,6 +203,7 @@ export function SiteHeader({
               className="icon-circle lg:hidden"
               aria-label="פתיחת תפריט ניווט"
               aria-expanded={mobileOpen}
+              aria-controls="mobile-nav"
             >
               <MenuIcon className="h-6 w-6" />
             </button>
@@ -221,8 +231,11 @@ export function SiteHeader({
             />
 
             <motion.nav
+              ref={mobileNavRef}
+              id="mobile-nav"
+              tabIndex={-1}
               aria-label="ניווט מובייל"
-              className="surface-stone border-bone/10 absolute inset-y-0 end-0 flex w-[min(22rem,90vw)] flex-col border-s shadow-2xl"
+              className="surface-stone border-bone/10 absolute inset-y-0 end-0 flex w-[min(22rem,90vw)] flex-col border-s shadow-2xl outline-none"
               // Pinned to the inline end, which is the physical left in RTL,
               // so it has to travel out that way. Transforms don't mirror.
               initial={reduceMotion ? { x: 0 } : { x: "-100%" }}

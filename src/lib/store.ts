@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 
 import {
@@ -31,14 +32,36 @@ import type {
 
 /**
  * Menu, settings and reviews — read from and written to PostgreSQL. Reads are
- * memoised per request; orders live in `src/lib/orders`.
+ * memoised per request and cached across requests for 300s under a tag the
+ * admin actions invalidate on every change (`revalidatePublic`); orders live
+ * in `src/lib/orders` and always read the database directly.
+ *
+ * Preview demo mode never goes through the cache: it answers from the seed
+ * in code, so a preview can neither serve cached production data nor leave
+ * seed data behind in a shared cache entry.
  */
 
 /* ---------- Reads ---------- */
 
+const readMenuCached = unstable_cache(async () => readMenu(getPrisma()), ["menu"], {
+  tags: ["menu"],
+  revalidate: 300,
+});
+
+const readSettingsCached = unstable_cache(async () => readSettings(getPrisma()), ["settings"], {
+  tags: ["settings"],
+  revalidate: 300,
+});
+
+const readPublishedReviewsCached = unstable_cache(
+  async () => readReviews(getPrisma(), true),
+  ["reviews", "published"],
+  { tags: ["reviews"], revalidate: 300 },
+);
+
 export const getMenu = cache(async (): Promise<MenuData> => {
   if (isPreviewDemoMode()) return seedData;
-  return readMenu(getPrisma());
+  return readMenuCached();
 });
 
 export const getPublicMenu = cache(async (): Promise<MenuData> => publicMenuFrom(await getMenu()));
@@ -50,7 +73,7 @@ export const getSettings = cache(async (): Promise<SiteSettings> => {
       announcement: "תצוגה מקדימה לבדיקה בלבד — הזמנות לא נשלחות למסעדה",
     };
   }
-  return readSettings(getPrisma());
+  return readSettingsCached();
 });
 
 export async function getDish(id: string): Promise<Dish | null> {
@@ -65,7 +88,7 @@ export async function listReviews(): Promise<Review[]> {
 
 export async function listPublishedReviews(): Promise<Review[]> {
   if (isPreviewDemoMode()) return seedData.reviews.filter((review) => review.isPublished);
-  return readReviews(getPrisma(), true);
+  return readPublishedReviewsCached();
 }
 
 /* ---------- Writes ---------- */

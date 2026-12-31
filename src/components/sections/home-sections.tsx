@@ -45,9 +45,9 @@ export function FeaturedDishes({ dishes }: { dishes: Dish[] }) {
       <div className="section-shell">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow">הכי מבוקשים</p>
+            <p className="eyebrow">מהתפריט</p>
             <h2 id="featured-heading" className="section-title mt-3">
-              מנות מומלצות
+              מנות נבחרות
             </h2>
           </div>
           <ButtonLink href="/menu" variant="outline" className="max-sm:hidden">
@@ -97,7 +97,7 @@ export function FeaturedDishes({ dishes }: { dishes: Dish[] }) {
                     {dish.badges.map((badge) => (
                       <span
                         key={badge}
-                        className="text-bone rounded-full bg-[linear-gradient(135deg,#ff2a3d,#a80e1e)] px-3 py-1.5 text-[0.72rem] font-black shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]"
+                        className="text-bone rounded-full bg-[linear-gradient(135deg,#c40f22,#960b1b)] px-3 py-1.5 text-[0.72rem] font-black shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]"
                       >
                         {BADGE_LABELS[badge]}
                       </span>

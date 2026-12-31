@@ -79,7 +79,11 @@ export function NotificationsManager({ settings, channels }: { settings: Notific
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             error={errors.notificationEmail}
-            hint="יעד למייל התראה לעסק. אם ORDER_NOTIFICATION_EMAIL מוגדר בשרת — הוא גובר על השדה. מייל האישור ללקוח נשלח בנפרד."
+            hint={
+              settings.emailFromEnv
+                ? "בשרת מוגדר ORDER_NOTIFICATION_EMAIL והוא גובר על השדה הזה (הכתובת עצמה אינה מוצגת כאן). כיבוי \"מייל לעסק\" עוצר גם אותו. מייל האישור ללקוח נשלח בנפרד."
+                : "יעד למייל התראה לעסק. אם ORDER_NOTIFICATION_EMAIL מוגדר בשרת — הוא גובר על השדה. מייל האישור ללקוח נשלח בנפרד."
+            }
           />
           <AdminField
             id="notificationWhatsapp"

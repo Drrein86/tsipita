@@ -108,7 +108,7 @@ function MealRow({ meal, dishes }: { meal: Meal; dishes: Dish[] }) {
           </span>
         </div>
         {savings > 0 ? (
-          <span className="text-bone absolute top-4 start-4 rounded-full bg-[linear-gradient(135deg,#ff2a3d,#a80e1e)] px-3.5 py-1.5 text-sm font-black shadow-[0_12px_26px_-10px_rgba(245,30,50,0.9)]">
+          <span className="text-bone absolute top-4 start-4 rounded-full bg-[linear-gradient(135deg,#c40f22,#960b1b)] px-3.5 py-1.5 text-sm font-black shadow-[0_12px_26px_-10px_rgba(245,30,50,0.9)]">
             חוסכים <Price amount={savings} />
           </span>
         ) : null}

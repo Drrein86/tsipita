@@ -69,7 +69,7 @@ export function NotificationList({ rows, canResend }: { rows: NotificationRow[];
                 {STATUS_TEXT[row.status]}
                 {row.attempts > 1 ? <span className="num"> · {row.attempts} ניסיונות</span> : null}
               </span>
-              {canResend && (row.status === "FAILED" || row.status === "SKIPPED") ? (
+              {canResend && (row.status === "FAILED" || row.status === "SKIPPED" || row.status === "PENDING") ? (
                 <button
                   type="button"
                   disabled={pending}

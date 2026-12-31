@@ -46,7 +46,9 @@ export function Hero({
             <span className="block text-[clamp(3.4rem,14vw,5.75rem)]">
               ההמבורגר{" "}
             </span>
-            <span className="block whitespace-nowrap bg-[linear-gradient(100deg,#ff4657_0%,#f51e32_45%,#cda96e_115%)] bg-clip-text text-[clamp(2rem,8.2vw,3.55rem)] text-transparent">
+            {/* No whitespace-nowrap: on narrow screens the line must wrap
+                instead of overflowing the viewport. */}
+            <span className="block bg-[linear-gradient(100deg,#ff4657_0%,#f51e32_45%,#cda96e_115%)] bg-clip-text text-[clamp(2rem,8.2vw,3.55rem)] text-transparent">
               שלא יוצא לך מהראש
             </span>
           </h2>
@@ -99,11 +101,12 @@ export function Hero({
           />
           <div className="hero-float relative">
             <Image
-              src="/images/hero-burger.png"
+              src="/images/hero-burger.webp"
               alt="המבורגר בדימונה — ההמבורגר של ציפיתה על האש"
               width={1024}
               height={935}
               sizes="(max-width: 1024px) 90vw, 640px"
+              quality={82}
               priority
               className="hero-burger-cutout pointer-events-none relative block h-auto w-full object-contain"
             />

@@ -40,7 +40,7 @@ export default async function AdminLoginPage({
   const loginError = LOGIN_ERROR[(await searchParams).error ?? ""];
 
   return (
-    <div className="flex min-h-dvh items-center justify-center px-5 py-16">
+    <main id="main" tabIndex={-1} className="flex min-h-dvh items-center justify-center px-5 py-16 outline-none">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex justify-center">
           <Logo withSlogan />
@@ -77,6 +77,6 @@ export default async function AdminLoginPage({
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

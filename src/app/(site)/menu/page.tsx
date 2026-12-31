@@ -8,7 +8,7 @@ import { PromoStrip } from "@/components/sections/promo-strip";
 import { Smoke } from "@/components/ui/smoke";
 import { SITE_URL } from "@/lib/brand";
 import { dishFromPrice, hasPriceRange } from "@/lib/pricing";
-import { categoryLinksFor } from "@/lib/seo-routes";
+import { absoluteImageUrl, categoryLinksFor } from "@/lib/seo-routes";
 import { getPublicMenu } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -55,7 +55,7 @@ export default async function MenuPage() {
                 "@type": "MenuItem",
                 name: dish.name,
                 ...(dish.description ? { description: dish.description } : {}),
-                ...(dish.imageUrl ? { image: `${SITE_URL}${dish.imageUrl}` } : {}),
+                ...(absoluteImageUrl(dish.imageUrl) ? { image: absoluteImageUrl(dish.imageUrl) } : {}),
                 offers: hasPriceRange(dish.variants)
                   ? {
                       "@type": "AggregateOffer",

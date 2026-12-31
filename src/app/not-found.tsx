@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="bg-grain flex min-h-dvh flex-col items-center justify-center gap-6 px-5 text-center">
+    <main id="main" tabIndex={-1} className="bg-grain flex min-h-dvh flex-col items-center justify-center gap-6 px-5 text-center outline-none">
       <Logo withSlogan />
       <p className="text-brand font-display text-7xl leading-none">404</p>
       <div>
@@ -25,6 +25,6 @@ export default function NotFound() {
           לדף הבית
         </ButtonLink>
       </div>
-    </div>
+    </main>
   );
 }

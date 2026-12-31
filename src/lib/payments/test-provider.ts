@@ -20,7 +20,10 @@ export function testPaymentsAllowed(): boolean {
   return (
     process.env.PAYMENT_PROVIDER === "test" &&
     process.env.ALLOW_TEST_PAYMENTS === "1" &&
-    process.env.VERCEL_ENV !== "production"
+    process.env.VERCEL_ENV !== "production" &&
+    // Also off wherever NODE_ENV=production, even without Vercel's env:
+    // a self-hosted production build must never run the simulator.
+    process.env.NODE_ENV !== "production"
   );
 }
 

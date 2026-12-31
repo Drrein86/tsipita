@@ -2,9 +2,11 @@ import type { MetadataRoute } from "next";
 
 import { SITE_URL } from "@/lib/brand";
 import { DIMONA_PAGES, dimonaPath } from "@/lib/dimona-pages";
-import { CATEGORY_ROUTES, categoryPublicPath, dishPath } from "@/lib/seo-routes";
+import { absoluteImageUrl, CATEGORY_ROUTES, categoryPublicPath, dishPath } from "@/lib/seo-routes";
 import { getMenu } from "@/lib/store";
 
+// Menu comes from the DB; prerendering would fail builds without DATABASE_URL
+// and could freeze stale dishes. The underlying reads are cached in store.ts.
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -25,7 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE_URL}${path}`,
       changeFrequency: "weekly" as const,
       priority: 0.7,
-      ...(dish.imageUrl ? { images: [`${SITE_URL}${dish.imageUrl}`] } : {}),
+      ...(absoluteImageUrl(dish.imageUrl) ? { images: [absoluteImageUrl(dish.imageUrl)!] } : {}),
     }];
   });
 
@@ -36,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   return [
-    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1, images: [`${SITE_URL}/images/hero-burger.jpg`] },
+    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1, images: [absoluteImageUrl("/images/hero-burger.jpg")!] },
     { url: `${SITE_URL}/menu`, changeFrequency: "weekly", priority: 0.9 },
     ...DIMONA_PAGES.map((page) => ({
       url: `${SITE_URL}${dimonaPath(page.slug)}`,

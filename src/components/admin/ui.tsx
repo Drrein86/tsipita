@@ -36,7 +36,7 @@ export function Card({
 }
 
 const controlClass =
-  "border-bone/12 bg-coal/60 text-bone placeholder:text-ash/50 focus:border-brand w-full rounded-xl border px-4 outline-none transition-colors";
+  "border-bone/12 bg-coal/60 text-bone placeholder:text-ash/75 focus:border-brand w-full rounded-xl border px-4 outline-none transition-colors";
 
 export function AdminField({
   label,

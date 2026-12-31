@@ -115,7 +115,9 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
                         className="flex min-h-11 items-center justify-between py-2"
                       >
                         <dt className="text-ash">
-                          יום {HEBREW_DAYS[hour.day]}
+                          {hour.day === 6 && hour.opens
+                            ? "מוצאי שבת"
+                            : `יום ${HEBREW_DAYS[hour.day]}`}
                         </dt>
                         <dd
                           className={

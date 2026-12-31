@@ -28,7 +28,7 @@ const FOOTER_LINKS = [
     href: categoryPublicPath(route.slug),
     label: route.label,
   })),
-  ...DIMONA_PAGES.slice(0, 6).map((page) => ({
+  ...DIMONA_PAGES.map((page) => ({
     href: dimonaPath(page.slug),
     label: page.h1.split(" — ")[0],
   })),
@@ -150,7 +150,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                 <dl className="text-ash space-y-0.5 text-[0.9rem]">
                   {settings.openingHours.map((hour) => (
                     <div key={hour.day} className="flex min-h-8 items-center justify-between gap-4">
-                      <dt>{HEBREW_DAYS[hour.day]}</dt>
+                      <dt>{hour.day === 6 && hour.opens ? "מוצאי שבת" : HEBREW_DAYS[hour.day]}</dt>
                       <dd className="num">{hour.opens && hour.closes ? `${hour.opens}–${hour.closes}` : "סגור"}</dd>
                     </div>
                   ))}

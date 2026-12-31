@@ -21,18 +21,29 @@ async function loadPage(slug: string) {
   }
   if (!match) return null;
 
+  // Indexable only while something on the page can actually be ordered:
+  // an unavailable dish or an empty category stays reachable for guests
+  // (and out of the sitemap) but is noindex, consistently for both kinds.
   if (match.kind === "dish") {
     const dishId = match.dishId;
     const dish = menu.dishes.find((item) => item.id === dishId);
     if (!dish) return null;
-    return { match, menu, settings, image: dish.imageUrl, copy: dishCopyFor(dish), path: `/menu/${match.slug}` };
+    return {
+      match,
+      menu,
+      settings,
+      image: dish.imageUrl,
+      copy: dishCopyFor(dish),
+      path: `/menu/${match.slug}`,
+      indexable: dish.isAvailable && dish.variants.length > 0,
+    };
   }
 
   const dishes = match.dishIds
     .map((id) => menu.dishes.find((item) => item.id === id))
     .filter((dish): dish is Dish => Boolean(dish));
   const copy = categoryCopy(match.slug);
-  if (!copy || dishes.length === 0) return null;
+  if (!copy) return null;
   return {
     match,
     menu,
@@ -40,6 +51,7 @@ async function loadPage(slug: string) {
     image: dishes.find((dish) => dish.imageUrl)?.imageUrl ?? null,
     copy,
     path: categoryPublicPath(match.slug),
+    indexable: dishes.some((dish) => dish.isAvailable && dish.variants.length > 0),
   };
 }
 
@@ -78,7 +90,7 @@ export async function generateMetadata({ params }: PageProps<"/menu/[slug]">): P
       description: withDeliveryFacts(copy.description),
       images: [image],
     },
-    robots: { index: true, follow: true },
+    robots: { index: loaded.indexable, follow: true },
   };
 }
 

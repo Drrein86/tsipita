@@ -4,9 +4,13 @@ import { audit, clientIp, startAdminSession } from "@/lib/auth";
 import { authenticate } from "@/lib/auth/session-core";
 import { log } from "@/lib/log";
 import { getPrisma } from "@/lib/prisma";
+import { readBodyLimited } from "@/lib/security/request-body";
 import { loginSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
+
+/** Email + password fit easily; anything bigger is not a login attempt. */
+const MAX_BODY_BYTES = 8 * 1024;
 
 /**
  * Admin login over a stable route instead of a Server Action.
@@ -21,7 +25,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "בקשה לא תקינה" }, { status: 403 });
   }
 
-  const body = await request.json().catch(() => null);
+  // Content-Length is checked before the body is read into memory.
+  const rawBody = await readBodyLimited(request, MAX_BODY_BYTES);
+  if (rawBody === null) {
+    return NextResponse.json({ ok: false, error: "בקשה לא תקינה" }, { status: 413 });
+  }
+  let body: unknown = null;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    body = null;
+  }
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ ok: false, error: "נא להזין מייל וסיסמה" }, { status: 400 });

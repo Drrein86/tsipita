@@ -17,6 +17,9 @@ import { toInternationalPhone } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
+/** Only the 14 known Dimona pages exist; anything else is a real 404. */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return DIMONA_PAGES.map((page) => ({ slug: page.slug }));
 }
@@ -64,7 +67,15 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
   const dishes = page.dishIds
     .map((id) => menu.dishes.find((dish) => dish.id === id && dish.isAvailable && dish.variants.length > 0))
     .filter((dish) => dish !== undefined);
-  const related = DIMONA_PAGES.filter((other) => other.slug !== page.slug).slice(0, 6);
+  // Every other Dimona page stays linked from here (no slice); pages the
+  // owner picked in the SEO editor simply come first.
+  const picked = new Set(
+    (override?.internalLinks ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+  );
+  const related = DIMONA_PAGES.filter((other) => other.slug !== page.slug).sort(
+    (a, b) =>
+      Number(picked.has(dimonaPath(b.slug))) - Number(picked.has(dimonaPath(a.slug))),
+  );
   const path = dimonaPath(page.slug);
 
   const schema = {
@@ -74,8 +85,8 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
         "@type": "WebPage",
         "@id": `${SITE_URL}${path}#webpage`,
         url: `${SITE_URL}${path}`,
-        name: page.title,
-        description: withDeliveryFacts(page.description),
+        name: override?.title ?? page.title,
+        description: override?.description ?? withDeliveryFacts(page.description),
         inLanguage: "he",
         about: { "@id": `${SITE_URL}/#restaurant` },
       },
@@ -84,12 +95,15 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
         itemListElement: [
           { "@type": "ListItem", position: 1, name: BRAND.name, item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: "דימונה", item: `${SITE_URL}/dimona/restaurants` },
-          { "@type": "ListItem", position: 3, name: page.h1, item: `${SITE_URL}${path}` },
+          { "@type": "ListItem", position: 3, name: override?.h1 ?? page.h1, item: `${SITE_URL}${path}` },
         ],
       },
       {
         "@type": "FAQPage",
-        mainEntity: page.faq.map((item) => ({
+        mainEntity: [
+          ...page.faq,
+          ...(override?.faqQ && override?.faqA ? [{ q: override.faqQ, a: override.faqA }] : []),
+        ].map((item) => ({
           "@type": "Question",
           name: item.q,
           acceptedAnswer: { "@type": "Answer", text: item.a },
@@ -99,7 +113,7 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
         ? [
             {
               "@type": "ItemList",
-              name: page.h1,
+              name: override?.h1 ?? page.h1,
               itemListElement: dishes.map((dish, index) => ({
                 "@type": "ListItem",
                 position: index + 1,
@@ -201,7 +215,7 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
       <section className="mt-12">
         <h2 className="display-title text-3xl sm:text-4xl">עוד בדימונה</h2>
         <ul className="mt-5 flex flex-wrap gap-2">
-          {related.filter((other) => !override?.internalLinks || override.internalLinks.split(",").map((x) => x.trim()).includes(dimonaPath(other.slug))).map((other) => (
+          {related.map((other) => (
             <li key={other.slug}>
               <Link
                 href={dimonaPath(other.slug)}

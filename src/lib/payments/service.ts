@@ -1,9 +1,12 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 
+import { randomUUID } from "node:crypto";
+
 import { enqueueOrderNotifications } from "@/lib/notifications/enqueue";
 import { referenceOf, type Actor } from "@/lib/orders/repo";
 import type { PaymentProvider, ProviderPaymentUpdate } from "@/lib/payments/types";
 import { log } from "@/lib/log";
+import { hitRateLimit, rateLimitKey } from "@/lib/rate-limit";
 
 /**
  * Everything that changes money state. The rules:
@@ -108,6 +111,15 @@ export type ApplyResult =
 
 const PROVIDER_ACTOR: Actor = { type: "PROVIDER" };
 
+/**
+ * Marker on a Payment row whose charge succeeded at the provider but is a
+ * second charge for an already-paid order. It is deliberately NOT marked
+ * SUCCEEDED (the partial unique index allows only one SUCCEEDED per order);
+ * the provider transaction id is kept so the refund flow can return exactly
+ * this charge.
+ */
+export const DUPLICATE_CHARGE_REASON = "חיוב כפול — ממתין להחזר";
+
 /** Applies one verified provider update. Safe to call any number of times. */
 export async function applyPaymentUpdate(
   db: PrismaClient,
@@ -129,10 +141,31 @@ export async function applyPaymentUpdate(
     });
     eventId = event.id;
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return { outcome: "duplicate" };
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) {
+      throw error;
     }
-    throw error;
+    // Already-seen event. If it was fully processed this is a plain replay.
+    // If processedAt is still null the first delivery died mid-flight
+    // (deploy, timeout) and this redelivery must finish the job instead of
+    // being swallowed — otherwise a paid order can stay unpaid forever.
+    const existing = await db.paymentEvent.findUnique({
+      where: {
+        provider_eventKey: { provider: provider.name, eventKey: update.eventKey.slice(0, 200) },
+      },
+    });
+    if (!existing || existing.processedAt) return { outcome: "duplicate" };
+    // Claim the reprocessing atomically. A claim younger than 30s means
+    // another worker is probably on it right now; an older one crashed too.
+    const claimedByOther =
+      existing.error?.startsWith("reprocessing:") &&
+      Date.now() - existing.receivedAt.getTime() < 30_000;
+    if (claimedByOther) return { outcome: "duplicate" };
+    const claim = await db.paymentEvent.updateMany({
+      where: { id: existing.id, processedAt: null, error: existing.error },
+      data: { error: `reprocessing:${randomUUID()}`, receivedAt: new Date() },
+    });
+    if (claim.count === 0) return { outcome: "duplicate" };
+    eventId = existing.id;
   }
 
   const finish = async (data: { paymentId?: string; error?: string }) => {
@@ -179,95 +212,168 @@ export async function applyPaymentUpdate(
     }
   }
 
-  // 4. Conditional updates in one transaction.
-  await db.$transaction(async (tx) => {
-    if (update.state === "succeeded") {
-      const moved = await tx.payment.updateMany({
-        where: { id: payment.id, status: { in: ["CREATED", "PENDING", "FAILED", "CANCELLED"] } },
-        data: { status: "SUCCEEDED", providerTransactionId: update.providerTransactionId, failureReason: null },
-      });
-      if (moved.count === 0) return;
-
+  // 4. Conditional updates in one transaction. The order row is locked
+  // first, so two charges succeeding at the same moment are applied one
+  // after the other and the second one sees the first.
+  const applyInTransaction = () =>
+    db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${payment.orderId} FOR UPDATE`;
       const order = await tx.order.findUniqueOrThrow({ where: { id: payment.orderId } });
-      if (order.status === "CANCELLED") {
-        // Money arrived for an order that no longer exists: it must go back.
-        await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUND_PENDING" } });
+      const current = await tx.payment.findUniqueOrThrow({ where: { id: payment.id } });
+
+      if (update.state === "succeeded") {
+        // Same charge delivered again under a new event key: nothing to do.
+        if (current.status === "SUCCEEDED") return;
+
+        const otherSucceeded = await tx.payment.findFirst({
+          where: { orderId: order.id, status: "SUCCEEDED", id: { not: payment.id } },
+          select: { id: true },
+        });
+        const alreadyPaid =
+          Boolean(otherSucceeded) ||
+          order.paymentStatus === "PAID" ||
+          order.paymentStatus === "REFUNDED";
+
+        if (alreadyPaid) {
+          // A second, distinct charge for an order that is already paid (or
+          // already refunded). The money was taken, so record the provider
+          // transaction for the refund, flag the order and alert the
+          // business — never mark the order PAID again, and never mark this
+          // row SUCCEEDED (one SUCCEEDED per order, enforced by index).
+          const moved = await tx.payment.updateMany({
+            where: { id: payment.id, status: { in: ["CREATED", "PENDING", "FAILED", "CANCELLED"] } },
+            data: {
+              status: "FAILED",
+              failureReason: DUPLICATE_CHARGE_REASON,
+              providerTransactionId: update.providerTransactionId,
+            },
+          });
+          if (moved.count === 0) return;
+          log.error("payment.duplicate_charge", { orderId: order.id, paymentId: payment.id });
+          if (order.paymentStatus !== "REFUND_PENDING") {
+            await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUND_PENDING" } });
+            await tx.orderEvent.create({
+              data: {
+                orderId: order.id,
+                type: "PAYMENT_STATUS_CHANGED",
+                fromValue: order.paymentStatus,
+                toValue: "REFUND_PENDING",
+                actorType: "PROVIDER",
+                actorLabel: provider.label,
+                reason: "התקבל חיוב נוסף להזמנה שכבר שולמה — נדרש החזר",
+              },
+            });
+          }
+          await enqueueOrderNotifications(tx, order, "DELIVERY_ALERT", undefined, `dup:${payment.id}`);
+          return;
+        }
+
+        const moved = await tx.payment.updateMany({
+          where: { id: payment.id, status: { in: ["CREATED", "PENDING", "FAILED", "CANCELLED"] } },
+          data: { status: "SUCCEEDED", providerTransactionId: update.providerTransactionId, failureReason: null },
+        });
+        if (moved.count === 0) return;
+
+        if (order.status === "CANCELLED") {
+          // Money arrived for an order that no longer exists: it must go back.
+          await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUND_PENDING" } });
+          await tx.orderEvent.create({
+            data: {
+              orderId: order.id,
+              type: "PAYMENT_STATUS_CHANGED",
+              fromValue: order.paymentStatus,
+              toValue: "REFUND_PENDING",
+              actorType: "PROVIDER",
+              reason: "תשלום התקבל להזמנה שבוטלה",
+            },
+          });
+          await enqueueOrderNotifications(tx, order, "DELIVERY_ALERT", undefined, `cancelled:${payment.id}`);
+          return;
+        }
+
+        const confirmed = order.status === "PENDING_PAYMENT";
+        await tx.order.update({
+          where: { id: order.id },
+          data: {
+            paymentStatus: "PAID",
+            ...(confirmed ? { status: "PENDING_CONFIRMATION" } : {}),
+          },
+        });
         await tx.orderEvent.create({
           data: {
             orderId: order.id,
             type: "PAYMENT_STATUS_CHANGED",
             fromValue: order.paymentStatus,
-            toValue: "REFUND_PENDING",
-            actorType: "PROVIDER",
-            reason: "תשלום התקבל להזמנה שבוטלה",
+            toValue: "PAID",
+            actorType: PROVIDER_ACTOR.type,
+            actorLabel: provider.label,
           },
         });
-        await enqueueOrderNotifications(tx, order, "DELIVERY_ALERT");
+        if (confirmed) {
+          await tx.orderEvent.create({
+            data: {
+              orderId: order.id,
+              type: "STATUS_CHANGED",
+              fromValue: "PENDING_PAYMENT",
+              toValue: "PENDING_CONFIRMATION",
+              actorType: "SYSTEM",
+              reason: "התשלום אושר",
+            },
+          });
+          await enqueueOrderNotifications(tx, order, "NEW_ORDER");
+          await enqueueOrderNotifications(tx, order, "ORDER_RECEIVED");
+        }
         return;
       }
 
-      const confirmed = order.status === "PENDING_PAYMENT";
-      await tx.order.update({
-        where: { id: order.id },
-        data: {
-          paymentStatus: "PAID",
-          ...(confirmed ? { status: "PENDING_CONFIRMATION" } : {}),
-        },
+      // failed / cancelled — never overrides a success, and never overwrites
+      // a duplicate-charge marker.
+      if (current.failureReason === DUPLICATE_CHARGE_REASON) return;
+      const next = update.state === "cancelled" ? "CANCELLED" : "FAILED";
+      const moved = await tx.payment.updateMany({
+        where: { id: payment.id, status: { in: ["CREATED", "PENDING"] } },
+        data: { status: next, failureReason: update.state },
       });
-      await tx.orderEvent.create({
-        data: {
-          orderId: order.id,
-          type: "PAYMENT_STATUS_CHANGED",
-          fromValue: order.paymentStatus,
-          toValue: "PAID",
-          actorType: PROVIDER_ACTOR.type,
-          actorLabel: provider.label,
-        },
-      });
-      if (confirmed) {
+      if (moved.count === 0) return;
+      if (order.paymentStatus === "PENDING") {
+        await tx.order.update({ where: { id: order.id }, data: { paymentStatus: next } });
         await tx.orderEvent.create({
           data: {
             orderId: order.id,
-            type: "STATUS_CHANGED",
-            fromValue: "PENDING_PAYMENT",
-            toValue: "PENDING_CONFIRMATION",
-            actorType: "SYSTEM",
-            reason: "התשלום אושר",
+            type: "PAYMENT_STATUS_CHANGED",
+            fromValue: "PENDING",
+            toValue: next,
+            actorType: "PROVIDER",
+            actorLabel: provider.label,
+            reason: update.state === "cancelled" ? "הלקוח ביטל את התשלום" : "התשלום נדחה",
           },
         });
-        await enqueueOrderNotifications(tx, order, "NEW_ORDER");
-        await enqueueOrderNotifications(tx, order, "ORDER_RECEIVED");
       }
-      return;
-    }
-
-    // failed / cancelled — never overrides a success.
-    const next = update.state === "cancelled" ? "CANCELLED" : "FAILED";
-    const moved = await tx.payment.updateMany({
-      where: { id: payment.id, status: { in: ["CREATED", "PENDING"] } },
-      data: { status: next, failureReason: update.state },
     });
-    if (moved.count === 0) return;
-    const order = await tx.order.findUniqueOrThrow({ where: { id: payment.orderId } });
-    if (order.paymentStatus === "PENDING") {
-      await tx.order.update({ where: { id: order.id }, data: { paymentStatus: next } });
-      await tx.orderEvent.create({
-        data: {
-          orderId: order.id,
-          type: "PAYMENT_STATUS_CHANGED",
-          fromValue: "PENDING",
-          toValue: next,
-          actorType: "PROVIDER",
-          actorLabel: provider.label,
-          reason: update.state === "cancelled" ? "הלקוח ביטל את התשלום" : "התשלום נדחה",
-        },
-      });
+
+  try {
+    await applyInTransaction();
+  } catch (error) {
+    // Backstop: the partial unique index rejected a second SUCCEEDED row
+    // (a race the order lock should already have serialised). Re-apply;
+    // this time the duplicate-charge branch records it for refund.
+    if (
+      update.state === "succeeded" &&
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      await applyInTransaction();
+    } else {
+      throw error;
     }
-  });
+  }
 
   await finish({ paymentId: payment.id });
   return { outcome: "applied", orderId: payment.orderId };
 }
+
+/** Minimum seconds between provider lookups for the same order. */
+export const RECONCILE_THROTTLE_SECONDS = 15;
 
 /**
  * Pulls the payment state from the provider (server to server) and applies it.
@@ -284,6 +390,16 @@ export async function reconcilePayment(
   });
   if (!payment?.providerPaymentId) return;
   try {
+    // Guest polling must not turn into a provider lookup per poll: at most
+    // one reconcile per order per window, across all instances. The webhook
+    // remains the primary path; this is only the fallback.
+    const { allowed } = await hitRateLimit(
+      db,
+      rateLimitKey("payment-reconcile", orderId),
+      1,
+      RECONCILE_THROTTLE_SECONDS,
+    );
+    if (!allowed) return;
     const update = await provider.getPaymentStatus(payment.providerPaymentId);
     if (update && update.state !== "pending") {
       await applyPaymentUpdate(db, provider, { ...update, paymentId: payment.id });
@@ -298,17 +414,41 @@ export async function reconcilePayment(
 
 export type RefundOutcome = { ok: true } | { ok: false; error: string };
 
-/** Refunds the successful online payment of an order whose payment is REFUND_PENDING or PAID. */
+/**
+ * Refunds an order's online charge: a recorded duplicate charge first (that
+ * is the money that must go back), otherwise the successful payment.
+ *
+ * The refund is claimed atomically BEFORE the provider is called by
+ * reserving the full amount in `refundedAgorot`; a concurrent refund loses
+ * the claim and never reaches the provider. On provider failure the claim
+ * is released so the admin can retry. A claim left behind by a crashed
+ * process (full amount reserved, still not REFUNDED, untouched for
+ * REFUND_CLAIM_STALE_MS) may be re-claimed.
+ */
+const REFUND_CLAIM_STALE_MS = 10 * 60_000;
+
 export async function refundOrderPayment(
   db: PrismaClient,
   provider: PaymentProvider,
   orderId: string,
   actor: Actor,
 ): Promise<RefundOutcome> {
-  const payment = await db.payment.findFirst({
-    where: { orderId, provider: provider.name, status: "SUCCEEDED" },
+  const duplicate = await db.payment.findFirst({
+    where: {
+      orderId,
+      provider: provider.name,
+      status: "FAILED",
+      failureReason: DUPLICATE_CHARGE_REASON,
+      providerTransactionId: { not: null },
+    },
     orderBy: { createdAt: "desc" },
   });
+  const payment =
+    duplicate ??
+    (await db.payment.findFirst({
+      where: { orderId, provider: provider.name, status: "SUCCEEDED" },
+      orderBy: { createdAt: "desc" },
+    }));
   if (!payment?.providerTransactionId) {
     return { ok: false, error: "לא נמצא תשלום מקוון שהושלם להזמנה הזו" };
   }
@@ -317,13 +457,45 @@ export async function refundOrderPayment(
     return { ok: false, error: "מצב התשלום אינו מאפשר החזר" };
   }
 
-  const refundable = payment.amountAgorot - payment.refundedAgorot;
-  const result = await provider.refundPayment(payment.providerTransactionId, refundable);
+  const staleClaim =
+    payment.refundedAgorot >= payment.amountAgorot &&
+    Date.now() - payment.updatedAt.getTime() > REFUND_CLAIM_STALE_MS;
+  const refundable = staleClaim ? payment.amountAgorot : payment.amountAgorot - payment.refundedAgorot;
+  if (refundable <= 0) {
+    return { ok: false, error: "החזר כבר בוצע או נמצא בתהליך עבור ההזמנה הזו" };
+  }
+
+  // Atomic claim: exactly one caller reserves the amount.
+  const claim = await db.payment.updateMany({
+    where: {
+      id: payment.id,
+      status: payment.status,
+      refundedAgorot: payment.refundedAgorot,
+      ...(staleClaim ? { updatedAt: payment.updatedAt } : {}),
+    },
+    data: { refundedAgorot: payment.amountAgorot },
+  });
+  if (claim.count === 0) {
+    return { ok: false, error: "החזר כבר נמצא בתהליך עבור ההזמנה הזו" };
+  }
+  await db.order.updateMany({
+    where: { id: orderId, paymentStatus: "PAID" },
+    data: { paymentStatus: "REFUND_PENDING" },
+  });
+
+  let result;
+  try {
+    result = await provider.refundPayment(payment.providerTransactionId, refundable);
+  } catch (error) {
+    result = { ok: false as const, error: error instanceof Error ? error.message : "refund failed" };
+  }
   if (!result.ok) {
     log.error("payment.refund_failed", { orderId, reason: result.error.slice(0, 200) });
-    await db.order.updateMany({
-      where: { id: orderId, paymentStatus: "PAID" },
-      data: { paymentStatus: "REFUND_PENDING" },
+    // Release the claim so the refund can be retried; the order stays
+    // REFUND_PENDING so it remains visible as needing a refund.
+    await db.payment.updateMany({
+      where: { id: payment.id, status: payment.status, refundedAgorot: payment.amountAgorot },
+      data: { refundedAgorot: payment.refundedAgorot },
     });
     return { ok: false, error: "ההחזר נדחה אצל ספק הסליקה. יש לבדוק במסוף הספק." };
   }
@@ -333,20 +505,30 @@ export async function refundOrderPayment(
       where: { id: payment.id },
       data: { status: "REFUNDED", refundedAgorot: payment.amountAgorot },
     });
-    await tx.order.update({ where: { id: orderId }, data: { paymentStatus: "REFUNDED" } });
+    // Returning a duplicate charge leaves the original payment in place:
+    // the order is simply PAID again. Returning the real charge refunds it.
+    const otherSucceeded = duplicate
+      ? await tx.payment.findFirst({
+          where: { orderId, status: "SUCCEEDED", id: { not: payment.id } },
+          select: { id: true },
+        })
+      : null;
+    const nextStatus =
+      duplicate && otherSucceeded && order.status !== "CANCELLED" ? "PAID" : "REFUNDED";
+    await tx.order.update({ where: { id: orderId }, data: { paymentStatus: nextStatus } });
     await tx.orderEvent.create({
       data: {
         orderId,
         type: "PAYMENT_STATUS_CHANGED",
-        fromValue: order.paymentStatus,
-        toValue: "REFUNDED",
+        fromValue: "REFUND_PENDING",
+        toValue: nextStatus,
         actorType: actor.type,
         actorId: actor.id ?? null,
         actorLabel: actor.label ?? null,
         reason: result.reference ? `אסמכתת החזר ${result.reference}` : null,
       },
     });
-    await enqueueOrderNotifications(tx, order, "ORDER_REFUNDED");
+    await enqueueOrderNotifications(tx, order, "ORDER_REFUNDED", undefined, payment.id);
   });
   return { ok: true };
 }

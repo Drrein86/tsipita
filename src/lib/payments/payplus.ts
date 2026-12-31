@@ -41,6 +41,16 @@ function env(): Env {
   };
 }
 
+/**
+ * Fail closed: on a production deployment anything other than an explicit
+ * PAYPLUS_ENV=production is a misconfiguration, not a silent sandbox.
+ * Charging real guests through the dev endpoint (or thinking we charge
+ * while we don't) must be impossible; online payment simply turns off.
+ */
+export function payplusProductionMisconfigured(): boolean {
+  return process.env.VERCEL_ENV === "production" && process.env.PAYPLUS_ENV !== "production";
+}
+
 function safeEqual(a: string, b: string): boolean {
   const left = Buffer.from(a);
   const right = Buffer.from(b);
@@ -97,6 +107,7 @@ export class PayPlusProvider implements PaymentProvider {
   readonly label = "PayPlus";
 
   isConfigured(): boolean {
+    if (payplusProductionMisconfigured()) return false;
     const { apiKey, secretKey, pageUid } = env();
     return Boolean(apiKey && secretKey && pageUid);
   }
@@ -108,6 +119,9 @@ export class PayPlusProvider implements PaymentProvider {
   private async call(path: string, body: Json): Promise<Json> {
     const { apiKey, secretKey, sandbox } = env();
     if (!apiKey || !secretKey) throw new Error("PayPlus is not configured");
+    if (payplusProductionMisconfigured()) {
+      throw new Error("PAYPLUS_ENV must be production on a production deployment");
+    }
     const response = await fetch(`${sandbox ? SANDBOX_URL : PRODUCTION_URL}${path}`, {
       method: "POST",
       headers: {

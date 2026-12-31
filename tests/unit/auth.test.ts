@@ -22,6 +22,25 @@ describe("password hashing", () => {
     expect(await verifyPassword("anything", "plain-text")).toBe(false);
   });
 
+  it("rejects out-of-bounds scrypt parameters instead of running them", async () => {
+    const salt = Buffer.alloc(16).toString("base64");
+    const hash = Buffer.alloc(64).toString("base64");
+    // Huge N (memory DoS), non-power-of-two N, absurd r/p, tiny salt/hash,
+    // non-numeric parameters: all must fail fast, never reach scrypt.
+    for (const stored of [
+      `scrypt$${2 ** 30}$8$1$${salt}$${hash}`,
+      `scrypt$32769$8$1$${salt}$${hash}`,
+      `scrypt$32768$9999$1$${salt}$${hash}`,
+      `scrypt$32768$8$9999$${salt}$${hash}`,
+      `scrypt$32768$8$1$${Buffer.alloc(2).toString("base64")}$${hash}`,
+      `scrypt$32768$8$1$${salt}$${Buffer.alloc(4).toString("base64")}`,
+      `scrypt$abc$8$1$${salt}$${hash}`,
+      `scrypt$-32768$8$1$${salt}$${hash}`,
+    ]) {
+      expect(await verifyPassword("anything", stored)).toBe(false);
+    }
+  });
+
   it("requires a reasonable password", () => {
     expect(passwordProblem("short1")).not.toBeNull();
     expect(passwordProblem("onlyletterslong")).not.toBeNull();

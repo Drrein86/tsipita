@@ -2,12 +2,13 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import {
   conversionClick,
   gaMeasurementId,
-  isPrivatePath,
+  isAdminPath,
+  pageViewParams,
   safeLinkUrl,
   safePagePath,
 } from "@/lib/analytics";
@@ -37,24 +38,57 @@ export type AnalyticsItem = {
   quantity: number;
 };
 
+/**
+ * Events fired before the inline init script defines `gtag` (an early
+ * add_to_cart, begin_checkout on mount, the first page_view) used to be
+ * lost: a plain `{event}` object in dataLayer is GTM format, which
+ * gtag.js ignores. They queue here instead and flush, in order, as soon
+ * as the tag is configured. Once `gtag` exists its own dataLayer queue
+ * preserves order until gtag.js loads.
+ */
+const eventQueue: { event: string; params: Record<string, unknown> }[] = [];
+
+function gaReady(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.__tzifitaGaReady) &&
+    typeof window.gtag === "function"
+  );
+}
+
+function flushEventQueue() {
+  if (!gaReady()) return;
+  while (eventQueue.length > 0) {
+    const next = eventQueue.shift()!;
+    window.gtag!("event", next.event, next.params);
+  }
+}
+
 function push(event: string, params: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
   window.dataLayer = window.dataLayer ?? [];
   window.dataLayer.push({ event, ...params });
-  window.gtag?.("event", event, params);
+  if (!GA_ID) return;
+  eventQueue.push({ event, params });
+  flushEventQueue();
 }
 
 /**
  * GA4 + conversion tracking, live once NEXT_PUBLIC_GA_MEASUREMENT_ID is set
- * in Vercel. The admin and private order-status links are never measured,
- * and no customer detail (order token, WhatsApp message text) is sent.
+ * in Vercel. The tag config sends no page_view of its own
+ * (`send_page_view: false`): every pathname change — the first load and
+ * client-side navigations alike — sends one manual, sanitised page_view.
+ * The admin is never measured, an order-status link is reported only as
+ * `/order/[token]`, and no customer detail (order token, WhatsApp message
+ * text, free-text notes) is ever sent.
  */
 export function GoogleAnalytics({ nonce }: { nonce?: string }) {
   const pathname = usePathname() ?? "/";
-  const privatePage = isPrivatePath(pathname);
+  const lastPageView = useRef<string | null>(null);
+  const lastViewMenu = useRef(false);
 
   useEffect(() => {
-    if (!GA_ID || pathname === "/admin" || pathname.startsWith("/admin/")) return;
+    if (!GA_ID || isAdminPath(pathname)) return;
     function onClick(event: MouseEvent) {
       const target = event.target as HTMLElement;
       const anchor = target.closest("a");
@@ -84,10 +118,49 @@ export function GoogleAnalytics({ nonce }: { nonce?: string }) {
   // after the tag already loaded on a public page.
   useEffect(() => {
     if (!GA_ID) return;
-    window[`ga-disable-${GA_ID}`] = pathname === "/admin" || pathname.startsWith("/admin/");
+    window[`ga-disable-${GA_ID}`] = isAdminPath(pathname);
+    if (isAdminPath(pathname)) {
+      // Coming back to the same public page afterwards is a new view.
+      lastPageView.current = null;
+      lastViewMenu.current = false;
+    }
   }, [pathname]);
 
-  if (!GA_ID || pathname === "/admin" || pathname.startsWith("/admin/")) return null;
+  // Manual page_view per pathname (deduplicated against StrictMode
+  // double-effects), plus view_menu once per visit to the menu page.
+  // Events queue until the tag is ready, so the first view is not lost.
+  useEffect(() => {
+    if (!GA_ID) return;
+    const params = pageViewParams(pathname, window.location.origin);
+    if (params && lastPageView.current !== pathname) {
+      lastPageView.current = pathname;
+      push("page_view", params);
+    }
+    if (pathname === "/menu") {
+      if (!lastViewMenu.current) {
+        lastViewMenu.current = true;
+        push("view_menu", { page_path: "/menu" });
+      }
+    } else {
+      lastViewMenu.current = false;
+    }
+  }, [pathname]);
+
+  // Flush anything queued before the init script ran.
+  useEffect(() => {
+    if (!GA_ID || eventQueue.length === 0) return;
+    flushEventQueue();
+    if (eventQueue.length === 0) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      flushEventQueue();
+      if (eventQueue.length === 0 || tries > 120) window.clearInterval(timer);
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [pathname]);
+
+  if (!GA_ID || isAdminPath(pathname)) return null;
   return (
     <>
       <Script
@@ -96,10 +169,30 @@ export function GoogleAnalytics({ nonce }: { nonce?: string }) {
         nonce={nonce}
       />
       <Script id="ga4-init" strategy="afterInteractive" nonce={nonce}>
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA_ID}',{send_page_view:${privatePage ? 'false' : 'true'},page_path:'${safePagePath(pathname)}',page_location:location.origin+'${safePagePath(pathname)}'});window.__tzifitaGaReady=true;`}
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA_ID}',{send_page_view:false});window.__tzifitaGaReady=true;`}
       </Script>
     </>
   );
+}
+
+/** A dish was opened (dialog or dish page). Menu data only — no PII. */
+export function trackViewItem(item: AnalyticsItem) {
+  push("view_item", {
+    currency: "ILS",
+    value: item.price * item.quantity,
+    items: [item],
+    page_path: typeof window === "undefined" ? undefined : safePagePath(window.location.pathname),
+  });
+}
+
+/** A line was added to the cart. The free-text note is never included. */
+export function trackAddToCart(item: AnalyticsItem) {
+  push("add_to_cart", {
+    currency: "ILS",
+    value: item.price * item.quantity,
+    items: [item],
+    page_path: typeof window === "undefined" ? undefined : safePagePath(window.location.pathname),
+  });
 }
 
 /** The guest reached the checkout page. Fired once per checkout visit. */
@@ -143,7 +236,9 @@ export function trackOrderPlaced(order: PlacedOrder) {
   };
   window.dataLayer = window.dataLayer ?? [];
   window.dataLayer.push({ event: "order_placed", ...params });
-  window.gtag?.("event", "purchase", params);
+  if (!GA_ID) return;
+  eventQueue.push({ event: "purchase", params });
+  flushEventQueue();
 }
 
 /**
@@ -168,11 +263,12 @@ export function flushPendingPurchase(transactionId: string) {
     const order = JSON.parse(raw) as PlacedOrder;
     if (order.transactionId !== transactionId) return;
     // Returning from the payment provider is a fresh page load: wait until
-    // the tag has run its config, or the purchase would be queued before it.
+    // the tag has run its config before marking the purchase sent, or a
+    // quick exit could lose it while the dedupe flag says otherwise.
     let tries = 0;
     const timer = window.setInterval(() => {
       tries += 1;
-      if (window.__tzifitaGaReady && window.gtag) {
+      if (gaReady()) {
         window.clearInterval(timer);
         trackOrderPlaced(order);
       } else if (tries > 60) {

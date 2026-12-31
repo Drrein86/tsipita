@@ -48,7 +48,10 @@ export function OrderActions({
 
   const next = allowedNextStatuses(order).filter((status) => status !== "CANCELLED");
   const canCancel = allowedNextStatuses(order).includes("CANCELLED");
-  const manualPayments = allowedManualPayment(order.paymentStatus, order.paymentMethod);
+  // Marking a manual refund needs the refund permission, same as a provider refund.
+  const manualPayments = allowedManualPayment(order.paymentStatus, order.paymentMethod).filter(
+    (status) => status !== "REFUNDED" || canRefund,
+  );
   const refundable = canRefund && order.paymentMethod === "online" && ["PAID", "REFUND_PENDING"].includes(order.paymentStatus);
 
   function run(action: () => Promise<ActionResult>) {

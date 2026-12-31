@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated data, not code: one ~140KB base64 JPEG string. ESLint's
+    // parser overflows its stack on it ("Maximum call stack size
+    // exceeded"); there is nothing in it to lint.
+    "src/lib/dish-hamburger-data.ts",
   ]),
 ]);
 

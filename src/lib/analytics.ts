@@ -25,6 +25,25 @@ export function safePagePath(pathname: string): string {
   return pathname;
 }
 
+export function isAdminPath(pathname: string): boolean {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
+/**
+ * Parameters for the manual `page_view` (the tag config sends none).
+ * The admin is never measured; an order-status link is reported only as
+ * `/order/[token]`, so the private token never reaches Google. Query
+ * strings and fragments are never included.
+ */
+export function pageViewParams(
+  pathname: string,
+  origin: string,
+): { page_path: string; page_location: string } | null {
+  if (isAdminPath(pathname)) return null;
+  const pagePath = safePagePath(pathname);
+  return { page_path: pagePath, page_location: `${origin}${pagePath}` };
+}
+
 export type ConversionClick = "phone_click" | "whatsapp_click" | "begin_checkout_click" | "order_click";
 
 /** Which conversion a link click represents, if any. */
