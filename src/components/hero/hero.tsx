@@ -101,7 +101,7 @@ export function Hero({
           />
           <div className="hero-float relative">
             <Image
-              src="/images/hero-burger.webp"
+              src="/images/hero-burger.png"
               alt="המבורגר בדימונה — ההמבורגר של ציפיתה על האש"
               width={1024}
               height={935}
