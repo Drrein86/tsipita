@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/dimona", destination: "/dimona/restaurants", permanent: true },
       { source: "/menu/hamburger", destination: "/menu/burger", permanent: true },
+      { source: "/menu/burgers", destination: "/menu/burger", permanent: true },
       { source: "/menu/pargiyot", destination: "/menu/pargit", permanent: true },
       { source: "/menu/arayes", destination: "/menu/arais", permanent: true },
       { source: "/delivery", destination: "/dimona/food-delivery", permanent: true },

@@ -231,6 +231,7 @@ export function TrustBand({ address }: { address: string | null }) {
 
 
 const DIMONA_LINKS = [
+  { href: "/dimona/restaurants", label: "מסעדות בדימונה" },
   { href: "/menu/burger", label: "המבורגר בדימונה" },
   { href: "/menu/grilled-meat", label: "בשרים בדימונה" },
   { href: "/menu/pargit", label: "פרגית בדימונה" },
@@ -261,7 +262,8 @@ export function DimonaFoodSection() {
         </h2>
         <div className="text-ash mt-5 grid max-w-4xl gap-4 text-[1.05rem] leading-relaxed sm:grid-cols-2">
           <p>
-            בין המסעדות בדימונה, ציפיתה היא המקום של הבשר: המבורגר עסיסי,
+            בין המסעדות בדימונה, ציפיתה היא המקום של הבשר — כשר, במרכז
+            המסחרי, ופתוח עד 02:00 בלילה: המבורגר עסיסי,
             פרגית וקבב מהגריל, שניצל טרי, סביח בפיתה, אסאדו בבישול ארוך
             ואנטריקוט על האש. כל מנה נבנית לפי הטעם שלך — פיתה, בגט, פרנה,
             גבטה או חלה, עם סלטים ורטבים שאתה בוחר.

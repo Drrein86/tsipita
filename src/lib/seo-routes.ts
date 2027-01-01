@@ -63,7 +63,6 @@ export const CATEGORY_ROUTES = [
 
 /** The category a dish page links back to. A dish can also appear in other categories. */
 export const PRIMARY_CATEGORY: Record<string, string> = {
-  hamburger: "burgers",
   sabich: "sandwiches",
   schnitzel: "sandwiches",
   pargiyot: "chicken",
@@ -112,6 +111,9 @@ export function isReservedSlug(slug: string, dishId?: string): boolean {
 }
 
 export function categoryPublicPath(slug: string): string {
+  // The burgers category holds a single dish; its public page is the dish
+  // page itself, so the two URLs never compete for "המבורגר בדימונה".
+  if (slug === "burgers") return "/menu/burger";
   return `/menu/${slug}`;
 }
 
