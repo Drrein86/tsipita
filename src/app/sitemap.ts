@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const available = menu.dishes.filter((dish) => dish.isAvailable && dish.variants.length > 0);
   const ids = new Set(available.map((dish) => dish.id));
 
-  const categoryUrls = CATEGORY_ROUTES.filter((route) => route.dishIds.some((id) => ids.has(id))).map((route) => ({
+  const categoryUrls = CATEGORY_ROUTES.filter((route) => route.slug !== "burgers" && route.dishIds.some((id) => ids.has(id))).map((route) => ({
     url: `${SITE_URL}${categoryPublicPath(route.slug)}`,
     changeFrequency: "weekly" as const,
     priority: 0.8,
@@ -26,7 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return [{
       url: `${SITE_URL}${path}`,
       changeFrequency: "weekly" as const,
-      priority: 0.7,
+      priority: dish.id === "hamburger" ? 0.9 : 0.7,
       ...(absoluteImageUrl(dish.imageUrl) ? { images: [absoluteImageUrl(dish.imageUrl)!] } : {}),
     }];
   });
@@ -43,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...DIMONA_PAGES.map((page) => ({
       url: `${SITE_URL}${dimonaPath(page.slug)}`,
       changeFrequency: "weekly" as const,
-      priority: 0.85,
+      priority: page.slug === "restaurants" ? 0.95 : 0.85,
     })),
     ...categoryUrls,
     ...dishUrls,

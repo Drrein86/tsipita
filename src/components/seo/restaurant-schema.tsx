@@ -110,7 +110,7 @@ export function RestaurantSchema({
     }));
   if (openingHours.length > 0) restaurant.openingHoursSpecification = openingHours;
 
-  const sameAs = [settings.instagramUrl, settings.tiktokUrl].filter(Boolean);
+  const sameAs = [BRAND.facebookUrl, settings.instagramUrl, settings.tiktokUrl].filter(Boolean);
   if (sameAs.length > 0) restaurant.sameAs = sameAs;
 
   const schema = {

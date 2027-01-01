@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { jsonForScript } from "@/components/seo/json-ld";
 import { contentSecurityPolicy } from "@/lib/security/csp";
 import { dishCopyFor } from "@/lib/seo-copy";
-import { dishPath, isReservedSlug } from "@/lib/seo-routes";
+import { categoryPublicPath, dishPath, isReservedSlug } from "@/lib/seo-routes";
+import { TRACKED_KEYWORDS } from "@/lib/growth/keywords";
 
 describe("structured data", () => {
   it("cannot be closed early by text from the admin", () => {
@@ -52,5 +53,13 @@ describe("content security policy", () => {
 
   it("does not upgrade requests on a plain-http host", () => {
     expect(contentSecurityPolicy("abc", { dev: false, https: false })).not.toContain("upgrade-insecure-requests");
+  });
+});
+
+describe("first-place targets", () => {
+  it("one page owns the hamburger query", () => {
+    expect(categoryPublicPath("burgers")).toBe("/menu/burger");
+    expect(TRACKED_KEYWORDS.find((k) => k.query === "המבורגר בדימונה")?.targetPath).toBe("/menu/burger");
+    expect(TRACKED_KEYWORDS.find((k) => k.query === "מסעדות בדימונה")?.targetPath).toBe("/dimona/restaurants");
   });
 });
