@@ -108,7 +108,7 @@ function MealRow({ meal, dishes }: { meal: Meal; dishes: Dish[] }) {
           </span>
         </div>
         {savings > 0 ? (
-          <span className="text-bone absolute top-4 start-4 rounded-full bg-[linear-gradient(135deg,#ff2a3d,#a80e1e)] px-3.5 py-1.5 text-sm font-black shadow-[0_12px_26px_-10px_rgba(245,30,50,0.9)]">
+          <span className="text-bone absolute top-4 start-4 rounded-full bg-[linear-gradient(135deg,#c40f22,#960b1b)] px-3.5 py-1.5 text-sm font-black shadow-[0_12px_26px_-10px_rgba(245,30,50,0.9)]">
             חוסכים <Price amount={savings} />
           </span>
         ) : null}
@@ -136,7 +136,7 @@ function MealRow({ meal, dishes }: { meal: Meal; dishes: Dish[] }) {
                   prefix={hasPriceRange(dish.variants) ? "החל מ-" : undefined}
                   className="text-bone text-lg [&_.text-ash]:text-gold"
                 />
-                <span className="bg-brand/15 text-brand group-hover:bg-brand group-hover:text-bone flex h-9 w-9 items-center justify-center rounded-full transition-colors">
+                <span className="bg-brand-dark/15 text-brand-text group-hover:bg-brand-dark group-hover:text-bone flex h-9 w-9 items-center justify-center rounded-full transition-colors">
                   <PlusIcon className="h-4 w-4" />
                 </span>
               </span>

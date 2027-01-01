@@ -1,4 +1,19 @@
+import { SITE_URL } from "@/lib/brand";
+
 /** Public menu URLs. Slugs are stable and do not overlap between dishes and categories. */
+
+/**
+ * Absolute URL for a stored image, for sitemap/schema/OG output. Stored
+ * values are site-relative (`/images/...`) or already absolute (Cloudinary /
+ * Vercel Blob); blindly prefixing SITE_URL would corrupt the absolute ones.
+ */
+export function absoluteImageUrl(imageUrl: string | null | undefined): string | null {
+  const value = imageUrl?.trim();
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value)) return value;
+  if (value.startsWith("//")) return `https:${value}`;
+  return `${SITE_URL}${value.startsWith("/") ? value : `/${value}`}`;
+}
 
 export const DISH_ROUTES = [
   { id: "hamburger", slug: "burger" },
@@ -42,7 +57,7 @@ export const CATEGORY_ROUTES = [
   {
     slug: "drinks",
     label: "שתייה",
-    dishIds: ["can-cola", "can-zero", "can-fanta", "can-sprite", "bottle-cola", "bottle-zero", "water", "soda"],
+    dishIds: ["can-cola", "can-zero", "can-fanta", "can-sprite", "bottle-cola", "bottle-zero", "nestea", "water", "soda"],
   },
 ] as const;
 

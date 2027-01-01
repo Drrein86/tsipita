@@ -96,14 +96,24 @@ export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
 /* ---------- Admin forms ---------- */
 
+/**
+ * Stored images are site-relative or on the two hosts next.config allows
+ * for next/image (Cloudinary, Vercel Blob). Anything else would break at
+ * render time and corrupt absolute URLs in the sitemap/schema, so it is
+ * refused here. `//host/...` is not site-relative and is refused too.
+ */
 const imageUrlField = z
   .string()
   .trim()
   .max(500)
   .refine(
     (value) =>
-      value === "" || value.startsWith("/") || /^https?:\/\//.test(value),
-    "כתובת תמונה חייבת להתחיל ב-/ או ב-http",
+      value === "" ||
+      (value.startsWith("/") && !value.startsWith("//")) ||
+      /^https:\/\/(res\.cloudinary\.com|[a-z0-9-]+\.public\.blob\.vercel-storage\.com)\//i.test(
+        value,
+      ),
+    "כתובת תמונה חייבת להתחיל ב-/ או להיות מ-Cloudinary / Vercel Blob",
   );
 
 export const dishFormSchema = z.object({

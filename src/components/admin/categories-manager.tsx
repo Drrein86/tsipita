@@ -193,7 +193,7 @@ export function CategoriesManager({
                         }
                       }}
                       aria-label={`מחיקת ${category.name}`}
-                      className="text-ash hover:text-brand flex h-9 w-9 items-center justify-center rounded-full transition-colors disabled:opacity-35"
+                      className="text-ash hover:text-brand-text flex h-9 w-9 items-center justify-center rounded-full transition-colors disabled:opacity-35"
                     >
                       <TrashIcon className="h-4 w-4" />
                     </button>

@@ -46,12 +46,14 @@ export function Hero({
             <span className="block text-[clamp(3.4rem,14vw,5.75rem)]">
               ההמבורגר{" "}
             </span>
-            <span className="block whitespace-nowrap bg-[linear-gradient(100deg,#ff4657_0%,#f51e32_45%,#cda96e_115%)] bg-clip-text text-[clamp(2rem,8.2vw,3.55rem)] text-transparent">
+            {/* No whitespace-nowrap: on narrow screens the line must wrap
+                instead of overflowing the viewport. */}
+            <span className="block bg-[linear-gradient(100deg,#ff4657_0%,#f51e32_45%,#cda96e_115%)] bg-clip-text text-[clamp(2rem,8.2vw,3.55rem)] text-transparent">
               שלא יוצא לך מהראש
             </span>
           </h2>
 
-          <p className="font-script text-brand mt-4 inline-block -rotate-2 text-[clamp(1.9rem,6vw,2.6rem)] leading-none">
+          <p className="font-script text-brand-text mt-4 inline-block -rotate-2 text-[clamp(1.9rem,6vw,2.6rem)] leading-none">
             {BRAND.slogan}
           </p>
 
@@ -83,7 +85,7 @@ export function Hero({
           >
             {FACTS.map(({ label, Icon }) => (
               <li key={label} className="flex items-center gap-2.5 font-bold">
-                <span className="bg-brand/15 text-brand flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
+                <span className="bg-brand/15 text-brand-text flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="text-[0.95rem] leading-snug">{label}</span>
@@ -99,11 +101,12 @@ export function Hero({
           />
           <div className="hero-float relative">
             <Image
-              src="/images/hero-burger.png"
+              src="/images/hero-burger.webp"
               alt="המבורגר בדימונה — ההמבורגר של ציפיתה על האש"
               width={1024}
               height={935}
               sizes="(max-width: 1024px) 90vw, 640px"
+              quality={82}
               priority
               className="hero-burger-cutout pointer-events-none relative block h-auto w-full object-contain"
             />
@@ -121,7 +124,7 @@ export function Hero({
                 </span>
                 <Price amount={dishPrice} className="text-bone text-xl" />
               </span>
-              <span className="bg-brand text-bone flex h-11 w-11 items-center justify-center rounded-full text-xl font-black shadow-[0_12px_26px_-10px_rgba(245,30,50,0.9)] transition-transform group-hover:scale-105">
+              <span className="bg-brand-dark text-bone flex h-11 w-11 items-center justify-center rounded-full text-xl font-black shadow-[0_12px_26px_-10px_rgba(245,30,50,0.9)] transition-transform group-hover:scale-105">
                 +
               </span>
             </button>
@@ -135,7 +138,7 @@ export function Hero({
           >
             {FACTS.map(({ label, Icon }) => (
               <li key={label} className="flex items-center gap-2 font-bold">
-                <span className="bg-brand/15 text-brand flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
+                <span className="bg-brand/15 text-brand-text flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="text-[0.88rem] leading-snug">{label}</span>
@@ -186,7 +189,7 @@ function HeroAtmosphere() {
           src="/images/smoke-b.jpg"
           alt=""
           loading="lazy"
-          className="hero-smoke-side absolute -top-[12%] -right-[24%] h-[125%] w-[92%] max-w-none object-cover"
+          className="hero-smoke-side absolute max-sm:hidden -top-[12%] -right-[24%] h-[125%] w-[92%] max-w-none object-cover"
         />
         <div className="hero-smoke-curl absolute -bottom-[28%] left-[18%] hidden h-[120%] w-[72%] md:block">
           <img

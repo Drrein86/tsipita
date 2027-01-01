@@ -106,13 +106,13 @@ test.describe("admin session", () => {
     expect(response.headers()["location"]).toMatch(/\/admin\/login$/);
   });
 
-  test("a server action replayed from another site is rejected", async ({ page, request }) => {
+  test("a login replayed from another site is rejected", async ({ page, request }) => {
     const email = await createAdmin("OWNER");
     await page.goto("/admin/login");
     await page.getByLabel("מייל").fill(email);
     await page.getByLabel("סיסמה").fill("wrong-password-0");
     const [sent] = await Promise.all([
-      page.waitForRequest((item) => item.method() === "POST" && Boolean(item.headers()["next-action"])),
+      page.waitForRequest((item) => item.method() === "POST" && item.url().includes("/api/admin/login")),
       page.getByRole("button", { name: "כניסה" }).click(),
     ]);
 
@@ -121,13 +121,13 @@ test.describe("admin session", () => {
     void _length;
     const headers = { ...captured, origin: "https://evil.example" };
     const body = sent.postDataBuffer()!.toString("latin1").replace("wrong-password-0", "letters4and5digits");
-    const response = await request.post("/admin/login", { headers, data: Buffer.from(body, "latin1"), maxRedirects: 0 });
+    const response = await request.post("/api/admin/login", { headers, data: Buffer.from(body, "latin1"), maxRedirects: 0 });
     expect(response.status()).toBeGreaterThanOrEqual(400);
     expect(response.headers()["set-cookie"] ?? "").not.toContain("tsipita_admin");
     expect(await db.adminSession.count()).toBe(0);
 
     // The identical request from our own origin does sign in — so it was the origin that was refused.
-    const same = await request.post("/admin/login", {
+    const same = await request.post("/api/admin/login", {
       headers: { ...headers, origin: "http://localhost:3100" },
       data: Buffer.from(body, "latin1"),
       maxRedirects: 0,

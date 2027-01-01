@@ -40,7 +40,7 @@ export default async function AdminLoginPage({
   const loginError = LOGIN_ERROR[(await searchParams).error ?? ""];
 
   return (
-    <div className="flex min-h-dvh items-center justify-center px-5 py-16">
+    <main id="main" tabIndex={-1} className="flex min-h-dvh items-center justify-center px-5 py-16 outline-none">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex justify-center">
           <Logo withSlogan />
@@ -60,7 +60,7 @@ export default async function AdminLoginPage({
               {loginError ? (
                 <p
                   role="alert"
-                  className="border-brand/50 bg-brand/10 text-bone mt-4 rounded-xl border px-4 py-3 text-[0.88rem] font-semibold"
+                  className="border-brand/50 bg-brand-dark/10 text-bone mt-4 rounded-xl border px-4 py-3 text-[0.88rem] font-semibold"
                 >
                   {loginError}
                 </p>
@@ -70,13 +70,13 @@ export default async function AdminLoginPage({
           ) : (
             <p
               role="alert"
-              className="border-brand/40 bg-brand/10 text-bone mt-6 rounded-xl border px-4 py-3 text-[0.88rem] leading-relaxed"
+              className="border-brand/40 bg-brand-dark/10 text-bone mt-6 rounded-xl border px-4 py-3 text-[0.88rem] leading-relaxed"
             >
               {NOTICE[state]}
             </p>
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

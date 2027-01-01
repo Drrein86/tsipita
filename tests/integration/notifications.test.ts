@@ -89,11 +89,34 @@ describe("notification outbox", () => {
     expect(alert[0]).toMatchObject({ channel: "EMAIL", audience: "BUSINESS", status: "PENDING" });
   });
 
-  it("marks an unconfigured channel as waiting for setup, not as an order failure", async () => {
+  it("an unconfigured channel waits in PENDING with a long backoff, never a final SKIPPED", async () => {
     const row = await order();
-    await processOutbox(db, { senders: senders({ kind: "not_configured", error: "WHATSAPP_ACCESS_TOKEN missing" }) });
-    expect(await db.notificationOutbox.count({ where: { status: "SKIPPED" } })).toBe(3);
+    const summary = await processOutbox(db, {
+      senders: senders({ kind: "not_configured", error: "WHATSAPP_ACCESS_TOKEN missing" }),
+    });
+    expect(summary.skipped).toBe(3);
+    const rows = await db.notificationOutbox.findMany();
+    expect(rows).toHaveLength(3);
+    for (const notice of rows) {
+      expect(notice.status).toBe("PENDING");
+      // Attempt not burned, retry far in the future: it will send by itself
+      // once the channel is configured.
+      expect(notice.attempts).toBe(0);
+      expect(notice.nextAttemptAt.getTime()).toBeGreaterThan(Date.now() + 3600_000);
+      expect(notice.lastError).toContain("ממתין להגדרה");
+    }
     expect((await db.order.findUniqueOrThrow({ where: { id: row.id } })).status).toBe("PENDING_CONFIRMATION");
+    // Not due, so a later run does not pick them up yet.
+    expect((await processOutbox(db, { senders: senders({ kind: "sent", providerMessageId: "m" }) })).claimed).toBe(0);
+  });
+
+  it("revives legacy SKIPPED rows instead of leaving them final", async () => {
+    await order();
+    await db.notificationOutbox.updateMany({ data: { status: "SKIPPED" } });
+    const fake = senders({ kind: "sent", providerMessageId: "m1" });
+    const summary = await processOutbox(db, { senders: fake });
+    expect(summary.sent).toBe(3);
+    expect(await db.notificationOutbox.count({ where: { status: "SKIPPED" } })).toBe(0);
   });
 
   it("the admin can send a skipped or failed notice again", async () => {
@@ -113,11 +136,12 @@ describe("notification outbox", () => {
     expect(await requeueNotification(db, sent.id)).toBe(false);
   });
 
-  it("without real credentials the real senders skip instead of sending", async () => {
+  it("without real credentials the real senders wait instead of sending", async () => {
     await order();
     const summary = await processOutbox(db);
     expect(summary.sent).toBe(0);
     expect(summary.skipped).toBe(3);
+    expect(await db.notificationOutbox.count({ where: { status: "PENDING" } })).toBe(3);
   });
 
   it("routes the owner alert to ORDER_NOTIFICATION_EMAIL even if the admin field differs", async () => {

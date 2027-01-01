@@ -141,8 +141,13 @@ test.describe("order handling", () => {
   test("notifications without credentials wait for setup and resend keeps them safe", async ({ page, browser }) => {
     const { number } = await placeCashOrder(page);
     const order = await db.order.findUniqueOrThrow({ where: { number } });
+    // Unconfigured channels wait in PENDING with a long backoff, not final.
     await expect
-      .poll(async () => db.notificationOutbox.count({ where: { orderId: order.id, status: "SKIPPED" } }))
+      .poll(async () =>
+        db.notificationOutbox.count({
+          where: { orderId: order.id, status: "PENDING", lastError: { startsWith: "ממתין להגדרה" } },
+        }),
+      )
       .toBeGreaterThan(0);
     expect(await db.notificationOutbox.count({ where: { orderId: order.id, status: "SENT" } })).toBe(0);
 

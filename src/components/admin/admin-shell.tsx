@@ -86,7 +86,7 @@ export function AdminShell({
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "block shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors",
-                      active ? "bg-brand text-bone" : "text-ash hover:bg-bone/5 hover:text-bone",
+                      active ? "bg-brand-dark text-bone" : "text-ash hover:bg-bone/5 hover:text-bone",
                     )}
                   >
                     {link.label}
@@ -98,7 +98,7 @@ export function AdminShell({
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 print:max-w-none print:p-0">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 outline-none sm:px-6 print:max-w-none print:p-0">{children}</main>
     </div>
   );
 }

@@ -36,7 +36,7 @@ export function OrderingSwitch({ accepting, canEdit }: { accepting: boolean; can
           }
           className={cn(
             "rounded-full px-5 py-2.5 text-sm font-black transition-colors disabled:opacity-60",
-            accepting ? "border-brand text-bone hover:bg-brand border" : "bg-brand text-bone hover:bg-brand/85",
+            accepting ? "border-brand text-bone hover:bg-brand-dark border" : "bg-brand-dark text-bone hover:bg-brand-dark/85",
           )}
         >
           {pending ? "מעדכן…" : accepting ? "השהיית הזמנות" : "פתיחת הזמנות"}

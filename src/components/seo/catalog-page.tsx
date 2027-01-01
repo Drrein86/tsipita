@@ -8,6 +8,7 @@ import { Price } from "@/components/ui/price";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { categoryCopy, dishCopyFor } from "@/lib/seo-copy";
 import {
+  absoluteImageUrl,
   CATEGORY_ROUTES,
   DISH_ROUTES,
   PRIMARY_CATEGORY,
@@ -70,7 +71,7 @@ function menuItem(dish: Dish, path: string | null) {
     "@type": "MenuItem",
     name: dish.name,
     ...(dish.description ? { description: dish.description } : {}),
-    ...(dish.imageUrl ? { image: `${SITE_URL}${dish.imageUrl}` } : {}),
+    ...(absoluteImageUrl(dish.imageUrl) ? { image: absoluteImageUrl(dish.imageUrl) } : {}),
     ...(path ? { url: `${SITE_URL}${path}` } : {}),
     ...(offerFor(dish) ? { offers: offerFor(dish) } : {}),
   };
@@ -140,7 +141,7 @@ function DishFacts({ dish, menu }: { dish: Dish; menu: MenuData }) {
           {dish.variants.map((variant) => (
             <li key={variant.id} className="flex items-baseline justify-between gap-4">
               <span className="text-bone">{variant.label}</span>
-              <Price amount={variant.price} className="text-brand text-xl" />
+              <Price amount={variant.price} className="text-brand-text text-xl" />
             </li>
           ))}
         </ul>
@@ -186,7 +187,7 @@ function DishFacts({ dish, menu }: { dish: Dish; menu: MenuData }) {
               <li key={meal.id} className="text-ash">
                 <span className="text-bone font-bold">{meal.name}</span>
                 {meal.description ? ` — ${meal.description}` : ""} תוספת{" "}
-                <Price amount={meal.price} className="text-brand" />
+                <Price amount={meal.price} className="text-brand-text" />
               </li>
             ))}
           </ul>
@@ -232,7 +233,10 @@ function CategoryView({
   const faqs = [
     {
       q: `מה יש ב${match.label}?`,
-      a: dishes.map((dish) => dish.name).join(", ") + ".",
+      a:
+        dishes.length > 0
+          ? dishes.map((dish) => dish.name).join(", ") + "."
+          : "כרגע אין מנות זמינות בקטגוריה הזו. אפשר לראות את שאר התפריט.",
     },
     {
       q: "איפה מזמינים?",
@@ -301,13 +305,15 @@ function CategoryView({
                   <DishImage
                     src={dish.imageUrl}
                     alt={dish.description ? `${dish.name}. ${dish.description}` : dish.name}
-                    sizes="(max-width: 640px) 100vw, 33vw"
+                    // Grid: 1 col, 2 from sm, 3 from lg, gap-6 inside the
+                    // 80rem shell (padding 40/48/64px).
+                    sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) calc(50vw - 36px), (max-width: 1279px) calc(33.33vw - 37px), 389px"
                   />
                 </div>
                 <div className="flex flex-1 flex-col gap-3 p-4">
                   <h3 className="text-bone text-2xl leading-tight">
                     {href ? (
-                      <Link href={href} className="hover:text-brand">
+                      <Link href={href} className="hover:text-brand-text">
                         {dish.name}
                       </Link>
                     ) : (
@@ -319,7 +325,7 @@ function CategoryView({
                     <Price
                       amount={dishFromPrice(dish.variants)}
                       prefix={ranged ? "החל מ-" : undefined}
-                      className="text-brand text-xl"
+                      className="text-brand-text text-xl"
                     />
                   </p>
                   {dish.variants.length > 1 ? (
@@ -432,12 +438,14 @@ function DishView({
           <DishImage
             src={dish.imageUrl}
             alt={dish.description ? `${dish.name}. ${dish.description}` : dish.name}
-            sizes="(max-width: 1024px) 100vw, 55vw"
+            // Full shell width below lg; the 1.1fr column of the
+            // 1.1fr/0.9fr grid (gap-8) above it. This page's one LCP image.
+            sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 48px), (max-width: 1279px) calc(55vw - 53px), 651px"
             priority
           />
         </div>
         <div>
-          <p className="text-brand text-sm font-black tracking-[0.25em] uppercase">{BRAND.name}</p>
+          <p className="text-brand-text text-sm font-black tracking-[0.25em] uppercase">{BRAND.name}</p>
           <h1 className="display-title mt-2 text-[clamp(2.8rem,8vw,5rem)]">
             {copy.h1}
           </h1>
@@ -450,7 +458,7 @@ function DishView({
             <Price
               amount={dishFromPrice(dish.variants)}
               prefix={hasPriceRange(dish.variants) ? "החל מ-" : undefined}
-              className="text-brand text-3xl"
+              className="text-brand-text text-3xl"
             />
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -495,7 +503,7 @@ function DishView({
         <ul aria-label="עוד על אוכל בדימונה" className="mt-6 flex flex-wrap gap-2">
           <li><Link href="/dimona/food-delivery" className="chip hover:border-brand/60">משלוחים בדימונה</Link></li>
           <li><Link href="/dimona/restaurants" className="chip hover:border-brand/60">מסעדות בדימונה</Link></li>
-          <li><Link href="/dimona/open-late" className="chip hover:border-brand/60">אוכל פתוח עכשיו בדימונה</Link></li>
+          <li><Link href="/dimona/open-late" className="chip hover:border-brand/60">אוכל עד 02:00 בדימונה</Link></li>
           <li><Link href="/menu" className="chip hover:border-brand/60">התפריט המלא</Link></li>
         </ul>
       </section>

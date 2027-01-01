@@ -138,7 +138,7 @@ export function MealsManager({
                 ממה הארוחה מורכבת
               </legend>
               {errors.optionGroupIds ? (
-                <p className="text-brand mb-2 text-[0.8rem]">
+                <p className="text-brand-text mb-2 text-[0.8rem]">
                   {errors.optionGroupIds}
                 </p>
               ) : null}
@@ -278,7 +278,7 @@ export function MealsManager({
                         }
                       }}
                       aria-label={`מחיקת ${meal.name}`}
-                      className="text-ash hover:text-brand flex h-9 w-9 items-center justify-center rounded-full"
+                      className="text-ash hover:text-brand-text flex h-9 w-9 items-center justify-center rounded-full"
                     >
                       <TrashIcon className="h-4 w-4" />
                     </button>

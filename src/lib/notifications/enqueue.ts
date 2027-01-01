@@ -1,7 +1,7 @@
 import type { NotificationAudience, NotificationChannel } from "@prisma/client";
 
 import type { Db } from "@/lib/db/menu-repo";
-import { businessEmailRecipient, ownerNotificationEmail } from "@/lib/notifications/destinations";
+import { businessEmailRecipient, envNotificationEmailConfigured } from "@/lib/notifications/destinations";
 import type { NotificationSettings } from "@/lib/types";
 
 /**
@@ -30,7 +30,11 @@ export async function readNotificationSettings(db: Db): Promise<NotificationSett
     },
   });
   return {
-    notificationEmail: ownerNotificationEmail(row?.notificationEmail),
+    // Stored value only: this object reaches the admin form, and the env
+    // address must neither be displayed there nor saved back into the DB.
+    // Sending resolves the env address in businessEmailRecipient().
+    notificationEmail: row?.notificationEmail ?? null,
+    emailFromEnv: envNotificationEmailConfigured(),
     notificationWhatsapp: row?.notificationWhatsapp ?? null,
     emailEnabled: row?.emailEnabled ?? true,
     whatsappEnabled: row?.whatsappEnabled ?? true,
@@ -75,12 +79,17 @@ function targets(
   return list;
 }
 
-/** Idempotent: a second call for the same order and template adds nothing. */
+/**
+ * Idempotent: a second call for the same order and template adds nothing.
+ * `dedupeSuffix` distinguishes repeatable events (a second charge, a second
+ * refund) so their alert is not swallowed by an earlier one for this order.
+ */
 export async function enqueueOrderNotifications(
   db: Db,
   order: OrderContact,
   template: NotificationTemplate,
   settings?: NotificationSettings,
+  dedupeSuffix?: string,
 ): Promise<number> {
   const resolved = settings ?? (await readNotificationSettings(db));
   const rows = targets(template, order, resolved).map((target) => ({
@@ -89,7 +98,7 @@ export async function enqueueOrderNotifications(
     channel: target.channel,
     audience: target.audience,
     recipient: target.recipient,
-    dedupeKey: `${order.id}:${template}:${target.channel}:${target.audience}`,
+    dedupeKey: `${order.id}:${template}:${target.channel}:${target.audience}${dedupeSuffix ? `:${dedupeSuffix}` : ""}`,
   }));
   if (rows.length === 0) return 0;
   const result = await db.notificationOutbox.createMany({ data: rows, skipDuplicates: true });

@@ -21,7 +21,7 @@
 מימוש: `src/lib/payments/payplus.ts`.
 
 משתנים: `PAYPLUS_API_KEY`, `PAYPLUS_SECRET_KEY`, `PAYPLUS_PAYMENT_PAGE_UID`.  
-`PAYPLUS_ENV=production` לחיוב אמיתי; כל ערך אחר → sandbox (`restapidev.payplus.co.il`).
+`PAYPLUS_ENV=production` לחיוב אמיתי; כל ערך אחר → sandbox (`restapidev.payplus.co.il`). **Fail-closed לשני הכיוונים**: ב־Production בלי `PAYPLUS_ENV=production` הסליקה כבויה, וב־Preview עם `PAYPLUS_ENV=production` הסליקה כבויה (מפתחות אמיתיים לא רצים על Preview). Webhook עם `transaction_type` מחוץ ל־allowlist (Charge/Refund/Cancellation/IPN) מתעלם. החזר שנתקע באמצע (claim ישן) לא מוחזר שוב אוטומטית — בדיקה ידנית במסוף הספק, כדי לא להחזיר פעמיים.
 
 זרימה:
 
@@ -42,7 +42,8 @@
 
 - `PAYMENT_PROVIDER=test`
 - `ALLOW_TEST_PAYMENTS=1`
-- `VERCEL_ENV` אינו `production`
+- `VERCEL_ENV` אינו `production` וגם `NODE_ENV` אינו `production`
+- `TEST_PAYMENT_SECRET` מוגדר (אין סוד ברירת מחדל)
 
 הסימולטור חותם callback ל־webhook האמיתי (`x-test-signature`). הפניה חזרה רק לאותו origin.
 

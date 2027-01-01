@@ -34,9 +34,12 @@ function descriptionFor(pathname: string): string {
 export function RestaurantSchema({
   settings,
   pathname = "/",
+  priceRange,
 }: {
   settings: SiteSettings;
   pathname?: string;
+  /** Computed from the live menu by the caller; omitted when unknown. */
+  priceRange?: string;
 }) {
   const restaurantId = `${SITE_URL}/#restaurant`;
   const restaurant: Record<string, unknown> = {
@@ -46,6 +49,7 @@ export function RestaurantSchema({
     alternateName: BRAND.name,
     slogan: BRAND.slogan,
     url: SITE_URL,
+    logo: { "@type": "ImageObject", url: `${SITE_URL}/icon.svg` },
     image: [
       `${SITE_URL}/images/hero-burger.jpg`,
       `${SITE_URL}/images/hero-sandwich.jpg`,
@@ -61,7 +65,7 @@ export function RestaurantSchema({
       url: `${SITE_URL}/menu`,
       inLanguage: "he-IL",
     },
-    priceRange: "₪",
+    ...(priceRange ? { priceRange } : {}),
     acceptsReservations: false,
     currenciesAccepted: "ILS",
   };

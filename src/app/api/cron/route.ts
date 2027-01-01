@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
 
   const db = getPrisma();
   try {
-    const outbox = await processOutbox(db, { limit: 50 });
+    const outbox = await processOutbox(db, { limit: 20, timeBudgetMs: 40_000 });
     const expired = await expireAbandonedPayments(db, 60);
     const prunedLimits = await pruneRateLimits(db);
     const prunedSessions = await db.adminSession.deleteMany({

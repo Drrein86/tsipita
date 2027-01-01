@@ -37,6 +37,7 @@ import {
   lineChoiceOf,
   lineTotal,
 } from "@/lib/pricing";
+import { radioGroupKeyDown } from "@/lib/radio-keys";
 import type { CartLine, OrderType, Promotion, SiteSettings } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { addressSchema, checkoutSchema } from "@/lib/validation";
@@ -346,7 +347,7 @@ export function CheckoutForm({
 
               <fieldset className="card-surface p-5 sm:p-6">
                 <legend className="font-display text-bone float-start mb-1 w-full text-[1.6rem] leading-tight">איך לקבל</legend>
-                <div role="radiogroup" aria-label="אופן קבלת ההזמנה" className="clear-both mt-4 grid gap-3 sm:grid-cols-2">
+                <div role="radiogroup" aria-label="אופן קבלת ההזמנה" onKeyDown={radioGroupKeyDown} className="clear-both mt-4 grid gap-3 sm:grid-cols-2">
                   {canPickup ? (
                     <OrderTypeOption
                       active={!delivering}
@@ -371,7 +372,7 @@ export function CheckoutForm({
                   ) : null}
                 </div>
                 {noFulfillment ? (
-                  <p role="alert" className="text-brand mt-3 text-[0.9rem] font-semibold">
+                  <p role="alert" className="text-brand-text mt-3 text-[0.9rem] font-semibold">
                     כרגע אין אפשרות לקבל הזמנה באתר. אפשר להתקשר אלינו.
                   </p>
                 ) : !canDeliver ? (
@@ -384,7 +385,7 @@ export function CheckoutForm({
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
                       <label htmlFor="address-city" className="text-bone mb-2 block text-[0.95rem] font-bold">
-                        עיר <span className="text-brand">*</span>
+                        עיר <span className="text-brand-text">*</span>
                       </label>
                       <select
                         id="address-city"
@@ -403,7 +404,7 @@ export function CheckoutForm({
                         ))}
                       </select>
                       {fieldErrors["address.city"] ? (
-                        <p id="address-city-error" className="text-brand mt-1.5 text-[0.82rem]">
+                        <p id="address-city-error" className="text-brand-text mt-1.5 text-[0.82rem]">
                           {fieldErrors["address.city"]}
                         </p>
                       ) : (
@@ -549,7 +550,7 @@ export function CheckoutForm({
               <ul className="divide-bone/10 divide-y" aria-label="המנות בהזמנה">
                 {orderable.map((line) => (
                   <li key={line.key} className="flex gap-3 py-3">
-                    <span className="num text-brand shrink-0 font-black">{line.quantity}×</span>
+                    <span className="num text-brand-text shrink-0 font-black">{line.quantity}×</span>
                     <div className="min-w-0 flex-1">
                       <p className="text-bone font-bold">
                         {line.meal ? `${line.meal.name} ${line.dishName}` : line.dishName}
@@ -580,7 +581,7 @@ export function CheckoutForm({
                   </span>
                   <LineDetails line={line} className="text-[0.78rem]" />
                   {status === "unavailable" ? (
-                    <span className="text-brand block text-[0.78rem] font-bold">לא זמינה</span>
+                    <span className="text-brand-text block text-[0.78rem] font-bold">לא זמינה</span>
                   ) : null}
                 </span>
                 <Price amount={lineTotal(line)} className="text-bone shrink-0 text-[0.95rem]" />
@@ -597,14 +598,14 @@ export function CheckoutForm({
         />
 
         {belowMinimum ? (
-          <p className="text-brand mt-4 text-[0.85rem] font-semibold">
+          <p className="text-brand-text mt-4 text-[0.85rem] font-semibold">
             המינימום להזמנה{zone ? ` למשלוח ל${zone.city}` : ""} הוא{" "}
-            <Price amount={minimum} className="text-brand" />
+            <Price amount={minimum} className="text-brand-text" />
           </p>
         ) : null}
 
         {hasUnavailable ? (
-          <p role="alert" className="text-brand mt-4 text-[0.85rem] font-semibold">
+          <p role="alert" className="text-brand-text mt-4 text-[0.85rem] font-semibold">
             יש בסל מנה שאינה זמינה. <Link href="/cart" className="underline">לעדכון הסל</Link>
           </p>
         ) : null}
@@ -622,7 +623,7 @@ export function CheckoutForm({
           <p
             role="alert"
             data-testid="checkout-error"
-            className="border-brand/50 bg-brand/10 text-bone mt-4 rounded-2xl border px-4 py-3 text-[0.9rem] font-semibold"
+            className="border-brand/50 bg-brand-dark/10 text-bone mt-4 rounded-2xl border px-4 py-3 text-[0.9rem] font-semibold"
           >
             {error}
           </p>
@@ -705,9 +706,9 @@ function StepPill({
         className={cn(
           "num flex h-9 w-9 items-center justify-center rounded-full border text-sm font-black",
           active
-            ? "bg-brand border-brand text-bone shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]"
+            ? "bg-brand-dark border-brand text-bone shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]"
             : done
-              ? "border-brand bg-brand/15 text-brand"
+              ? "border-brand bg-brand/15 text-brand-text"
               : "border-bone/20 text-ash",
         )}
       >
@@ -753,6 +754,7 @@ function PaymentChoice({
           id="paymentMethod"
           tabIndex={-1}
           aria-label="אמצעי תשלום"
+          onKeyDown={radioGroupKeyDown}
           aria-describedby={error ? "paymentMethod-error" : undefined}
           className="clear-both mt-4 grid gap-3 sm:grid-cols-2"
         >
@@ -782,7 +784,7 @@ function PaymentChoice({
         </p>
       ) : null}
       {error ? (
-        <p id="paymentMethod-error" className="text-brand mt-2 text-[0.82rem]">
+        <p id="paymentMethod-error" className="text-brand-text mt-2 text-[0.82rem]">
           {error}
         </p>
       ) : null}
@@ -812,7 +814,7 @@ function Field({
     <div className={className}>
       <label htmlFor={id} className="text-bone mb-2 block text-[0.95rem] font-bold">
         {label}
-        {required ? <span className="text-brand"> *</span> : null}
+        {required ? <span className="text-brand-text"> *</span> : null}
       </label>
       <input
         id={id}
@@ -826,7 +828,7 @@ function Field({
         {...rest}
       />
       {error ? (
-        <p id={`${id}-error`} className="text-brand mt-1.5 text-[0.82rem]">
+        <p id={`${id}-error`} className="text-brand-text mt-1.5 text-[0.82rem]">
           {error}
         </p>
       ) : null}
@@ -861,7 +863,7 @@ function OrderTypeOption({
       )}
     >
       {active ? (
-        <span className="bg-brand text-bone absolute top-3 end-3 flex h-7 w-7 items-center justify-center rounded-full shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]">
+        <span className="bg-brand-dark text-bone absolute top-3 end-3 flex h-7 w-7 items-center justify-center rounded-full shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]">
           <CheckIcon className="h-4 w-4" />
         </span>
       ) : null}
@@ -869,7 +871,7 @@ function OrderTypeOption({
         <span
           className={cn(
             "mb-3 flex h-12 w-12 items-center justify-center rounded-2xl",
-            active ? "bg-brand text-bone" : "bg-bone/[0.06] text-gold",
+            active ? "bg-brand-dark text-bone" : "bg-bone/[0.06] text-gold",
           )}
         >
           {icon}

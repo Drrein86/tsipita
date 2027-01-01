@@ -13,6 +13,7 @@ import {
 } from "react";
 
 import * as cartStore from "@/components/cart/cart-store";
+import { trackAddToCart } from "@/components/layout/google-analytics";
 import { lineTotal } from "@/lib/pricing";
 import type { CartLine } from "@/lib/types";
 
@@ -67,7 +68,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addLine = useCallback(
-    (line: CartLine) => pulse(cartStore.addLine(line)),
+    (line: CartLine) => {
+      pulse(cartStore.addLine(line));
+      // Menu data only: the line's free-text note never leaves the browser.
+      trackAddToCart({
+        item_id: line.dishId,
+        item_name: line.dishName,
+        item_variant: line.variantLabel,
+        price: line.unitPrice,
+        quantity: line.quantity,
+      });
+    },
     [pulse],
   );
   const replaceLine = useCallback(

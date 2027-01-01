@@ -30,18 +30,48 @@ export async function hashPassword(password: string): Promise<string> {
   return ["scrypt", N, R, P, salt.toString("base64"), hash.toString("base64")].join("$");
 }
 
+/**
+ * Bounds for parameters read back from a stored hash. The stored string is
+ * data, not trusted input: without limits a corrupted or planted hash
+ * (huge N, giant salt/hash) turns one login attempt into a memory/CPU DoS.
+ * Current parameters are N=2^15, r=8, p=1, 16-byte salt, 64-byte hash;
+ * the bounds leave room to raise them later.
+ */
+const MAX_SCRYPT_MEMORY = 256 * 1024 * 1024;
+
+function parseBoundedInt(value: string, min: number, max: number): number | null {
+  if (!/^\d+$/.test(value)) return null;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed >= min && parsed <= max ? parsed : null;
+}
+
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  if (password.length > 1024) return false;
   const parts = stored.split("$");
   if (parts.length !== 6 || parts[0] !== "scrypt") return false;
-  const [, n, r, p, saltB64, hashB64] = parts;
+  const [, nRaw, rRaw, pRaw, saltB64, hashB64] = parts;
+  const n = parseBoundedInt(nRaw, 2 ** 10, 2 ** 19);
+  const r = parseBoundedInt(rRaw, 1, 32);
+  const p = parseBoundedInt(pRaw, 1, 16);
+  if (n === null || r === null || p === null) return false;
+  if ((n & (n - 1)) !== 0) return false; // scrypt requires N to be a power of two
+  const memory = 128 * r * (n + p);
+  if (memory > MAX_SCRYPT_MEMORY) return false;
+  const salt = Buffer.from(saltB64, "base64");
   const expected = Buffer.from(hashB64, "base64");
-  const actual = await scrypt(password.normalize("NFKC"), Buffer.from(saltB64, "base64"), expected.length, {
-    N: Number(n),
-    r: Number(r),
-    p: Number(p),
-    maxmem: 128 * Number(n) * Number(r) * 2,
-  });
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
+  if (salt.length < 8 || salt.length > 64) return false;
+  if (expected.length < 16 || expected.length > 128) return false;
+  try {
+    const actual = await scrypt(password.normalize("NFKC"), salt, expected.length, {
+      N: n,
+      r,
+      p,
+      maxmem: memory * 2,
+    });
+    return actual.length === expected.length && timingSafeEqual(actual, expected);
+  } catch {
+    return false;
+  }
 }
 
 /** Burns the same time as a real check, so "no such user" isn't faster. */

@@ -31,8 +31,15 @@ describe("owner notification inbox", () => {
     process.env.ORDER_NOTIFICATION_EMAIL = "inbox@example.test";
     expect(ownerNotificationEmail("admin@example.test")).toBe("inbox@example.test");
     expect(
-      businessEmailRecipient({ notificationEmail: "admin@example.test", emailEnabled: false }),
+      businessEmailRecipient({ notificationEmail: "admin@example.test", emailEnabled: true }),
     ).toBe("inbox@example.test");
+  });
+
+  it("emailEnabled=false stops business email even when the env inbox is set", () => {
+    process.env.ORDER_NOTIFICATION_EMAIL = "inbox@example.test";
+    expect(
+      businessEmailRecipient({ notificationEmail: "admin@example.test", emailEnabled: false }),
+    ).toBe(null);
   });
 
   it("falls back to the admin field only when email is enabled", () => {

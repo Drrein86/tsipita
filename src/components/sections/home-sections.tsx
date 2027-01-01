@@ -45,9 +45,9 @@ export function FeaturedDishes({ dishes }: { dishes: Dish[] }) {
       <div className="section-shell">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow">הכי מבוקשים</p>
+            <p className="eyebrow">מהתפריט</p>
             <h2 id="featured-heading" className="section-title mt-3">
-              מנות מומלצות
+              מנות נבחרות
             </h2>
           </div>
           <ButtonLink href="/menu" variant="outline" className="max-sm:hidden">
@@ -97,7 +97,7 @@ export function FeaturedDishes({ dishes }: { dishes: Dish[] }) {
                     {dish.badges.map((badge) => (
                       <span
                         key={badge}
-                        className="text-bone rounded-full bg-[linear-gradient(135deg,#ff2a3d,#a80e1e)] px-3 py-1.5 text-[0.72rem] font-black shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]"
+                        className="text-bone rounded-full bg-[linear-gradient(135deg,#c40f22,#960b1b)] px-3 py-1.5 text-[0.72rem] font-black shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]"
                       >
                         {BADGE_LABELS[badge]}
                       </span>
@@ -122,7 +122,7 @@ export function FeaturedDishes({ dishes }: { dishes: Dish[] }) {
                       </span>
                     ) : null}
                   </span>
-                  <span className="bg-brand text-bone flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-[0_12px_26px_-10px_rgba(245,30,50,0.9)] transition-transform group-hover:scale-105">
+                  <span className="bg-brand-dark text-bone flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-[0_12px_26px_-10px_rgba(245,30,50,0.9)] transition-transform group-hover:scale-105">
                     <PlusIcon className="h-5 w-5" />
                   </span>
                 </span>
@@ -170,11 +170,11 @@ export function HowToOrder({ deliveryAvailable }: { deliveryAvailable: boolean }
             <li key={step.title} className="card-surface relative overflow-hidden p-6">
               <span
                 aria-hidden="true"
-                className="font-display text-brand/15 absolute -top-3 end-4 text-[5.5rem] leading-none select-none"
+                className="font-display text-brand-text/15 absolute -top-3 end-4 text-[5.5rem] leading-none select-none"
               >
                 {index + 1}
               </span>
-              <span className="bg-brand text-bone num relative flex h-11 w-11 items-center justify-center rounded-full text-lg font-black shadow-[0_12px_26px_-10px_rgba(245,30,50,0.9)]">
+              <span className="bg-brand-dark text-bone num relative flex h-11 w-11 items-center justify-center rounded-full text-lg font-black shadow-[0_12px_26px_-10px_rgba(245,30,50,0.9)]">
                 {index + 1}
               </span>
               <h3 className="text-bone relative mt-4 text-2xl leading-tight">
@@ -213,7 +213,7 @@ export function TrustBand({ address }: { address: string | null }) {
         <ul className="glass-bar grid grid-cols-2 gap-x-4 gap-y-4 rounded-[1.75rem] p-5 sm:p-6 lg:grid-cols-4">
           {items.map(({ label, Icon }) => (
             <li key={label} className="flex items-center gap-3">
-              <span className="bg-brand/15 text-brand flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
+              <span className="bg-brand/15 text-brand-text flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
                 {Icon ? (
                   <Icon className="h-5 w-5" />
                 ) : (

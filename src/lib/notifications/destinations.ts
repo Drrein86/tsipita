@@ -9,17 +9,26 @@ export function orderFromEmail(): string | null {
   return process.env.ORDER_FROM_EMAIL?.trim() || ORDER_FROM_EMAIL_DEFAULT;
 }
 
-/** Env wins so the private inbox is not copied into the database or the repo. */
+/**
+ * Server-side only: env wins so the private inbox is not copied into the
+ * database or the repo. Never return this value to the admin form — expose
+ * only `envNotificationEmailConfigured()` there.
+ */
 export function ownerNotificationEmail(stored: string | null | undefined): string | null {
   return process.env.ORDER_NOTIFICATION_EMAIL?.trim() || stored?.trim() || null;
+}
+
+/** Whether the env inbox is set, without revealing the address itself. */
+export function envNotificationEmailConfigured(): boolean {
+  return Boolean(process.env.ORDER_NOTIFICATION_EMAIL?.trim());
 }
 
 export function businessEmailRecipient(settings: {
   notificationEmail: string | null;
   emailEnabled: boolean;
 }): string | null {
-  const fromEnv = process.env.ORDER_NOTIFICATION_EMAIL?.trim();
-  if (fromEnv) return fromEnv;
-  if (settings.emailEnabled && settings.notificationEmail) return settings.notificationEmail;
-  return null;
+  // The owner's on/off switch governs every destination, env included:
+  // turning business email off must actually stop it.
+  if (!settings.emailEnabled) return null;
+  return ownerNotificationEmail(settings.notificationEmail);
 }

@@ -190,8 +190,10 @@ export function MenuSection({
           ) : null}
 
           {showTabs ? (
+            // Toggle buttons, not an APG tablist: there is no tabpanel or
+            // arrow-key pattern here, so aria-pressed states the truth.
             <div
-              role="tablist"
+              role="group"
               aria-label="קטגוריות בתפריט"
               className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0"
             >
@@ -200,8 +202,7 @@ export function MenuSection({
                 return (
                   <button
                     key={category.id}
-                    role="tab"
-                    aria-selected={active}
+                    aria-pressed={active}
                     type="button"
                     onClick={() => setActiveCategory(category.id)}
                     className={cn(
@@ -214,7 +215,7 @@ export function MenuSection({
                     {active ? (
                       <motion.span
                         layoutId={`${id}-tab`}
-                        className="absolute inset-0 -z-10 rounded-full bg-[linear-gradient(135deg,#ff2a3d,#c40f22_60%,#960b1b)]"
+                        className="absolute inset-0 -z-10 rounded-full bg-[linear-gradient(135deg,#c40f22,#a80e1e_60%,#7d0a16)]"
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                       />
                     ) : null}
@@ -274,12 +275,9 @@ export function MenuSection({
 
                   <div className="grid gap-4 min-[520px]:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                     {dishes.map((dish, index) => (
-                      <DishCard
-                        key={dish.id}
-                        dish={dish}
-                        index={index}
-                        priority={index < 1}
-                      />
+                      // No priority here: the page's one LCP image (hero or
+                      // dish photo) owns it; cards lazy-load below the fold.
+                      <DishCard key={dish.id} dish={dish} index={index} />
                     ))}
                   </div>
                 </div>
@@ -299,7 +297,7 @@ function CategoryHeading({ categoryId, name }: { categoryId: string; name: strin
 
   return (
     <h3 className="display-title text-4xl sm:text-[2.75rem]">
-      <Link href={href} className="transition-colors hover:text-brand">
+      <Link href={href} className="transition-colors hover:text-brand-text">
         {name}
       </Link>
     </h3>

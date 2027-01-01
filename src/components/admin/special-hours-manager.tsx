@@ -51,7 +51,7 @@ export function SpecialHoursManager({ items }: { items: SpecialHour[] }) {
                     if (result.ok) router.refresh();
                   })
                 }
-                className="text-ash hover:text-brand flex h-10 w-10 items-center justify-center rounded-full"
+                className="text-ash hover:text-brand-text flex h-10 w-10 items-center justify-center rounded-full"
               >
                 <TrashIcon className="h-4 w-4" />
               </button>

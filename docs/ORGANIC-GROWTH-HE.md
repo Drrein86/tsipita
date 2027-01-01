@@ -1,31 +1,42 @@
 # Organic Growth — ציפיתה
 
 מערכת מדידה אורגנית בלי נתונים מדומים. הדשבורד: `/admin/growth`.
+המטרה: לדעת כמה כסף גוגל מכניס לציפיתה — לחיצת הזמנה (`order_click`)
+תמיד נפרדת מהזמנה שהושלמה (`purchase`).
+
+## מצב נוכחי — 1.1.2027
+
+- **GA4 מחובר ועובד.** תג חי מאז 29.12.2026. חיבור GA4 Data API בהרשאת
+  Viewer הושלם ב־31.12.2026 ואומת מול נתונים אמיתיים בדשבורד
+  (1–28.12.2026: 12 כניסות אורגניות מגוגל, 10 משתמשים, 10 לחיצות
+  הזמנה, 4 התחלות תשלום, 0 הזמנות שהושלמו מגוגל, ₪0).
+- **Search Console חסום ב־API (BLOCKED).** הבעלות אומתה ב־29.12.2026
+  והנכס אוסף חשיפות מאז, אבל ה־API מחזיר 403 (אין הרשאה מספיקה)
+  בגלל באג ידוע של גוגל בהוספת חשבון שירות כמשתמש בנכס חדש
+  ("email not found" / "doesn't match a Google Account"). הדשבורד מציג
+  את השגיאה המדויקת ובלי נתוני GSC — לא מספרים מומצאים.
+  המעקף הידוע הוא אימות בעלות מלא (Owner) דרך רשומת TXT; הוא **לא
+  בוצע** ודורש אישור מפורש נפרד. עד אז לא משנים הרשאות Google.
+- שדרוג האנליטיקה של 1.1.2027 נמצא ב־Preview בלבד ולא עלה לייצור.
 
 ## מה כבר בקוד
-- אימות Search Console דרך `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` ב-Vercel.
-- Search Console API לקריאה בלבד: חשיפות, קליקים, CTR, מיקום ממוצע, ביטויים ועמודים, 28 ימים.
-- מעקב 35 עמודי sitemap ו-42 ביטויי דימונה עם עמוד יעד.
-- זיהוי עמודים עם חשיפות גבוהות ו-CTR נמוך, וביטויים במיקום 5–20, עם הצעות פעולה.
-- אירועי המרה ל-dataLayer/GA4: `order_click`, `whatsapp_click`, `phone_click`,
-  `begin_checkout_click`, `begin_checkout`, `order_placed`/`purchase`.
 
-## מה צריך מאליאור
-1. כניסה ל-Google Search Console עם חשבון הגוגל של העסק והוספת tzipita.com.
-2. קוד אימות לאתר או אישור אימות DNS.
-3. הרשאת קריאה: הוספת חשבון שירות כמשתמש בנכס, או אישור OAuth לקריאה בלבד.
-4. מזהה GA4 (`G-…`) ב-`NEXT_PUBLIC_GA_MEASUREMENT_ID` כדי למדוד הזמנות מגוגל. מחובר: Property 571989942.
-
-## משתני סביבה ב-Vercel
-- `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`
-- `NEXT_PUBLIC_GA_MEASUREMENT_ID`
-- `GSC_SITE_URL` (ברירת מחדל `sc-domain:tzipita.com`)
-- חשבון שירות: `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`
-- או OAuth: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN`
-
-בלי החיבורים האלה הדשבורד מציג מצב ריק והוראות, לא מספרים.
+- Search Console API לקריאה בלבד: חשיפות, קליקים, CTR, מיקום ממוצע,
+  ביטויים ועמודים, 28 ימים מול 28 הקודמים (כשייפתח החסם למעלה).
+- מעקב עמודי sitemap וביטויי דימונה עם עמוד יעד.
+- זיהוי עמודים עם חשיפות גבוהות ו־CTR נמוך, וביטויים במיקום 5–20,
+  עם הצעות פעולה.
+- אירועי GA4: `page_view` ידני ומנוקה בכל pathname (בלי `/admin`,
+  קישור הזמנה רק כ־`/order/[token]`, בלי query), `view_menu`,
+  `view_item`, `add_to_cart`, `order_click`, `whatsapp_click`,
+  `phone_click`, `begin_checkout_click`, `begin_checkout`,
+  `order_placed`/`purchase`. בלי PII ובלי הערות חופשיות.
+- דוח GA4: טווח מדויק של 28 ימים (`27daysAgo..today`) מול 28 הקודמים
+  (`55daysAgo..28daysAgo`); משתמשים אורגניים משאילתה אחת לכל התקופה
+  (לא סכום יומי); הזמנות שהושלמו מ־`transactions`, לא מספירת אירועים.
 
 ## REIN Growth מלא (2026-12-29)
+
 - סטטוס חיבורים, בדיקה אחרונה, שגיאות API, עדכון בכל טעינה.
 - SEO: תקופה מול קודמת, גרפים יומי/שבועי/חודשי, עמודים וביטויים מובילים.
 - מכירות GA4 Data API (Google Organic בלבד): כניסות, לחיצת הזמנה נפרדת מהזמנה שהושלמה,
@@ -34,5 +45,18 @@
 - עורך SEO לעמודי דימונה: טיוטה/Preview, פרסום רק באישור ידני. נשמר ב-AuditLog.
 - מתחרי דימונה: תשתית בלבד, בלי מדדים שלא נאספו.
 - אוטומציה: `/api/cron/growth` שבועי (שני 06:00 UTC), דוח והתראות נשמרים.
-- חסר להפעלה מלאה: הרשאת API אחת — חשבון שירות כמשתמש ב-GSC וב-GA4,
-  או OAuth refresh token עם webmasters.readonly + analytics.readonly, ב-Vercel.
+  `/api/cron` הכללי רץ פעם ביום בגלל מגבלת התוכנית ב־Vercel.
+
+## משתני סביבה ב-Vercel
+
+שמות בלבד גם ב־`.env.example`; ערכים רק ב־Vercel, סודות רק בשרת.
+
+- `NEXT_PUBLIC_GA_MEASUREMENT_ID` (ו־`NEXT_PUBLIC_GA_ID` ככינוי ישן)
+- `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`
+- `GA4_PROPERTY_ID` (ברירת מחדל: נכס tzipita.com)
+- `GSC_SITE_URL` (ברירת מחדל `sc-domain:tzipita.com`)
+- חשבון שירות: `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`
+- או OAuth: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN`
+
+בלי החיבורים האלה הדשבורד מציג מצב ריק והוראות, לא מספרים.
+הרשאות Google הן read-only בלבד; שינוי הרשאה או בעלות רק באישור מפורש.

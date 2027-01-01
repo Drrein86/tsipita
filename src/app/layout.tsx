@@ -115,7 +115,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <CartProvider>
           <a
             href="#main"
-            className="bg-brand text-bone focus:ring-bone sr-only rounded-full px-4 py-2 text-sm font-bold focus:not-sr-only focus:fixed focus:top-4 focus:right-4 focus:z-[100]"
+            className="bg-brand-dark text-bone focus:ring-bone sr-only rounded-full px-4 py-2 text-sm font-bold focus:not-sr-only focus:fixed focus:top-4 focus:right-4 focus:z-[100]"
           >
             דלג לתוכן הראשי
           </a>

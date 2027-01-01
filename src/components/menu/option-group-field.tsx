@@ -82,7 +82,7 @@ export function OptionGroupField({
           {group.name}
         </span>
         {group.minSelect > 0 ? (
-          <span className="bg-brand text-bone rounded-full px-2.5 py-1 text-[0.7rem] font-black">
+          <span className="bg-brand-dark text-bone rounded-full px-2.5 py-1 text-[0.7rem] font-black">
             חובה
           </span>
         ) : (
@@ -112,14 +112,14 @@ export function OptionGroupField({
                 className={cn(
                   "flex min-h-11 items-center gap-2 rounded-full border px-4 text-[0.95rem] font-bold transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.96]",
                   on
-                    ? "border-brand/70 bg-brand/15 text-bone shadow-[inset_0_1px_0_rgba(248,242,231,0.1)]"
+                    ? "border-brand/70 bg-brand-dark/15 text-bone shadow-[inset_0_1px_0_rgba(248,242,231,0.1)]"
                     : "border-bone/20 border-dashed text-ash hover:border-gold/50 hover:text-bone",
                 )}
               >
                 <span
                   className={cn(
                     "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
-                    on ? "bg-brand text-bone" : "bg-bone/[0.06] text-ash",
+                    on ? "bg-brand-dark text-bone" : "bg-bone/[0.06] text-ash",
                   )}
                 >
                   {on ? (
@@ -172,7 +172,7 @@ export function OptionGroupField({
                   />
                   <span className="text-bone truncate font-bold">{option.label}</span>
                   {active ? (
-                    <span className="bg-brand text-bone flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
+                    <span className="bg-brand-dark text-bone flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
                       <CheckIcon className="h-3.5 w-3.5" />
                     </span>
                   ) : null}
@@ -209,7 +209,7 @@ export function OptionGroupField({
       ) : null}
 
       {error ? (
-        <p id={`${group.id}-error`} role="alert" className="text-brand mt-2 text-[0.85rem] font-semibold">
+        <p id={`${group.id}-error`} role="alert" className="text-brand-text mt-2 text-[0.85rem] font-semibold">
           {error}
         </p>
       ) : null}

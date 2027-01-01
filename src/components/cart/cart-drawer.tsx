@@ -39,9 +39,25 @@ export function CartDrawer({
     document.addEventListener("keydown", onKeyDown);
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
+    // The drawer mounts inside AnimatePresence while the dish dialog is
+    // still exiting; if that exit moved focus, claim it once painted.
+    const panel = panelRef.current;
+    const raf = requestAnimationFrame(() => {
+      if (panel && !panel.contains(document.activeElement)) {
+        closeRef.current?.focus();
+      }
+    });
     return () => {
+      cancelAnimationFrame(raf);
       document.removeEventListener("keydown", onKeyDown);
-      if (opener?.isConnected) opener.focus();
+      // Same guard as useFocusTrap: never steal focus from a dialog that
+      // opened after this drawer (e.g. editing a line from the cart).
+      const current = document.activeElement;
+      const ours =
+        !current ||
+        current === document.body ||
+        (panel?.contains(current) ?? false);
+      if (ours && opener?.isConnected) opener.focus();
     };
   }, [isOpen, closeCart]);
 
@@ -141,7 +157,7 @@ export function CartDrawer({
                   <button
                     type="button"
                     onClick={clear}
-                    className="text-ash hover:text-brand mt-3 flex min-h-11 items-center px-2 text-[0.88rem] font-bold underline-offset-4 transition-colors hover:underline"
+                    className="text-ash hover:text-brand-text mt-3 flex min-h-11 items-center px-2 text-[0.88rem] font-bold underline-offset-4 transition-colors hover:underline"
                   >
                     ניקוי הסל
                   </button>
@@ -155,7 +171,7 @@ export function CartDrawer({
                     compact
                   />
                   {hasUnavailable ? (
-                    <p role="alert" className="text-brand mt-2 text-[0.8rem] font-semibold">
+                    <p role="alert" className="text-brand-text mt-2 text-[0.8rem] font-semibold">
                       יש בסל מנה שאינה זמינה. יש להסיר אותה כדי להמשיך.
                     </p>
                   ) : null}

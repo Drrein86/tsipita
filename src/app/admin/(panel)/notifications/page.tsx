@@ -5,13 +5,14 @@ import { NotificationsManager } from "@/components/admin/notifications-manager";
 import { requireAdmin } from "@/lib/auth";
 import { emailConfigured, whatsappConfigured } from "@/lib/notifications/channels";
 import { readNotificationSettings } from "@/lib/notifications/enqueue";
+import { NOT_CONFIGURED_PREFIX } from "@/lib/notifications/worker";
 import { referenceOf } from "@/lib/orders/repo";
 import { getPrisma } from "@/lib/prisma";
 
 export default async function AdminNotificationsPage() {
   await requireAdmin("notifications.manage");
   const db = getPrisma();
-  const [settings, recent, counts] = await Promise.all([
+  const [settings, recent, counts, waitingForSetup] = await Promise.all([
     readNotificationSettings(db),
     db.notificationOutbox.findMany({
       orderBy: { createdAt: "desc" },
@@ -19,6 +20,11 @@ export default async function AdminNotificationsPage() {
       include: { order: { select: { id: true, number: true } } },
     }),
     db.notificationOutbox.groupBy({ by: ["status"], _count: true }),
+    // Not-configured rows now wait in PENDING with a long backoff (legacy
+    // rows may still be SKIPPED); count both as "waiting for setup".
+    db.notificationOutbox.count({
+      where: { status: "PENDING", lastError: { startsWith: NOT_CONFIGURED_PREFIX } },
+    }),
   ]);
   const count = (status: string) => counts.find((row) => row.status === status)?._count ?? 0;
 
@@ -47,7 +53,7 @@ export default async function AdminNotificationsPage() {
           <p className="text-ash text-[0.85rem]">
             נשלחו <span className="num">{count("SENT")}</span> · נכשלו <span className="num">{count("FAILED")}</span> · בתור{" "}
             <span className="num">{count("PENDING") + count("PROCESSING")}</span> · ממתינות להגדרה{" "}
-            <span className="num">{count("SKIPPED")}</span>
+            <span className="num">{count("SKIPPED") + waitingForSetup}</span>
           </p>
         </div>
         {recent.length === 0 ? (

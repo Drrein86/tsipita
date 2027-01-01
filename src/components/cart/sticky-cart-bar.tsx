@@ -40,12 +40,12 @@ export function StickyCartBar() {
             type="button"
             onClick={openCart}
             aria-label={`צפייה בהזמנה, ${itemCount} פריטים`}
-            className="text-bone flex h-16 w-full items-center justify-between rounded-[1.4rem] border border-white/15 bg-[linear-gradient(135deg,#ff2a3d,#c40f22_60%,#960b1b)] px-5 font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_22px_48px_-16px_rgba(245,30,50,0.85)] transition-transform active:scale-[0.98]"
+            className="text-bone flex h-16 w-full items-center justify-between rounded-[1.4rem] border border-white/15 bg-[linear-gradient(135deg,#c40f22,#a80e1e_60%,#7d0a16)] px-5 font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_22px_48px_-16px_rgba(245,30,50,0.85)] transition-transform active:scale-[0.98]"
           >
             <span className="flex items-center gap-2">
               <span className="relative">
                 <BagIcon className="h-6 w-6" />
-                <span className="bg-bone text-brand num absolute -top-2 -end-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[0.7rem]">
+                <span className="bg-bone text-brand-text num absolute -top-2 -end-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[0.7rem]">
                   {itemCount}
                 </span>
               </span>

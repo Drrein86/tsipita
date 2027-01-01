@@ -4,6 +4,7 @@ import { hoursConfigured, israelClock, TIME_ZONE } from "@/lib/hours";
 import { fromAgorot } from "@/lib/money";
 import { emailConfigured, whatsappConfigured } from "@/lib/notifications/channels";
 import { readNotificationSettings } from "@/lib/notifications/enqueue";
+import { NOT_CONFIGURED_PREFIX } from "@/lib/notifications/worker";
 import { paymentProviderStatus } from "@/lib/payments";
 import type { SiteSettings } from "@/lib/types";
 
@@ -95,7 +96,15 @@ export async function dashboardData(db: PrismaClient, settings: SiteSettings, no
         ],
       },
     }),
-    db.notificationOutbox.count({ where: { status: "SKIPPED", createdAt: { gte: week } } }),
+    db.notificationOutbox.count({
+      where: {
+        createdAt: { gte: week },
+        OR: [
+          { status: "SKIPPED" },
+          { status: "PENDING", lastError: { startsWith: NOT_CONFIGURED_PREFIX } },
+        ],
+      },
+    }),
     db.orderItem.groupBy({
       by: ["dishName"],
       where: { order: { is: { ...PLACED, createdAt: { gte: month } } } },
@@ -128,7 +137,9 @@ export async function dashboardData(db: PrismaClient, settings: SiteSettings, no
     warnings.push({ text: "לא הוגדרו שעות פעילות — האתר מקבל הזמנות בכל שעה", href: "/admin/settings" });
   }
   if (!settings.phone) warnings.push({ text: "חסר טלפון של העסק", href: "/admin/settings" });
-  if (!notify.notificationEmail) warnings.push({ text: "לא הוגדר מייל לקבלת הזמנות", href: "/admin/notifications" });
+  if (!notify.notificationEmail && !notify.emailFromEnv) {
+    warnings.push({ text: "לא הוגדר מייל לקבלת הזמנות", href: "/admin/notifications" });
+  }
   if (!emailConfigured()) {
     warnings.push({ text: "שליחת מייל ממתינה להגדרה (RESEND_API_KEY, ORDER_FROM_EMAIL)", href: "/admin/notifications" });
   }

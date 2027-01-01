@@ -81,26 +81,80 @@ export async function refreshOrderStatus(token: string): Promise<OrderStatusResu
 
 export type RetryPaymentResult = { ok: true; paymentUrl: string } | { ok: false; error: string };
 
-/** A guest whose card was declined may try again on the same order. */
+/**
+ * A guest whose card was declined may try again on the same order.
+ *
+ * The retry is claimed atomically on the order row before a new payment
+ * page is created: two concurrent retries (double tap, two tabs) cannot
+ * both open a payment page and get charged twice. The loser waits briefly
+ * for the winner's payment URL and returns the same page.
+ */
 export async function retryOrderPayment(token: string): Promise<RetryPaymentResult> {
   const db = getPrisma();
   const provider = getPaymentProvider();
   if (!provider) return { ok: false, error: "תשלום מקוון אינו זמין כרגע" };
 
   const row = await db.order.findUnique({ where: { publicToken: String(token) } });
-  if (!row || row.status !== "PENDING_PAYMENT") {
+  if (
+    !row ||
+    row.status !== "PENDING_PAYMENT" ||
+    !["PENDING", "FAILED", "CANCELLED"].includes(row.paymentStatus)
+  ) {
     return { ok: false, error: "לא ניתן לשלם על ההזמנה הזו" };
   }
-  const open = await db.payment.findFirst({
-    where: { orderId: row.id, status: "PENDING", paymentUrl: { not: null } },
-    orderBy: { createdAt: "desc" },
-  });
-  if (open?.paymentUrl) return { ok: true, paymentUrl: open.paymentUrl };
 
-  await db.order.updateMany({
-    where: { id: row.id, paymentStatus: { in: ["FAILED", "CANCELLED"] } },
-    data: { paymentStatus: "PENDING" },
-  });
+  const openPaymentUrl = async (): Promise<string | null> => {
+    const open = await db.payment.findFirst({
+      where: { orderId: row.id, status: "PENDING", paymentUrl: { not: null } },
+      orderBy: { createdAt: "desc" },
+      select: { paymentUrl: true },
+    });
+    return open?.paymentUrl ?? null;
+  };
+
+  const existing = await openPaymentUrl();
+  if (existing) return { ok: true, paymentUrl: existing };
+
+  // Atomic claim. From FAILED/CANCELLED the transition to PENDING is the
+  // claim; from a stale PENDING (a previous attempt died before opening a
+  // page, with no open payment) an updatedAt compare-and-swap is.
+  const staleBefore = new Date(Date.now() - 2 * 60_000);
+  const claim =
+    row.paymentStatus === "PENDING"
+      ? row.updatedAt < staleBefore
+        ? await db.order.updateMany({
+            where: {
+              id: row.id,
+              status: "PENDING_PAYMENT",
+              paymentStatus: "PENDING",
+              updatedAt: row.updatedAt,
+              payments: { none: { status: { in: ["CREATED", "PENDING"] } } },
+            },
+            // Explicit updatedAt: the CAS above must stop matching for the
+            // next caller even though paymentStatus itself does not change.
+            data: { paymentStatus: "PENDING", updatedAt: new Date() },
+          })
+        : { count: 0 }
+      : await db.order.updateMany({
+          where: {
+            id: row.id,
+            status: "PENDING_PAYMENT",
+            paymentStatus: { in: ["FAILED", "CANCELLED"] },
+          },
+          data: { paymentStatus: "PENDING", updatedAt: new Date() },
+        });
+
+  if (claim.count === 0) {
+    // Another retry is opening the payment page right now: hand back the
+    // same page once it exists instead of opening a second one.
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const url = await openPaymentUrl();
+      if (url) return { ok: true, paymentUrl: url };
+    }
+    return { ok: false, error: "התשלום כבר נפתח. אפשר לנסות שוב בעוד רגע." };
+  }
+
   const started = await startOnlinePayment(db, provider, row, publicBaseUrl());
   return started.ok ? { ok: true, paymentUrl: started.paymentUrl } : started;
 }

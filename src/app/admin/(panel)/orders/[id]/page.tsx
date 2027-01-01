@@ -162,7 +162,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
             <div className="flex justify-between">
               <dt className="text-ash">הנחה{order.promotionTitle ? ` (${order.promotionTitle})` : ""}</dt>
               <dd>
-                −<Price amount={order.totals.discount} className="text-brand" />
+                −<Price amount={order.totals.discount} className="text-brand-text" />
               </dd>
             </div>
           ) : null}

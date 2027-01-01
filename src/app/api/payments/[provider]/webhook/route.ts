@@ -5,6 +5,7 @@ import { processOutbox } from "@/lib/notifications/worker";
 import { getProviderByName } from "@/lib/payments";
 import { applyPaymentUpdate } from "@/lib/payments/service";
 import { getPrisma } from "@/lib/prisma";
+import { readBodyLimited } from "@/lib/security/request-body";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +21,9 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/payment
   const provider = getProviderByName(name);
   if (!provider) return new Response("not found", { status: 404 });
 
-  const rawBody = await request.text();
-  if (rawBody.length === 0 || rawBody.length > MAX_BODY_BYTES) {
+  // Content-Length is checked before the body is read into memory.
+  const rawBody = await readBodyLimited(request, MAX_BODY_BYTES);
+  if (rawBody === null || rawBody.length === 0) {
     return new Response("bad request", { status: 400 });
   }
   if (!provider.verifyWebhook(rawBody, request.headers)) {

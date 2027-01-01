@@ -53,7 +53,7 @@ export function CartPageContent({
         <button
           type="button"
           onClick={clear}
-          className="text-ash hover:text-brand mt-3 flex min-h-11 items-center px-2 text-[0.9rem] font-bold underline-offset-4 transition-colors hover:underline"
+          className="text-ash hover:text-brand-text mt-3 flex min-h-11 items-center px-2 text-[0.9rem] font-bold underline-offset-4 transition-colors hover:underline"
         >
           ניקוי הסל
         </button>
@@ -66,13 +66,13 @@ export function CartPageContent({
         <CartSummary lines={orderable} promotion={promotion} settings={settings} />
 
         {belowMinimum ? (
-          <p className="text-brand mt-4 text-[0.85rem] font-semibold">
+          <p className="text-brand-text mt-4 text-[0.85rem] font-semibold">
             המינימום להזמנה הוא{" "}
-            <Price amount={settings.minOrder} className="text-brand" />
+            <Price amount={settings.minOrder} className="text-brand-text" />
           </p>
         ) : null}
         {hasUnavailable ? (
-          <p role="alert" className="text-brand mt-4 text-[0.85rem] font-semibold">
+          <p role="alert" className="text-brand-text mt-4 text-[0.85rem] font-semibold">
             יש בסל מנה שאינה זמינה. יש להסיר אותה כדי להמשיך.
           </p>
         ) : null}

@@ -383,6 +383,11 @@ enum PaymentAttemptStatus {
   REFUNDED
 }
 
+/// DB-level guard Prisma cannot express (migration 20270101010000):
+/// partial unique index Payment_one_succeeded_per_order on ("orderId")
+/// WHERE status = 'SUCCEEDED' — do not drop it in a future migration.
+/// The same migration enables RLS (no policies) on every public table and
+/// revokes anon/authenticated; the server-side owner role bypasses RLS.
 model Payment {
   id                    String               @id @default(uuid())
   orderId               String

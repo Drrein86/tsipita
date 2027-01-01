@@ -20,11 +20,9 @@ const BADGE_LABELS: Record<DishBadge, string> = {
 
 export function DishCard({
   dish,
-  priority = false,
   index = 0,
 }: {
   dish: Dish;
-  priority?: boolean;
   /** Position in the grid, for a staggered entrance. */
   index?: number;
 }) {
@@ -59,8 +57,9 @@ export function DishCard({
             src={dish.imageUrl}
             label={dish.name}
             alt={dish.description ? `${dish.name}. ${dish.description}` : dish.name}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            priority={priority}
+            // Grid: 1 col, 2 from 520px, 3 from lg, inside the 80rem shell
+            // (padding 40/48/64px, gaps 16/20px) — see menu-section.
+            sizes="(max-width: 519px) calc(100vw - 40px), (max-width: 639px) calc(50vw - 28px), (max-width: 1023px) calc(50vw - 34px), (max-width: 1279px) calc(33.33vw - 35px), 392px"
           />
         </div>
         {/* Studio light: a warm sweep that slides across on hover */}
@@ -84,7 +83,7 @@ export function DishCard({
             {dish.badges.map((badge) => (
               <span
                 key={badge}
-                className="text-bone rounded-full bg-[linear-gradient(135deg,#ff2a3d,#a80e1e)] px-3 py-1.5 text-[0.72rem] font-black shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]"
+                className="text-bone rounded-full bg-[linear-gradient(135deg,#c40f22,#960b1b)] px-3 py-1.5 text-[0.72rem] font-black shadow-[0_10px_22px_-8px_rgba(245,30,50,0.9)]"
               >
                 {BADGE_LABELS[badge]}
               </span>
@@ -104,7 +103,7 @@ export function DishCard({
       <div className="flex flex-1 flex-col gap-2.5 p-5 pt-4">
         <h3 className="text-bone text-[1.55rem] leading-tight sm:text-[1.75rem]">
           {href ? (
-            <Link href={href} className="hover:text-brand">
+            <Link href={href} className="hover:text-brand-text">
               {dish.name}
             </Link>
           ) : (
@@ -146,7 +145,7 @@ export function DishCard({
           <button
             type="button"
             onClick={open}
-            className="text-bone mt-auto flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#ff2a3d,#c40f22_60%,#960b1b)] text-base font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_16px_32px_-14px_rgba(245,30,50,0.85)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:hover:translate-y-0"
+            className="text-bone mt-auto flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#c40f22,#a80e1e_60%,#7d0a16)] text-base font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_16px_32px_-14px_rgba(245,30,50,0.85)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:hover:translate-y-0"
           >
             <span className="bg-bone/20 flex h-6 w-6 items-center justify-center rounded-full">
               <PlusIcon className="h-3.5 w-3.5" />

@@ -102,7 +102,7 @@ export function CartLineRow({
               type="button"
               onClick={() => removeLine(line.key)}
               aria-label={`הסרת ${line.dishName} מהסל`}
-              className="icon-circle !h-11 !w-11 hover:!text-brand"
+              className="icon-circle !h-11 !w-11 hover:!text-brand-text"
             >
               <TrashIcon className="h-4 w-4" />
             </button>
@@ -118,7 +118,7 @@ export function CartLineRow({
           </p>
         ) : null}
         {unavailable ? (
-          <p role="alert" className="text-brand text-[0.8rem] font-semibold">
+          <p role="alert" className="text-brand-text text-[0.8rem] font-semibold">
             {item.error ?? "המנה אינה זמינה כרגע"}. יש להסיר אותה כדי להמשיך.
           </p>
         ) : null}

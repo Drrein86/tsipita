@@ -212,7 +212,7 @@ export function SettingsManager({ settings, provider }: { settings: SiteSettings
             checked={draft.onlinePaymentEnabled}
             onChange={(checked) => update("onlinePaymentEnabled", checked)}
           />
-          {errors.cashEnabled ? <p className="text-brand text-[0.85rem]">{errors.cashEnabled}</p> : null}
+          {errors.cashEnabled ? <p className="text-brand-text text-[0.85rem]">{errors.cashEnabled}</p> : null}
         </div>
       </Card>
 
@@ -305,7 +305,7 @@ export function SettingsManager({ settings, provider }: { settings: SiteSettings
             checked={draft.pickupEnabled}
             onChange={(checked) => update("pickupEnabled", checked)}
           />
-          {errors.pickupEnabled ? <p className="text-brand text-[0.85rem]">{errors.pickupEnabled}</p> : null}
+          {errors.pickupEnabled ? <p className="text-brand-text text-[0.85rem]">{errors.pickupEnabled}</p> : null}
           <Toggle
             label="משלוחים פעילים"
             description="משלוח מוצג רק כשהמתג דולק ויש לפחות אזור פעיל. השרת בודק את שניהם."
@@ -343,7 +343,7 @@ export function SettingsManager({ settings, provider }: { settings: SiteSettings
                     },
                   ])
                 }
-                className="text-brand inline-flex items-center gap-1.5 text-sm font-bold disabled:opacity-40"
+                className="text-brand-text inline-flex items-center gap-1.5 text-sm font-bold disabled:opacity-40"
               >
                 <PlusIcon className="h-4 w-4" />
                 הוספת אזור
@@ -422,7 +422,7 @@ export function SettingsManager({ settings, provider }: { settings: SiteSettings
                         )
                       }
                       aria-label="הסרת אזור"
-                      className="text-ash hover:text-brand flex h-11 w-11 items-center justify-center rounded-full"
+                      className="text-ash hover:text-brand-text flex h-11 w-11 items-center justify-center rounded-full"
                     >
                       <TrashIcon className="h-4 w-4" />
                     </button>

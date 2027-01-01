@@ -2,11 +2,12 @@
 
 import { randomUUID } from "node:crypto";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { assertAdmin, audit, clientIp, endAdminSession, getAdminUser, startAdminSession } from "@/lib/auth";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/auth/password";
+import { can } from "@/lib/auth/permissions";
 import { authenticate, revokeAllSessions } from "@/lib/auth/session-core";
 import { log } from "@/lib/log";
 import { sendEmail, sendWhatsApp } from "@/lib/notifications/channels";
@@ -17,7 +18,7 @@ import { processOutbox, requeueNotification } from "@/lib/notifications/worker";
 import { allowedManualPayment } from "@/lib/orders/status";
 import { OrderConflictError, setPaymentStatus, toOrder, transitionOrder, type Actor } from "@/lib/orders/repo";
 import { getProviderByName } from "@/lib/payments";
-import { refundOrderPayment } from "@/lib/payments/service";
+import { DUPLICATE_CHARGE_REASON, refundOrderPayment } from "@/lib/payments/service";
 import { getPrisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/brand";
 import { isReservedSlug } from "@/lib/seo-routes";
@@ -61,8 +62,17 @@ export type ActionResult =
   | { ok: true; message?: string }
   | { ok: false; error: string; fieldErrors?: Partial<Record<string, string>> };
 
-/** Public pages are prerendered, so every menu or settings change invalidates them. */
+/**
+ * Public pages are prerendered and menu/settings/reviews reads are cached
+ * under tags (see `src/lib/store.ts`), so every change invalidates both.
+ * `{ expire: 0 }` is the Next 16 immediate form: the next read — including
+ * the admin screens that share these reads — misses instead of serving
+ * stale data while a background refresh runs.
+ */
 function revalidatePublic() {
+  revalidateTag("menu", { expire: 0 });
+  revalidateTag("settings", { expire: 0 });
+  revalidateTag("reviews", { expire: 0 });
   revalidatePath("/", "layout");
 }
 
@@ -527,6 +537,11 @@ export async function updateOrderStatusAction(id: string, status: string, reason
 export async function setOrderPaymentAction(id: string, to: string, reason?: string | null): Promise<ActionResult> {
   const auth = await assertAdmin("orders.update");
   if (!auth.ok) return auth;
+  // Recording a manual refund is a refund, not a kitchen update: STAFF
+  // (orders.update only) must not be able to mark money as returned.
+  if (to === "REFUNDED" && !can(auth.user.role, "orders.refund")) {
+    return { ok: false, error: "אין הרשאה לסמן החזר כספי" };
+  }
   return guarded("order.payment", async () => {
     const db = getPrisma();
     const row = await db.order.findUnique({ where: { id: String(id) } });
@@ -554,7 +569,13 @@ export async function refundOrderAction(id: string): Promise<ActionResult> {
   return guarded("order.refund", async () => {
     const db = getPrisma();
     const payment = await db.payment.findFirst({
-      where: { orderId: String(id), status: "SUCCEEDED" },
+      where: {
+        orderId: String(id),
+        OR: [
+          { status: "SUCCEEDED" },
+          { status: "FAILED", failureReason: DUPLICATE_CHARGE_REASON },
+        ],
+      },
       orderBy: { createdAt: "desc" },
       select: { provider: true },
     });
@@ -659,8 +680,7 @@ export async function syncMenuFromExcelAction(): Promise<ActionResult> {
     const { syncMenuFromSeed } = await import("@/lib/db/menu-sync");
     const result = await syncMenuFromSeed(getPrisma());
     await audit(auth.user, "menu.sync_excel", "Menu", "seed", result);
-    revalidatePath("/menu");
-    revalidatePath("/");
+    revalidatePublic();
     revalidatePath("/admin");
     return { ok: true, message: `התפריט סונכרן: ${result.dishes} מנות, ${result.groups} קבוצות אפשרויות` };
   });

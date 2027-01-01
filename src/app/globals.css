@@ -7,6 +7,8 @@
   --color-ink-soft: #201b17;
   --color-brand: #f51e32;
   --color-brand-dark: #a80e1e;
+  /* Brand red as small text on dark: #f51e32 is only ~4.3:1 on ink. */
+  --color-brand-text: #ff5c6c;
   --color-bone: #f8f2e7;
   --color-ash: #d3cabd;
   --color-gold: #cda96e;
@@ -43,6 +45,12 @@
     overflow-x: clip;
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
+  }
+
+  /* Anchor targets land below the sticky header even where a section
+     forgot its own scroll-mt utility (utilities still win over this). */
+  [id] {
+    scroll-margin-top: 6rem;
     background-color: var(--color-coal);
     color-scheme: dark;
   }
@@ -237,7 +245,7 @@
   }
   .chip-active {
     border-color: transparent;
-    background: linear-gradient(135deg, #ff2a3d, #c40f22 60%, #960b1b);
+    background: linear-gradient(135deg, #c40f22, #a80e1e 60%, #7d0a16);
     color: var(--color-bone);
     box-shadow: 0 12px 28px -12px rgba(245, 30, 50, 0.75);
   }
@@ -276,7 +284,8 @@
       background-color 0.2s var(--ease-brand);
   }
   .field-input::placeholder {
-    color: rgba(211, 202, 189, 0.55);
+    /* 0.55 measured ~4.25:1 on the field background; 0.75 is ~7:1. */
+    color: rgba(211, 202, 189, 0.75);
   }
   .field-input:hover {
     border-color: rgba(248, 242, 231, 0.28);

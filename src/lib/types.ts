@@ -327,7 +327,10 @@ export type PublicOrder = Pick<
 
 /** Internal inbox. Loaded only for admin and server-side notices. */
 export type NotificationSettings = {
+  /** The address stored in the DB (what the admin form edits) — never the env one. */
   notificationEmail: string | null;
+  /** ORDER_NOTIFICATION_EMAIL is set on the server and wins over the stored field. */
+  emailFromEnv: boolean;
   notificationWhatsapp: string | null;
   emailEnabled: boolean;
   whatsappEnabled: boolean;
