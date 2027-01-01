@@ -34,7 +34,7 @@ PostgreSQL דרך Prisma 6 (`prisma/schema.prisma`). זהו מקור האמת ה
 
 ## מיגרציות
 
-- מיגרציה אחת: `prisma/migrations/20261026011806_init` — יוצרת את כל הסכימה. **לא מכילה `DROP`** ומיועדת למסד ריק.
+- שתי מיגרציות: `20261026011806_init` (כל הסכימה, למסד ריק) ו־`20270101010000_security_rls_payment_guard` (RLS deny-all לכל טבלאות public, שלילת הרשאות מ־anon/authenticated/PUBLIC כולל default privileges, אינדקס חלקי: לכל היותר תשלום SUCCEEDED אחד להזמנה). ה־RLS טרם הורץ על Production — רק על DB בדיקה מקומי. Rollback מתועד בסוף קובץ המיגרציה; הרשאות ל־anon/PUBLIC לא משוחזרות בכוונה.
 - בייצור: `npm run db:migrate` (= `prisma migrate deploy`). **לעולם לא `prisma db push` ולא `migrate reset` על ייצור.**
 - פיתוח: `npm run db:migrate:dev` ליצירת מיגרציה חדשה. כל מיגרציה נבדקת ב־CI על Postgres נקי (`prisma migrate deploy`).
 - שינוי הרסני (מחיקת עמודה/טבלה) מחייב מיגרציה בשני שלבים (הוספה → העברת נתונים → הסרה בגרסה מאוחרת) ואישור מפורש.

@@ -136,7 +136,7 @@ function MealRow({ meal, dishes }: { meal: Meal; dishes: Dish[] }) {
                   prefix={hasPriceRange(dish.variants) ? "החל מ-" : undefined}
                   className="text-bone text-lg [&_.text-ash]:text-gold"
                 />
-                <span className="bg-brand/15 text-brand group-hover:bg-brand group-hover:text-bone flex h-9 w-9 items-center justify-center rounded-full transition-colors">
+                <span className="bg-brand-dark/15 text-brand-text group-hover:bg-brand-dark group-hover:text-bone flex h-9 w-9 items-center justify-center rounded-full transition-colors">
                   <PlusIcon className="h-4 w-4" />
                 </span>
               </span>

@@ -26,7 +26,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
       </div>
 
       {denied ? (
-        <p role="alert" className="border-brand/50 bg-brand/10 text-bone rounded-xl border px-4 py-3 text-sm font-semibold">
+        <p role="alert" className="border-brand/50 bg-brand-dark/10 text-bone rounded-xl border px-4 py-3 text-sm font-semibold">
           אין לך הרשאה למסך שביקשת.
         </p>
       ) : null}
@@ -92,7 +92,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
             {data.warnings.map((warning) => (
               <li key={warning.text}>
                 {warning.text} —{" "}
-                <Link href={warning.href} className="text-brand underline">
+                <Link href={warning.href} className="text-brand-text underline">
                   לטיפול
                 </Link>
               </li>
@@ -105,7 +105,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
         <section className="border-bone/12 bg-ink/60 rounded-[var(--radius-card)] border p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-bone text-2xl leading-none">הזמנות אחרונות</h2>
-            <Link href="/admin/orders" className="text-brand text-sm font-bold underline">
+            <Link href="/admin/orders" className="text-brand-text text-sm font-bold underline">
               לכל ההזמנות
             </Link>
           </div>

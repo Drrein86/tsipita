@@ -120,7 +120,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
           <span className="text-ash text-[0.78rem] font-bold">עד תאריך</span>
           <input type="date" name="to" defaultValue={to ?? ""} className={controlClass} />
         </label>
-        <button type="submit" className="bg-brand text-bone h-10 rounded-full px-5 text-sm font-black">
+        <button type="submit" className="bg-brand-dark text-bone h-10 rounded-full px-5 text-sm font-black">
           סינון
         </button>
         <Link href="/admin/orders" className="text-ash hover:text-bone h-10 px-2 text-sm font-bold leading-10">
@@ -147,7 +147,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
       {result.pages > 1 ? (
         <nav aria-label="דפדוף" className="flex items-center justify-center gap-3">
           {page > 1 ? (
-            <Link href={pageLink(page - 1)} className="text-brand font-bold underline">
+            <Link href={pageLink(page - 1)} className="text-brand-text font-bold underline">
               הקודם
             </Link>
           ) : null}
@@ -155,7 +155,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
             {page} / {result.pages}
           </span>
           {page < result.pages ? (
-            <Link href={pageLink(page + 1)} className="text-brand font-bold underline">
+            <Link href={pageLink(page + 1)} className="text-brand-text font-bold underline">
               הבא
             </Link>
           ) : null}

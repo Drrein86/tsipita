@@ -37,7 +37,10 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <MenuProvider menu={menu}>
       <SiteHeader previews={previews} announcement={settings.announcement} phone={settings.phone} />
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      {/* min-h reserves a full screen so the footer never jumps (CLS),
+          without a loading.tsx streaming boundary — that boundary sent
+          200 before notFound() could return a real 404. */}
+      <main id="main" tabIndex={-1} className="min-h-[100svh] flex-1 outline-none">
         {children}
       </main>
       <SiteFooter settings={settings} />

@@ -81,9 +81,9 @@ export function OrderStatusView({
   // once (the checkout stored it before redirecting to the provider).
   useEffect(() => {
     if (!awaitingPayment && order.status !== "CANCELLED") {
-      flushPendingPurchase(order.reference);
+      flushPendingPurchase(order.reference, order.paymentStatus);
     }
-  }, [awaitingPayment, order.status, order.reference]);
+  }, [awaitingPayment, order.status, order.reference, order.paymentStatus]);
   const paymentFailed = awaitingPayment && (order.paymentStatus === "FAILED" || order.paymentStatus === "CANCELLED");
   const placed = !awaitingPayment && order.status !== "CANCELLED";
   const steps = order.orderType === "delivery" ? [...STEPS, { status: "OUT_FOR_DELIVERY" as const, label: "בדרך" }] : STEPS;
@@ -152,7 +152,7 @@ export function OrderStatusView({
             </p>
           )}
           {error ? (
-            <p role="alert" className="text-brand mt-3 text-[0.9rem] font-semibold">
+            <p role="alert" className="text-brand-text mt-3 text-[0.9rem] font-semibold">
               {error}
             </p>
           ) : null}

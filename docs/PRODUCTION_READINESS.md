@@ -318,3 +318,8 @@
 - [ ] PayPlus, Resend ו־WhatsApp נשארים כבויים, או שהופעלו במודע עם מפתחות אמיתיים ומתג בהגדרות.
 
 כל עוד תיבה בסעיף הזה ריקה, ההחלטה היא NO-GO לפרסום.
+
+
+## סבב תיקוני QA Preview (1.1.2027)
+
+תוקן על ענף `upgrade/production-round` בלבד (בלי merge/deploy/Production): פוקוס סל, GA4 page_location מנוקה בכל אירוע + purchase רק ב־PAID + order_placed ל־GA4, 404 אמיתי לטוקן לא ידוע, PayPlus fail-closed ל־Preview + allowlist + סימולטור בלי סוד ברירת מחדל + החזר תקוע לא כפול, מטמון תפריט 60ש׳, ניגודיות brand, חצים ברדיו, RLS כולל PUBLIC + rollback מתועד, מסמכים עודכנו. עדיין BLOCKED: מפתחות PayPlus sandbox, RLS חי (גיבוי+pre-checks), Search Console API, Lighthouse Performance מובייל ≥90, ביקורות גוגל/תמונות אמיתיות.

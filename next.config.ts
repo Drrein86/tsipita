@@ -46,6 +46,7 @@ const nextConfig: NextConfig = {
       { source: "/admin/:path*", headers: PRIVATE },
       { source: "/order/:path*", headers: [...PRIVATE, { key: "Referrer-Policy", value: "no-referrer" }] },
       { source: "/api/:path*", headers: PRIVATE },
+      { source: "/images/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
     ];
   },
   serverExternalPackages: ["@prisma/client"],

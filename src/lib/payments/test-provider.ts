@@ -20,15 +20,22 @@ export function testPaymentsAllowed(): boolean {
   return (
     process.env.PAYMENT_PROVIDER === "test" &&
     process.env.ALLOW_TEST_PAYMENTS === "1" &&
+    // No default secret: a known fallback would let anyone forge a
+    // signed test webhook wherever the simulator was left enabled.
+    Boolean(process.env.TEST_PAYMENT_SECRET) &&
     process.env.VERCEL_ENV !== "production" &&
-    // Also off wherever NODE_ENV=production, even without Vercel's env:
-    // a self-hosted production build must never run the simulator.
-    process.env.NODE_ENV !== "production"
+    // A production build (next start, as E2E runs) may use the simulator
+    // only with an explicit VERCEL_ENV=development marker. A self-hosted
+    // production deployment has no such marker and stays off.
+    (process.env.NODE_ENV !== "production" ||
+      process.env.VERCEL_ENV === "development")
   );
 }
 
 function secret(): string {
-  return process.env.TEST_PAYMENT_SECRET ?? "local-test-payment-secret";
+  const value = process.env.TEST_PAYMENT_SECRET;
+  if (!value) throw new Error("TEST_PAYMENT_SECRET is not set");
+  return value;
 }
 
 export function signTestPayload(body: string): string {
@@ -61,7 +68,7 @@ export class TestPaymentProvider implements PaymentProvider {
 
   verifyWebhook(rawBody: string, headers: Headers): boolean {
     const received = headers.get("x-test-signature");
-    if (!received) return false;
+    if (!received || !process.env.TEST_PAYMENT_SECRET) return false;
     const expected = signTestPayload(rawBody);
     const a = Buffer.from(received);
     const b = Buffer.from(expected);

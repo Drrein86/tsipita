@@ -174,7 +174,7 @@ export function AddonsManager({
                 אפשרויות
               </legend>
               {errors.options ? (
-                <p className="text-brand mb-2 text-[0.8rem]">{errors.options}</p>
+                <p className="text-brand-text mb-2 text-[0.8rem]">{errors.options}</p>
               ) : null}
 
               <ul className="space-y-3">
@@ -228,7 +228,7 @@ export function AddonsManager({
                             })
                           }
                           aria-label="הסרת אפשרות"
-                          className="text-ash hover:text-brand flex h-11 w-11 items-center justify-center rounded-full transition-colors disabled:opacity-30"
+                          className="text-ash hover:text-brand-text flex h-11 w-11 items-center justify-center rounded-full transition-colors disabled:opacity-30"
                         >
                           <TrashIcon className="h-4 w-4" />
                         </button>
@@ -298,7 +298,7 @@ export function AddonsManager({
                     options: [...draft.options, emptyOption()],
                   })
                 }
-                className="text-brand mt-3 inline-flex items-center gap-1.5 text-sm font-bold"
+                className="text-brand-text mt-3 inline-flex items-center gap-1.5 text-sm font-bold"
               >
                 <PlusIcon className="h-4 w-4" />
                 הוספת אפשרות
@@ -369,7 +369,7 @@ export function AddonsManager({
                 aria-pressed={groupFilter === group.id}
                 className={
                   groupFilter === group.id
-                    ? "bg-brand text-bone min-h-11 rounded-full border border-transparent px-4 text-sm font-bold"
+                    ? "bg-brand-dark text-bone min-h-11 rounded-full border border-transparent px-4 text-sm font-bold"
                     : "border-bone/20 text-ash hover:text-bone min-h-11 rounded-full border px-4 text-sm font-bold transition-colors"
                 }
               >
@@ -432,7 +432,7 @@ export function AddonsManager({
                         }
                       }}
                       aria-label={`מחיקת ${group.name}`}
-                      className="text-ash hover:text-brand flex h-9 w-9 items-center justify-center rounded-full transition-colors"
+                      className="text-ash hover:text-brand-text flex h-9 w-9 items-center justify-center rounded-full transition-colors"
                     >
                       <TrashIcon className="h-4 w-4" />
                     </button>

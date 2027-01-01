@@ -14,7 +14,7 @@ export function formatAddress(address: DeliveryAddress): string {
 
 export const STATUS_STYLES: Record<OrderStatus, string> = {
   PENDING_PAYMENT: "border-bone/20 text-ash",
-  PENDING_CONFIRMATION: "border-brand text-bone bg-brand/15",
+  PENDING_CONFIRMATION: "border-brand text-bone bg-brand-dark/15",
   CONFIRMED: "border-smoke-gold/50 text-bone bg-smoke-gold/10",
   PREPARING: "border-smoke-gold/50 text-bone bg-smoke-gold/10",
   READY: "border-smoke-gold/60 text-bone bg-smoke-gold/15",
@@ -124,8 +124,8 @@ export function OrdersBoard({ orders, canRefund }: { orders: BoardOrder[]; canRe
                 <span className="text-ash text-[0.88rem]">סה״כ</span>
                 <Price amount={order.totals.total} className="text-bone text-2xl" />
                 {order.totals.discount > 0 ? (
-                  <span className="text-brand text-[0.8rem]">
-                    (הנחה <Price amount={order.totals.discount} className="text-brand" />)
+                  <span className="text-brand-text text-[0.8rem]">
+                    (הנחה <Price amount={order.totals.discount} className="text-brand-text" />)
                   </span>
                 ) : null}
               </div>

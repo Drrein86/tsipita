@@ -180,7 +180,7 @@ export default async function DimonaPageRoute({ params }: PageProps<"/dimona/[sl
                   </h3>
                   {dish.description ? <p className="text-ash mt-1 text-sm">{dish.description}</p> : null}
                   <p className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-brand font-bold">
+                    <span className="text-brand-text font-bold">
                       {hasPriceRange(dish.variants) ? "החל מ־" : ""}
                       <Price amount={dishFromPrice(dish.variants)} />
                     </span>

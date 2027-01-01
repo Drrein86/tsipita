@@ -153,7 +153,7 @@ export function PromotionsManager({
                   key={promotion.id}
                   className="border-bone/10 bg-coal/50 flex flex-wrap items-center gap-3 rounded-2xl border p-4"
                 >
-                  <span className="bg-brand text-bone num rounded-full px-2.5 py-1 text-[0.8rem] font-black">
+                  <span className="bg-brand-dark text-bone num rounded-full px-2.5 py-1 text-[0.8rem] font-black">
                     {promotion.percentOff}%
                   </span>
                   <div className="min-w-0 flex-1">
@@ -193,7 +193,7 @@ export function PromotionsManager({
                         }
                       }}
                       aria-label={`מחיקת ${promotion.title}`}
-                      className="text-ash hover:text-brand flex h-9 w-9 items-center justify-center rounded-full transition-colors"
+                      className="text-ash hover:text-brand-text flex h-9 w-9 items-center justify-center rounded-full transition-colors"
                     >
                       <TrashIcon className="h-4 w-4" />
                     </button>

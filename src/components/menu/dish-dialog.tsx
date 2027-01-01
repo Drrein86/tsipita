@@ -25,6 +25,7 @@ import {
   resolveLine,
   resolveSelections,
 } from "@/lib/pricing";
+import { radioGroupKeyDown } from "@/lib/radio-keys";
 import type { CartLine, Dish, LineChoice, MenuData, OptionGroup, Selection } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useScrollLock } from "@/lib/scroll-lock";
@@ -311,7 +312,7 @@ function DishDialogContent({
           type="button"
           onClick={onClose}
           aria-label="סגירה וחזרה לתפריט"
-          className="glass-bar text-bone hover:!bg-brand absolute top-3 end-3 z-10 flex h-11 w-11 items-center justify-center rounded-full transition-colors"
+          className="glass-bar text-bone hover:!bg-brand-dark absolute top-3 end-3 z-10 flex h-11 w-11 items-center justify-center rounded-full transition-colors"
         >
           <CloseIcon className="h-5 w-5" />
         </button>
@@ -365,7 +366,7 @@ function DishDialogContent({
               <fieldset data-group="variant" className="card-surface !rounded-3xl p-4 sm:p-5">
                 <legend className="float-start mb-3 flex w-full items-center gap-2">
                   <span className="font-display text-bone text-[1.35rem] leading-tight">בחירת לחם</span>
-                  <span className="bg-brand text-bone rounded-full px-2.5 py-1 text-[0.7rem] font-black">
+                  <span className="bg-brand-dark text-bone rounded-full px-2.5 py-1 text-[0.7rem] font-black">
                     חובה
                   </span>
                 </legend>
@@ -398,7 +399,7 @@ function DishDialogContent({
                           />
                           <span className="text-bone font-bold">{option.label}</span>
                           {active ? (
-                            <span className="bg-brand text-bone flex h-6 w-6 items-center justify-center rounded-full">
+                            <span className="bg-brand-dark text-bone flex h-6 w-6 items-center justify-center rounded-full">
                               <CheckIcon className="h-3.5 w-3.5" />
                             </span>
                           ) : null}
@@ -412,7 +413,7 @@ function DishDialogContent({
                   })}
                 </div>
                 {errors.variant ? (
-                  <p role="alert" className="text-brand mt-2 text-[0.85rem] font-semibold">
+                  <p role="alert" className="text-brand-text mt-2 text-[0.85rem] font-semibold">
                     {errors.variant}
                   </p>
                 ) : null}
@@ -425,7 +426,7 @@ function DishDialogContent({
                   איך להגיש?
                 </legend>
                 <span className="clear-both block" />
-                <div role="radiogroup" aria-label="מנה או ארוחה" className="grid grid-cols-2 gap-2">
+                <div role="radiogroup" aria-label="מנה או ארוחה" onKeyDown={radioGroupKeyDown} className="grid grid-cols-2 gap-2">
                   <MealOption
                     active={!meal}
                     title="מנה בלבד"
@@ -457,7 +458,7 @@ function DishDialogContent({
                       <div className="border-brand/40 mt-3 space-y-4 rounded-3xl border bg-[linear-gradient(160deg,rgba(245,30,50,0.1),rgba(205,169,110,0.05))] p-3 sm:p-4">
                         {savings > 0 ? (
                           <p className="text-bone flex items-center gap-2 text-sm font-bold">
-                            <span className="bg-brand text-bone rounded-full px-3 py-1 text-[0.78rem]">
+                            <span className="bg-brand-dark text-bone rounded-full px-3 py-1 text-[0.78rem]">
                               חוסכים <Price amount={savings} />
                             </span>
                             לעומת הזמנה בנפרד
@@ -548,7 +549,7 @@ function DishDialogContent({
 
         <div className="border-bone/10 z-10 shrink-0 border-t bg-[rgba(14,11,10,0.92)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
           {errors.general ? (
-            <p role="alert" className="text-brand mb-2 text-[0.85rem] font-semibold">
+            <p role="alert" className="text-brand-text mb-2 text-[0.85rem] font-semibold">
               {errors.general}
             </p>
           ) : null}
@@ -642,6 +643,7 @@ function MealOption({
       type="button"
       role="radio"
       aria-checked={active}
+      tabIndex={active ? 0 : -1}
       onClick={onSelect}
       className={cn(
         "relative flex min-h-16 items-center gap-2.5 overflow-hidden rounded-2xl border px-3 py-3 text-start transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.98]",
@@ -662,7 +664,7 @@ function MealOption({
         ) : null}
       </span>
       {active ? (
-        <span className="bg-brand text-bone flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
+        <span className="bg-brand-dark text-bone flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
           <CheckIcon className="h-3.5 w-3.5" />
         </span>
       ) : null}

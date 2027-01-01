@@ -45,7 +45,7 @@ export function StickyCartBar() {
             <span className="flex items-center gap-2">
               <span className="relative">
                 <BagIcon className="h-6 w-6" />
-                <span className="bg-bone text-brand num absolute -top-2 -end-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[0.7rem]">
+                <span className="bg-bone text-brand-text num absolute -top-2 -end-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[0.7rem]">
                   {itemCount}
                 </span>
               </span>

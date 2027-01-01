@@ -141,7 +141,7 @@ function DishFacts({ dish, menu }: { dish: Dish; menu: MenuData }) {
           {dish.variants.map((variant) => (
             <li key={variant.id} className="flex items-baseline justify-between gap-4">
               <span className="text-bone">{variant.label}</span>
-              <Price amount={variant.price} className="text-brand text-xl" />
+              <Price amount={variant.price} className="text-brand-text text-xl" />
             </li>
           ))}
         </ul>
@@ -187,7 +187,7 @@ function DishFacts({ dish, menu }: { dish: Dish; menu: MenuData }) {
               <li key={meal.id} className="text-ash">
                 <span className="text-bone font-bold">{meal.name}</span>
                 {meal.description ? ` — ${meal.description}` : ""} תוספת{" "}
-                <Price amount={meal.price} className="text-brand" />
+                <Price amount={meal.price} className="text-brand-text" />
               </li>
             ))}
           </ul>
@@ -313,7 +313,7 @@ function CategoryView({
                 <div className="flex flex-1 flex-col gap-3 p-4">
                   <h3 className="text-bone text-2xl leading-tight">
                     {href ? (
-                      <Link href={href} className="hover:text-brand">
+                      <Link href={href} className="hover:text-brand-text">
                         {dish.name}
                       </Link>
                     ) : (
@@ -325,7 +325,7 @@ function CategoryView({
                     <Price
                       amount={dishFromPrice(dish.variants)}
                       prefix={ranged ? "החל מ-" : undefined}
-                      className="text-brand text-xl"
+                      className="text-brand-text text-xl"
                     />
                   </p>
                   {dish.variants.length > 1 ? (
@@ -445,7 +445,7 @@ function DishView({
           />
         </div>
         <div>
-          <p className="text-brand text-sm font-black tracking-[0.25em] uppercase">{BRAND.name}</p>
+          <p className="text-brand-text text-sm font-black tracking-[0.25em] uppercase">{BRAND.name}</p>
           <h1 className="display-title mt-2 text-[clamp(2.8rem,8vw,5rem)]">
             {copy.h1}
           </h1>
@@ -458,7 +458,7 @@ function DishView({
             <Price
               amount={dishFromPrice(dish.variants)}
               prefix={hasPriceRange(dish.variants) ? "החל מ-" : undefined}
-              className="text-brand text-3xl"
+              className="text-brand-text text-3xl"
             />
           </p>
           <div className="mt-6 flex flex-wrap gap-3">

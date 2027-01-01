@@ -297,7 +297,7 @@ function CategoryHeading({ categoryId, name }: { categoryId: string; name: strin
 
   return (
     <h3 className="display-title text-4xl sm:text-[2.75rem]">
-      <Link href={href} className="transition-colors hover:text-brand">
+      <Link href={href} className="transition-colors hover:text-brand-text">
         {name}
       </Link>
     </h3>

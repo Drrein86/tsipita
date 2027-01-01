@@ -119,7 +119,7 @@ test.describe("cart", () => {
   test("a main dish is priced by the chosen bread", async ({ page }) => {
     await addDish(page, "שניצל", { bread: "חלה" });
     await page.goto("/cart");
-    await expect(page.getByTestId("cart-line")).toContainText("46");
+    await expect(page.getByTestId("cart-line")).toContainText("42");
   });
 
   test("the cart survives a reload", async ({ page }) => {

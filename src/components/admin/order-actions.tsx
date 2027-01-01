@@ -75,7 +75,7 @@ export function OrderActions({
             type="button"
             disabled={pending}
             onClick={() => run(() => updateOrderStatusAction(order.id, status))}
-            className="bg-brand text-bone hover:bg-brand/85 rounded-full px-4 py-2 text-sm font-black transition-colors disabled:opacity-60"
+            className="bg-brand-dark text-bone hover:bg-brand-dark/85 rounded-full px-4 py-2 text-sm font-black transition-colors disabled:opacity-60"
           >
             {ACTION_LABELS[status] ?? ORDER_STATUS_LABELS[status]}
           </button>
@@ -108,7 +108,7 @@ export function OrderActions({
                 run(() => refundOrderAction(order.id));
               }
             }}
-            className="border-brand/60 text-bone hover:bg-brand/15 rounded-full border px-4 py-2 text-sm font-bold transition-colors disabled:opacity-60"
+            className="border-brand/60 text-bone hover:bg-brand-dark/15 rounded-full border px-4 py-2 text-sm font-bold transition-colors disabled:opacity-60"
           >
             החזר כספי
           </button>
@@ -152,7 +152,7 @@ export function OrderActions({
             <button
               type="submit"
               disabled={pending || reason.trim().length < 2}
-              className="bg-brand text-bone rounded-full px-4 py-2 text-sm font-black disabled:opacity-60"
+              className="bg-brand-dark text-bone rounded-full px-4 py-2 text-sm font-black disabled:opacity-60"
             >
               אישור ביטול
             </button>

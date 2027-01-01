@@ -69,7 +69,7 @@ export function LoginForm() {
       {error ? (
         <p
           role="alert"
-          className="border-brand/50 bg-brand/10 text-bone rounded-xl border px-4 py-3 text-[0.88rem] font-semibold"
+          className="border-brand/50 bg-brand-dark/10 text-bone rounded-xl border px-4 py-3 text-[0.88rem] font-semibold"
         >
           {error}
         </p>

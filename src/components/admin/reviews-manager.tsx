@@ -184,7 +184,7 @@ export function ReviewsManager({ reviews }: { reviews: Review[] }) {
                         </span>
                       ) : null}
                       {review.rating ? (
-                        <span className="text-brand num"> · {review.rating}/5</span>
+                        <span className="text-brand-text num"> · {review.rating}/5</span>
                       ) : null}
                     </p>
                     <div className="flex items-center gap-2">
@@ -216,7 +216,7 @@ export function ReviewsManager({ reviews }: { reviews: Review[] }) {
                           }
                         }}
                         aria-label="מחיקת ביקורת"
-                        className="text-ash hover:text-brand flex h-9 w-9 items-center justify-center rounded-full transition-colors"
+                        className="text-ash hover:text-brand-text flex h-9 w-9 items-center justify-center rounded-full transition-colors"
                       >
                         <TrashIcon className="h-4 w-4" />
                       </button>

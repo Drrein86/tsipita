@@ -73,7 +73,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps<"/admin
       {pages > 1 ? (
         <nav aria-label="דפדוף" className="flex items-center justify-center gap-3">
           {page > 1 ? (
-            <Link href={`/admin/audit?page=${page - 1}`} className="text-brand font-bold underline">
+            <Link href={`/admin/audit?page=${page - 1}`} className="text-brand-text font-bold underline">
               הקודם
             </Link>
           ) : null}
@@ -81,7 +81,7 @@ export default async function AdminAuditPage({ searchParams }: PageProps<"/admin
             {page} / {pages}
           </span>
           {page < pages ? (
-            <Link href={`/admin/audit?page=${page + 1}`} className="text-brand font-bold underline">
+            <Link href={`/admin/audit?page=${page + 1}`} className="text-brand-text font-bold underline">
               הבא
             </Link>
           ) : null}

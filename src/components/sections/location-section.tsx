@@ -45,7 +45,7 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
             <Reveal direction="start" className="space-y-5">
               {address ? (
                 <div className="card-surface flex gap-4 p-6">
-                  <span className="bg-brand/15 text-brand flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+                  <span className="bg-brand/15 text-brand-text flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
                     <PinIcon className="h-6 w-6" />
                   </span>
                   <div>
@@ -81,7 +81,7 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
 
               {settings.phone ? (
                 <div className="card-surface flex gap-4 p-6">
-                  <span className="bg-brand/15 text-brand flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+                  <span className="bg-brand/15 text-brand-text flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
                     <PhoneIcon className="h-6 w-6" />
                   </span>
                   <div>
@@ -101,7 +101,7 @@ export function LocationSection({ settings }: { settings: SiteSettings }) {
               <Reveal direction="end">
                 <div className="card-surface h-full p-6">
                   <div className="mb-4 flex items-center gap-3">
-                    <span className="bg-brand/15 text-brand flex h-12 w-12 items-center justify-center rounded-2xl">
+                    <span className="bg-brand/15 text-brand-text flex h-12 w-12 items-center justify-center rounded-2xl">
                       <ClockIcon className="h-6 w-6" />
                     </span>
                     <h3 className="text-bone text-xl leading-tight">

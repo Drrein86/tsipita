@@ -7,6 +7,8 @@
   --color-ink-soft: #201b17;
   --color-brand: #f51e32;
   --color-brand-dark: #a80e1e;
+  /* Brand red as small text on dark: #f51e32 is only ~4.3:1 on ink. */
+  --color-brand-text: #ff5c6c;
   --color-bone: #f8f2e7;
   --color-ash: #d3cabd;
   --color-gold: #cda96e;

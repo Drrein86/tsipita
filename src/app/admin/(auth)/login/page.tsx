@@ -60,7 +60,7 @@ export default async function AdminLoginPage({
               {loginError ? (
                 <p
                   role="alert"
-                  className="border-brand/50 bg-brand/10 text-bone mt-4 rounded-xl border px-4 py-3 text-[0.88rem] font-semibold"
+                  className="border-brand/50 bg-brand-dark/10 text-bone mt-4 rounded-xl border px-4 py-3 text-[0.88rem] font-semibold"
                 >
                   {loginError}
                 </p>
@@ -70,7 +70,7 @@ export default async function AdminLoginPage({
           ) : (
             <p
               role="alert"
-              className="border-brand/40 bg-brand/10 text-bone mt-6 rounded-xl border px-4 py-3 text-[0.88rem] leading-relaxed"
+              className="border-brand/40 bg-brand-dark/10 text-bone mt-6 rounded-xl border px-4 py-3 text-[0.88rem] leading-relaxed"
             >
               {NOTICE[state]}
             </p>

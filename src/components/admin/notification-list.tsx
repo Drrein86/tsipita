@@ -61,7 +61,7 @@ export function NotificationList({ rows, canResend }: { rows: NotificationRow[];
                 className={cn(
                   "rounded-full border px-3 py-1 text-[0.75rem] font-bold",
                   row.status === "SENT" && "border-smoke-gold/50 text-bone",
-                  row.status === "FAILED" && "border-brand text-bone bg-brand/15",
+                  row.status === "FAILED" && "border-brand text-bone bg-brand-dark/15",
                   (row.status === "PENDING" || row.status === "PROCESSING" || row.status === "SKIPPED") &&
                     "border-bone/20 text-ash",
                 )}
@@ -80,7 +80,7 @@ export function NotificationList({ rows, canResend }: { rows: NotificationRow[];
                       router.refresh();
                     })
                   }
-                  className="text-brand text-[0.8rem] font-bold underline disabled:opacity-60"
+                  className="text-brand-text text-[0.8rem] font-bold underline disabled:opacity-60"
                 >
                   שליחה חוזרת
                 </button>

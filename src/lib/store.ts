@@ -32,7 +32,7 @@ import type {
 
 /**
  * Menu, settings and reviews — read from and written to PostgreSQL. Reads are
- * memoised per request and cached across requests for 300s under a tag the
+ * memoised per request and cached across requests for 60s (a sold-out dish must disappear fast; admin edits invalidate instantly) under a tag the
  * admin actions invalidate on every change (`revalidatePublic`); orders live
  * in `src/lib/orders` and always read the database directly.
  *
@@ -45,23 +45,31 @@ import type {
 
 const readMenuCached = unstable_cache(async () => readMenu(getPrisma()), ["menu"], {
   tags: ["menu"],
-  revalidate: 300,
+  revalidate: 60,
 });
 
 const readSettingsCached = unstable_cache(async () => readSettings(getPrisma()), ["settings"], {
   tags: ["settings"],
-  revalidate: 300,
+  revalidate: 60,
 });
 
 const readPublishedReviewsCached = unstable_cache(
   async () => readReviews(getPrisma(), true),
   ["reviews", "published"],
-  { tags: ["reviews"], revalidate: 300 },
+  { tags: ["reviews"], revalidate: 60 },
 );
+
+/**
+ * Cross-request cache only on Vercel deployments. Locally and in E2E the
+ * database is mutated directly (sold-out, price, settings) and must be
+ * visible immediately; a 60s cache there is stale data, not performance.
+ */
+const crossRequestCacheEnabled = () =>
+  process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview";
 
 export const getMenu = cache(async (): Promise<MenuData> => {
   if (isPreviewDemoMode()) return seedData;
-  return readMenuCached();
+  return crossRequestCacheEnabled() ? readMenuCached() : readMenu(getPrisma());
 });
 
 export const getPublicMenu = cache(async (): Promise<MenuData> => publicMenuFrom(await getMenu()));
@@ -73,7 +81,7 @@ export const getSettings = cache(async (): Promise<SiteSettings> => {
       announcement: "תצוגה מקדימה לבדיקה בלבד — הזמנות לא נשלחות למסעדה",
     };
   }
-  return readSettingsCached();
+  return crossRequestCacheEnabled() ? readSettingsCached() : readSettings(getPrisma());
 });
 
 export async function getDish(id: string): Promise<Dish | null> {
@@ -88,7 +96,7 @@ export async function listReviews(): Promise<Review[]> {
 
 export async function listPublishedReviews(): Promise<Review[]> {
   if (isPreviewDemoMode()) return seedData.reviews.filter((review) => review.isPublished);
-  return readPublishedReviewsCached();
+  return crossRequestCacheEnabled() ? readPublishedReviewsCached() : readReviews(getPrisma(), true);
 }
 
 /* ---------- Writes ---------- */

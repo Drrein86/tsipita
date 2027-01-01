@@ -66,11 +66,47 @@ function flushEventQueue() {
 
 function push(event: string, params: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
+  // Every event carries a sanitised page_location/page_path. Without it
+  // GA4 fills page_location from the real URL — on /order/<token> that
+  // would leak the private order token to Google.
+  const pagePath = safePagePath(window.location.pathname);
+  const safeParams = {
+    page_path: pagePath,
+    page_location: `${window.location.origin}${pagePath}`,
+    ...params,
+    // Caller params must never reintroduce the raw path.
+    ...(typeof params.page_path === "string"
+      ? { page_path: safePagePath(params.page_path) }
+      : {}),
+    ...(typeof params.page_location === "string"
+      ? {
+          page_location: `${window.location.origin}${safePagePath(
+            (() => {
+              try {
+                return new URL(params.page_location).pathname;
+              } catch {
+                return pagePath;
+              }
+            })(),
+          )}`,
+        }
+      : {}),
+  };
   window.dataLayer = window.dataLayer ?? [];
-  window.dataLayer.push({ event, ...params });
+  window.dataLayer.push({ event, ...safeParams });
   if (!GA_ID) return;
-  eventQueue.push({ event, params });
+  eventQueue.push({ event, params: safeParams });
   flushEventQueue();
+}
+
+/** Double-tap guard: same item event within 800ms counts once. */
+const lastItemEvent = new Map<string, number>();
+function isDuplicateItemEvent(event: string, item: AnalyticsItem): boolean {
+  const key = `${event}:${item.item_id}:${item.item_variant ?? ""}:${item.quantity}`;
+  const now = Date.now();
+  const last = lastItemEvent.get(key) ?? 0;
+  lastItemEvent.set(key, now);
+  return now - last < 800;
 }
 
 /**
@@ -177,6 +213,7 @@ export function GoogleAnalytics({ nonce }: { nonce?: string }) {
 
 /** A dish was opened (dialog or dish page). Menu data only — no PII. */
 export function trackViewItem(item: AnalyticsItem) {
+  if (isDuplicateItemEvent("view_item", item)) return;
   push("view_item", {
     currency: "ILS",
     value: item.price * item.quantity,
@@ -187,6 +224,7 @@ export function trackViewItem(item: AnalyticsItem) {
 
 /** A line was added to the cart. The free-text note is never included. */
 export function trackAddToCart(item: AnalyticsItem) {
+  if (isDuplicateItemEvent("add_to_cart", item)) return;
   push("add_to_cart", {
     currency: "ILS",
     value: item.price * item.quantity,
@@ -234,11 +272,11 @@ export function trackOrderPlaced(order: PlacedOrder) {
     currency: "ILS",
     ...(order.items?.length ? { items: order.items } : {}),
   };
-  window.dataLayer = window.dataLayer ?? [];
-  window.dataLayer.push({ event: "order_placed", ...params });
-  if (!GA_ID) return;
-  eventQueue.push({ event: "purchase", params });
-  flushEventQueue();
+  // Both events go through push() so they actually reach GA4 (a plain
+  // dataLayer object is GTM format and gtag.js ignores it) and carry the
+  // sanitised page_location instead of the private order URL.
+  push("order_placed", params);
+  push("purchase", params);
 }
 
 /**
@@ -255,7 +293,14 @@ export function rememberPendingPurchase(order: PlacedOrder) {
 }
 
 /** On the order-status page: report a pending purchase once it is placed. */
-export function flushPendingPurchase(transactionId: string) {
+export function flushPendingPurchase(
+  transactionId: string,
+  paymentStatus?: string,
+) {
+  // A pending online purchase is reported only once payment is confirmed
+  // PAID — never for PENDING/FAILED/CANCELLED, even if the order status
+  // moved on for another reason.
+  if (paymentStatus !== undefined && paymentStatus !== "PAID") return;
   if (typeof window === "undefined") return;
   try {
     const raw = sessionStorage.getItem(PENDING_PURCHASE_KEY);

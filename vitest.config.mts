@@ -46,6 +46,7 @@ export default defineConfig({
             WHATSAPP_ACCESS_TOKEN: "",
             PAYMENT_PROVIDER: "test",
             ALLOW_TEST_PAYMENTS: "1",
+            TEST_PAYMENT_SECRET: "integration-test-payment-secret",
             VERCEL_ENV: "development",
           },
         },

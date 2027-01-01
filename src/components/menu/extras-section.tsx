@@ -58,7 +58,7 @@ export function ExtrasSection({
                     {storeCategoryPath(category.id) ? (
                       <Link
                         href={storeCategoryPath(category.id) ?? "/menu"}
-                        className="hover:text-brand underline-offset-8 hover:underline"
+                        className="hover:text-brand-text underline-offset-8 hover:underline"
                       >
                         {category.name}
                       </Link>
@@ -113,7 +113,7 @@ function ExtraTile({ dish, index }: { dish: Dish; index: number }) {
             />
           </div>
           <div aria-hidden="true" className="from-coal via-coal/10 absolute inset-0 bg-gradient-to-t to-transparent" />
-          <span className="bg-brand text-bone absolute end-2.5 top-2.5 flex h-11 w-11 items-center justify-center rounded-full shadow-[0_10px_24px_-8px_rgba(245,30,50,0.9)] transition-transform group-hover:scale-110">
+          <span className="bg-brand-dark text-bone absolute end-2.5 top-2.5 flex h-11 w-11 items-center justify-center rounded-full shadow-[0_10px_24px_-8px_rgba(245,30,50,0.9)] transition-transform group-hover:scale-110">
             <PlusIcon className="h-5 w-5" />
           </span>
         </div>

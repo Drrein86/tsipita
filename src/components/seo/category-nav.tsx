@@ -25,7 +25,7 @@ export function CategoryNav() {
                 className="card-surface group hover:border-brand/50 text-bone flex min-h-16 items-center justify-between gap-3 !rounded-2xl px-5 text-lg font-bold transition-[border-color,transform] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
               >
                 {route.label}
-                <span className="bg-brand/15 text-brand group-hover:bg-brand group-hover:text-bone flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors">
+                <span className="bg-brand-dark/15 text-brand-text group-hover:bg-brand-dark group-hover:text-bone flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors">
                   <ArrowIcon className="h-5 w-5" />
                 </span>
               </Link>

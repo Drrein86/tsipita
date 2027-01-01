@@ -43,7 +43,7 @@ export function StorySection() {
             <h2 id="story-heading" className="section-title">
               {BRAND.storyTitle}
             </h2>
-            <p className="font-script text-brand mt-4 inline-block -rotate-2 text-4xl leading-none">
+            <p className="font-script text-brand-text mt-4 inline-block -rotate-2 text-4xl leading-none">
               {BRAND.slogan}
             </p>
 
@@ -58,7 +58,7 @@ export function StorySection() {
                   <div className="card-surface h-full p-5">
                     <span
                       aria-hidden="true"
-                      className="bg-brand/15 text-brand num flex h-9 w-9 items-center justify-center rounded-full text-sm font-black"
+                      className="bg-brand/15 text-brand-text num flex h-9 w-9 items-center justify-center rounded-full text-sm font-black"
                     >
                       {index + 1}
                     </span>

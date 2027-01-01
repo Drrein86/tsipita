@@ -66,7 +66,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                 href={`tel:${toInternationalPhone(settings.phone)}`}
                 className="chip !min-h-14 justify-center !px-6 text-base"
               >
-                <PhoneIcon className="text-brand h-5 w-5" />
+                <PhoneIcon className="text-brand-text h-5 w-5" />
                 <span className="num">{settings.phone}</span>
               </a>
             ) : null}
@@ -108,7 +108,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                     href={`tel:${toInternationalPhone(settings.phone)}`}
                     className="text-ash hover:text-bone inline-flex min-h-11 items-center gap-2.5 font-semibold transition-colors"
                   >
-                    <span className="bg-brand/15 text-brand flex h-9 w-9 items-center justify-center rounded-full">
+                    <span className="bg-brand/15 text-brand-text flex h-9 w-9 items-center justify-center rounded-full">
                       <PhoneIcon className="h-4 w-4" />
                     </span>
                     <span className="num">{settings.phone}</span>
@@ -117,7 +117,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
               ) : null}
               {address ? (
                 <li className="text-ash flex min-h-11 items-center gap-2.5 font-semibold">
-                  <span className="bg-brand/15 text-brand flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
+                  <span className="bg-brand/15 text-brand-text flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
                     <PinIcon className="h-4 w-4" />
                   </span>
                   {address}
@@ -144,7 +144,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
             {hoursConfigured(settings) ? (
               <div className="card-surface mt-5 !rounded-3xl p-4">
                 <h2 className="text-bone mb-2 flex items-center gap-2 font-bold">
-                  <ClockIcon className="text-brand h-5 w-5" />
+                  <ClockIcon className="text-brand-text h-5 w-5" />
                   שעות פתיחה
                 </h2>
                 <dl className="text-ash space-y-0.5 text-[0.9rem]">

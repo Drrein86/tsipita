@@ -51,6 +51,21 @@ export function payplusProductionMisconfigured(): boolean {
   return process.env.VERCEL_ENV === "production" && process.env.PAYPLUS_ENV !== "production";
 }
 
+/**
+ * Fail closed the other way too: production keys must never run on a
+ * Preview deployment, where a test order could charge a real card.
+ */
+export function payplusPreviewMisconfigured(): boolean {
+  return process.env.VERCEL_ENV === "preview" && process.env.PAYPLUS_ENV === "production";
+}
+
+export function payplusMisconfigured(): boolean {
+  return payplusProductionMisconfigured() || payplusPreviewMisconfigured();
+}
+
+/** Webhook transaction types we act on; anything else is ignored. */
+const ALLOWED_TRANSACTION_TYPES = new Set(["Charge", "Refund", "Cancellation", "IPN"]);
+
 function safeEqual(a: string, b: string): boolean {
   const left = Buffer.from(a);
   const right = Buffer.from(b);
@@ -107,7 +122,7 @@ export class PayPlusProvider implements PaymentProvider {
   readonly label = "PayPlus";
 
   isConfigured(): boolean {
-    if (payplusProductionMisconfigured()) return false;
+    if (payplusMisconfigured()) return false;
     const { apiKey, secretKey, pageUid } = env();
     return Boolean(apiKey && secretKey && pageUid);
   }
@@ -119,8 +134,10 @@ export class PayPlusProvider implements PaymentProvider {
   private async call(path: string, body: Json): Promise<Json> {
     const { apiKey, secretKey, sandbox } = env();
     if (!apiKey || !secretKey) throw new Error("PayPlus is not configured");
-    if (payplusProductionMisconfigured()) {
-      throw new Error("PAYPLUS_ENV must be production on a production deployment");
+    if (payplusMisconfigured()) {
+      throw new Error(
+        "PAYPLUS_ENV must match the deployment: production only on production, sandbox elsewhere",
+      );
     }
     const response = await fetch(`${sandbox ? SANDBOX_URL : PRODUCTION_URL}${path}`, {
       method: "POST",
@@ -205,6 +222,7 @@ export class PayPlusProvider implements PaymentProvider {
     const pageRequestUid = str(transaction.payment_page_request_uid) ?? str(obj(body.data).page_request_uid);
     const state = stateFromCode(transaction.status_code, transaction.status);
     const type = str(body.transaction_type) ?? "Charge";
+    if (!ALLOWED_TRANSACTION_TYPES.has(type)) return null;
     if (!transactionUid && !pageRequestUid) return null;
     return {
       eventKey: `${transactionUid ?? pageRequestUid}:${type}:${state}`,

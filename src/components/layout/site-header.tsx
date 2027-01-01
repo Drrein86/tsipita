@@ -122,7 +122,7 @@ export function SiteHeader({
                       className={cn(
                         "relative flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-bold transition-colors",
                         active
-                          ? "bg-brand/15 text-bone shadow-[inset_0_0_0_1px_rgba(245,30,50,0.4)]"
+                          ? "bg-brand-dark/15 text-bone shadow-[inset_0_0_0_1px_rgba(245,30,50,0.4)]"
                           : "text-ash hover:bg-bone/5 hover:text-bone",
                       )}
                     >
@@ -141,7 +141,7 @@ export function SiteHeader({
                       <li key={route.slug}>
                         <Link
                           href={categoryPublicPath(route.slug)}
-                          className="text-bone hover:bg-brand/15 flex min-h-11 items-center rounded-2xl px-3.5 text-[0.95rem] font-bold transition-colors"
+                          className="text-bone hover:bg-brand-dark/15 flex min-h-11 items-center rounded-2xl px-3.5 text-[0.95rem] font-bold transition-colors"
                         >
                           {route.label}
                         </Link>
@@ -181,7 +181,7 @@ export function SiteHeader({
                     animate={{ scale: 1, opacity: 1 }}
                     exit={reduceMotion ? undefined : { scale: 0.4, opacity: 0 }}
                     transition={{ type: "spring", stiffness: 520, damping: 26 }}
-                    className="bg-brand text-bone num absolute -top-0.5 end-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[0.7rem] font-black"
+                    className="bg-brand-dark text-bone num absolute -top-0.5 end-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[0.7rem] font-black"
                   >
                     {badge}
                   </motion.span>
@@ -262,7 +262,7 @@ export function SiteHeader({
                       <Link
                         href={link.href}
                         onClick={() => setMobileOpen(false)}
-                        className="text-bone hover:border-brand/40 hover:bg-brand/10 flex min-h-14 items-center justify-between rounded-2xl border border-bone/[0.07] bg-bone/[0.03] px-4 text-lg font-bold transition-colors"
+                        className="text-bone hover:border-brand/40 hover:bg-brand-dark/10 flex min-h-14 items-center justify-between rounded-2xl border border-bone/[0.07] bg-bone/[0.03] px-4 text-lg font-bold transition-colors"
                       >
                         {link.label}
                       </Link>
@@ -273,7 +273,7 @@ export function SiteHeader({
                       <Link
                         href={categoryPublicPath(route.slug)}
                         onClick={() => setMobileOpen(false)}
-                        className="text-bone hover:border-brand/40 hover:bg-brand/10 flex min-h-14 items-center justify-between rounded-2xl border border-bone/[0.07] bg-bone/[0.03] px-4 text-lg font-bold transition-colors"
+                        className="text-bone hover:border-brand/40 hover:bg-brand-dark/10 flex min-h-14 items-center justify-between rounded-2xl border border-bone/[0.07] bg-bone/[0.03] px-4 text-lg font-bold transition-colors"
                       >
                         {route.label}
                       </Link>

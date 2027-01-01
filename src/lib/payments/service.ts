@@ -423,7 +423,9 @@ export type RefundOutcome = { ok: true } | { ok: false; error: string };
  * the claim and never reaches the provider. On provider failure the claim
  * is released so the admin can retry. A claim left behind by a crashed
  * process (full amount reserved, still not REFUNDED, untouched for
- * REFUND_CLAIM_STALE_MS) may be re-claimed.
+ * REFUND_CLAIM_STALE_MS) is NOT auto re-refunded: the provider may have
+ * completed that refund before the crash, and refunding again would pay
+ * the guest twice. It needs a manual check in the provider console.
  */
 const REFUND_CLAIM_STALE_MS = 10 * 60_000;
 
@@ -460,7 +462,14 @@ export async function refundOrderPayment(
   const staleClaim =
     payment.refundedAgorot >= payment.amountAgorot &&
     Date.now() - payment.updatedAt.getTime() > REFUND_CLAIM_STALE_MS;
-  const refundable = staleClaim ? payment.amountAgorot : payment.amountAgorot - payment.refundedAgorot;
+  if (staleClaim) {
+    return {
+      ok: false,
+      error:
+        "החזר קודם נתקע באמצע וייתכן שכבר בוצע אצל ספק הסליקה. יש לבדוק במסוף הספק לפני החזר נוסף, כדי לא להחזיר פעמיים.",
+    };
+  }
+  const refundable = payment.amountAgorot - payment.refundedAgorot;
   if (refundable <= 0) {
     return { ok: false, error: "החזר כבר בוצע או נמצא בתהליך עבור ההזמנה הזו" };
   }
@@ -471,7 +480,6 @@ export async function refundOrderPayment(
       id: payment.id,
       status: payment.status,
       refundedAgorot: payment.refundedAgorot,
-      ...(staleClaim ? { updatedAt: payment.updatedAt } : {}),
     },
     data: { refundedAgorot: payment.amountAgorot },
   });

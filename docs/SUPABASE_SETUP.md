@@ -1,6 +1,6 @@
 # ציפיתה — הקמת Supabase
 
-PostgreSQL בלבד. אין Supabase Auth, אין Storage, ואין שימוש ב־service role key. Prisma נשאר 6.19.3. הסכמה והמיגרציות לא שונו: ל־CLI ולאפליקציה יש שדה חיבור אחד, `DATABASE_URL`.
+PostgreSQL בלבד. אין Supabase Auth, אין Storage, ואין שימוש ב־service role key. Prisma 6 (ראה package.json). מיגרציית RLS (`20270101010000_security_rls_payment_guard`) מוכנה וטרם הורצה על Production: לפני הרצה — גיבוי, בדיקת כפילויות SUCCEEDED (שאילתה בקובץ המיגרציה), ואימות בעלות טבלאות/policies קיימות. Rollback מתועד בקובץ. ל־CLI ולאפליקציה יש שדה חיבור אחד, `DATABASE_URL`.
 
 שני פרויקטים נפרדים. לא נוצרו מכאן, ולא בוצע Deploy.
 

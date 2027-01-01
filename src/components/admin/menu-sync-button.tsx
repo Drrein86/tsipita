@@ -32,7 +32,7 @@ export function MenuSyncButton() {
             setMessage(result.ok ? (result.message ?? "התפריט סונכרן") : result.error);
           });
         }}
-        className="bg-brand text-bone mt-4 min-h-11 rounded-full px-6 font-black disabled:opacity-60"
+        className="bg-brand-dark text-bone mt-4 min-h-11 rounded-full px-6 font-black disabled:opacity-60"
       >
         {pending ? "מסנכרן…" : "סנכרן תפריט עכשיו"}
       </button>

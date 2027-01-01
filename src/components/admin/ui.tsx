@@ -67,7 +67,7 @@ export function AdminField({
         <p className="text-ash/70 mt-1 text-[0.78rem]">{hint}</p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="text-brand mt-1 text-[0.8rem]">
+        <p id={`${id}-error`} className="text-brand-text mt-1 text-[0.8rem]">
           {error}
         </p>
       ) : null}
@@ -176,7 +176,7 @@ export function StatusMessage({
         "rounded-xl border px-4 py-2.5 text-[0.88rem] font-semibold",
         state.ok
           ? "border-smoke-gold/40 bg-smoke-gold/10 text-bone"
-          : "border-brand/50 bg-brand/10 text-bone",
+          : "border-brand/50 bg-brand-dark/10 text-bone",
       )}
     >
       {text}

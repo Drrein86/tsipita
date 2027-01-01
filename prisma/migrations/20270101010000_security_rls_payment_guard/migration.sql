@@ -46,6 +46,15 @@ BEGIN
     EXECUTE format(
       'ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TYPES FROM %I', t.rolname);
   END LOOP;
+  -- PUBLIC is a pseudo-role every login inherits; revoking only
+  -- anon/authenticated would leave any other role with table access.
+  EXECUTE 'REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC';
+  EXECUTE 'REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC';
+  EXECUTE 'REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC';
+  EXECUTE 'ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM PUBLIC';
+  EXECUTE 'ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM PUBLIC';
+  EXECUTE 'ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM PUBLIC';
+  EXECUTE 'ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TYPES FROM PUBLIC';
 END $$;
 
 -- At most one SUCCEEDED payment per order, enforced by the database itself.
@@ -57,3 +66,12 @@ END $$;
 CREATE UNIQUE INDEX "Payment_one_succeeded_per_order"
   ON "Payment" ("orderId")
   WHERE status = 'SUCCEEDED';
+
+-- Rollback (manual, only if the app itself is locked out — it connects as
+-- owner/service role and bypasses RLS, so this should never be needed):
+--   DROP INDEX IF EXISTS "Payment_one_succeeded_per_order";
+--   DO $$ DECLARE t record; BEGIN
+--     FOR t IN SELECT tablename FROM pg_tables WHERE schemaname='public' LOOP
+--       EXECUTE format('ALTER TABLE public.%I DISABLE ROW LEVEL SECURITY', t.tablename);
+--     END LOOP; END $$;
+-- Grants to anon/authenticated/PUBLIC are intentionally NOT restored.
